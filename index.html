@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="description" content="Hán Ngữ Studio — Nền tảng tự học tiếng Trung HSK 0→3 có lộ trình bài giảng, từ vựng SRS, 300 bài nghe, 1.300 mẫu câu giao tiếp, 150 đề thi HSK và AI gia sư." />
+  <title>Hán Ngữ Studio — Tự Học Tiếng Trung HSK 0–3</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23c81e1e%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22sans-serif%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22>汉</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-theme="light" data-festival="default">
+  <!-- Subtle ambient canvas for festive themes -->
+  <canvas id="festival-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Desktop / Drawer Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-brand">
+        <div class="brand-logo" id="brand-logo-char">汉</div>
+        <div class="brand-meta">
+          <div class="brand-name">Hán Ngữ Studio</div>
+          <div class="brand-sub">HSK 0 → 3 · Giáo trình tự học</div>
+        </div>
+        <button id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Đóng menu">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <!-- Global HSK Level Filter -->
+      <div class="sidebar-level">
+        <span class="sidebar-label">Cấp độ trọng tâm</span>
+        <div class="level-pills" id="global-hsk-pills">
+          <button data-hsk="all" class="pill active">Tất cả</button>
+          <button data-hsk="1" class="pill">HSK 1</button>
+          <button data-hsk="2" class="pill">HSK 2</button>
+          <button data-hsk="3" class="pill">HSK 3</button>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <span class="sidebar-label">Học tập</span>
+        <button class="nav-item active" data-view="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-item" data-view="syllabus">
+          <i data-lucide="graduation-cap"></i>
+          <span>Lộ trình & Bài giảng</span>
+          <span class="nav-badge nav-badge-new">18 bài</span>
+        </button>
+        <button class="nav-item" data-view="vocab">
+          <i data-lucide="layers"></i>
+          <span>Từ vựng & SRS</span>
+          <span class="nav-badge" id="nav-srs-due">0</span>
+        </button>
+        <button class="nav-item" data-view="listening">
+          <i data-lucide="headphones"></i>
+          <span>Luyện nghe</span>
+          <span class="nav-badge">300</span>
+        </button>
+        <button class="nav-item" data-view="speaking">
+          <i data-lucide="message-circle"></i>
+          <span>Giao tiếp & Chat</span>
+        </button>
+
+        <span class="sidebar-label">Kiểm tra & Tra cứu</span>
+        <button class="nav-item" data-view="exams">
+          <i data-lucide="file-check-2"></i>
+          <span>Luyện đề HSK</span>
+          <span class="nav-badge">150</span>
+        </button>
+        <button class="nav-item" data-view="errors">
+          <i data-lucide="spell-check"></i>
+          <span>Sửa lỗi & Ngữ pháp</span>
+          <span class="nav-badge nav-badge-warn" id="nav-mistake-count">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Cài đặt & Lễ hội</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-progress-card">
+          <div class="mini-progress-row">
+            <span>Mục tiêu hôm nay</span>
+            <strong id="sidebar-xp-text">0 / 100 XP</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="sidebar-xp-bar" style="width: 0%"></div>
+          </div>
+        </div>
+        <button id="sidebar-account-btn" class="account-chip">
+          <span class="avatar-dot" id="sidebar-avatar">?</span>
+          <span class="account-chip-text">
+            <strong id="sidebar-user-name">Chưa đăng nhập</strong>
+            <small id="sidebar-sync-status">Lưu cục bộ trên trình duyệt</small>
+          </span>
+        </button>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebar-open-btn" class="icon-btn mobile-only" aria-label="Mở menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <h1 id="topbar-title" class="topbar-title">Tổng quan</h1>
+            <p id="topbar-sub" class="topbar-sub">Chào mừng trở lại — tiếp tục hành trình chinh phục HSK 1–3</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="topbar-festival-btn" class="chip-btn" title="Đổi giao diện lễ hội">
+            <span id="topbar-fest-icon">🏮</span>
+            <span id="topbar-fest-label" class="hide-sm">Lễ hội</span>
+          </button>
+          <div class="stat-pill stat-pill-fire" title="Chuỗi ngày học liên tiếp">
+            <span>🔥</span>
+            <strong id="topbar-streak">0</strong>
+          </div>
+          <div class="stat-pill stat-pill-clock hide-sm" title="Thời gian học hôm nay">
+            <i data-lucide="clock"></i>
+            <strong id="topbar-time">0p</strong>
+          </div>
+          <button id="theme-toggle-btn" class="icon-btn" title="Đổi sáng/tối" aria-label="Đổi giao diện sáng tối">
+            <i data-lucide="moon"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Loading state -->
+      <div id="app-loading" class="loading-state">
+        <div class="spinner"></div>
+        <p id="app-loading-text">Đang tải giáo trình HSK 0–3, từ vựng & bài nghe...</p>
+      </div>
+
+      <!-- Views container -->
+      <main id="app-main" class="main-content hidden">
+        <section id="view-dashboard" class="view-section active"></section>
+        <section id="view-syllabus" class="view-section"></section>
+        <section id="view-vocab" class="view-section"></section>
+        <section id="view-listening" class="view-section"></section>
+        <section id="view-speaking" class="view-section"></section>
+        <section id="view-exams" class="view-section"></section>
+        <section id="view-errors" class="view-section"></section>
+        <section id="view-settings" class="view-section"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Điều hướng nhanh">
+    <button class="mb-nav-item active" data-view="dashboard"><i data-lucide="layout-dashboard"></i><span>Tổng quan</span></button>
+    <button class="mb-nav-item" data-view="syllabus"><i data-lucide="graduation-cap"></i><span>Bài giảng</span></button>
+    <button class="mb-nav-item" data-view="vocab"><i data-lucide="layers"></i><span>Từ vựng</span></button>
+    <button class="mb-nav-item" data-view="listening"><i data-lucide="headphones"></i><span>Nghe</span></button>
+    <button class="mb-nav-item" data-view="speaking"><i data-lucide="message-circle"></i><span>Giao tiếp</span></button>
+  </nav>
+
+  <!-- Account / Auth Modal -->
+  <div id="auth-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-backdrop" data-close-modal="auth-modal"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="auth-modal-title">Tài khoản & Đồng bộ tiến trình</h2>
+          <p class="muted">Lưu riêng từ vựng SRS, bài giảng, điểm thi & chuỗi ngày học</p>
+        </div>
+        <button class="icon-btn" data-close-modal="auth-modal" aria-label="Đóng"><i data-lucide="x"></i></button>
+      </div>
+      <div id="auth-modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Hover / Tap Word Definition Popover -->
+  <div id="word-popover" class="word-popover hidden" role="tooltip">
+    <div class="wp-top">
+      <div>
+        <div class="wp-hanzi-row">
+          <span id="wp-hanzi" class="font-hanzi wp-hanzi"></span>
+          <span id="wp-pinyin" class="wp-pinyin"></span>
+        </div>
+        <span id="wp-pos" class="wp-pos"></span>
+      </div>
+      <button id="wp-speak-btn" class="icon-btn-sm" title="Nghe phát âm">🔊</button>
+    </div>
+    <p id="wp-meaning" class="wp-meaning"></p>
+    <button id="wp-save-btn" class="btn btn-primary btn-sm w-full">+ Lưu vào Từ lưu ngoài</button>
+  </div>
+
+  <!-- Single Shared Audio Element (gesture unlocked, no-referrer) -->
+  <audio id="tts-audio-el" referrerpolicy="no-referrer" preload="auto" class="hidden"></audio>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- App scripts (zero build step, clean modules) -->
+  <script src="js/store.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/themes.js"></script>
+  <script src="js/popover.js"></script>
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/syllabus.js"></script>
+  <script src="js/views/vocab.js"></script>
+  <script src="js/views/listening.js"></script>
+  <script src="js/views/speaking.js"></script>
+  <script src="js/views/exams.js"></script>
+  <script src="js/views/errors.js"></script>
+  <script src="js/views/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
