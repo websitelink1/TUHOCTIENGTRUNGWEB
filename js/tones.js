@@ -72,8 +72,14 @@
   }
 
   /* ---- Interactive HTML5 Tianzige (田字格) Writing Canvas ---- */
+  let _activePadCleanup = null;
+
   function attachWritingPad(canvas, guideChar = '') {
     if (!canvas) return null;
+    if (typeof _activePadCleanup === 'function') {
+      _activePadCleanup();
+      _activePadCleanup = null;
+    }
     const ctx = canvas.getContext('2d');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const size = 220;
@@ -165,14 +171,20 @@
     window.addEventListener('pointerup', end);
     canvas.addEventListener('touchstart', start, { passive: false });
     canvas.addEventListener('touchmove', move, { passive: false });
-    canvas.addEventListener('touchend', end);
+    window.addEventListener('touchend', end);
+
+    _activePadCleanup = () => {
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('touchend', end);
+    };
 
     redraw();
     return {
       clear: () => { strokes = []; current = []; redraw(); },
       undo: () => { strokes.pop(); redraw(); },
       toggleGuide: () => { showGuide = !showGuide; redraw(); return showGuide; },
-      setChar: (ch) => { guideChar = ch; strokes = []; current = []; redraw(); }
+      setChar: (ch) => { guideChar = ch; strokes = []; current = []; redraw(); },
+      destroy: () => { if (_activePadCleanup) { _activePadCleanup(); _activePadCleanup = null; } }
     };
   }
 

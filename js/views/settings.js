@@ -172,9 +172,21 @@ function renderSettings() {
     };
     reader.readAsText(file);
   };
+  const utf8ToB64 = (str) => {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach(b => { bin += String.fromCharCode(b); });
+    return btoa(bin);
+  };
+  const b64ToUtf8 = (b64) => {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  };
   el.querySelector('#st-copy-code').onclick = async () => {
     try {
-      const code = btoa(unescape(encodeURIComponent(JSON.stringify(buildBackupPayload()))));
+      const code = utf8ToB64(JSON.stringify(buildBackupPayload()));
       await navigator.clipboard.writeText(code);
       showToast('📋 Đã chép mã đồng bộ!');
     } catch (e) { showToast('Không thể chép clipboard, hãy dùng Xuất file .JSON.'); }
@@ -183,11 +195,11 @@ function renderSettings() {
     const code = prompt('Dán mã đồng bộ đã sao chép từ máy cũ:');
     if (!code) return;
     try {
-      const parsed = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+      const parsed = JSON.parse(b64ToUtf8(code.trim()));
       restoreBackupPayload(parsed);
       showToast('✅ Đã khôi phục toàn bộ tài khoản & tiến trình!');
       renderSettings();
-    } catch (e) { showToast('Mã đồng bộ không hợp lệ.'); }
+    } catch (e) { showToast('Mã đồng bộ không hợp lệ hoặc bị hỏng.'); }
   };
   el.querySelector('#st-account-open').onclick = () => openAuthModal();
 }

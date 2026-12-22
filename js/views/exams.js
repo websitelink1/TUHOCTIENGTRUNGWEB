@@ -100,25 +100,26 @@ function renderExams() {
     const secs = String(examSecondsLeft % 60).padStart(2, '0');
     const answered = Object.keys(examAnswers).length;
     const score = examSubmitted ? activeExamQuestions.filter((q, i) => examAnswers[i] === (q.ans ?? q.answerIdx ?? 0)).length : 0;
+    const pct = examSubmitted ? Math.round((score / Math.max(1, activeExamQuestions.length)) * 100) : 0;
     const scaled = examSubmitted ? Math.round((score / Math.max(1, activeExamQuestions.length)) * activeExam.maxScore) : 0;
 
     el.innerHTML = `
       <div class="card mb-3">
         <div class="row-between">
           <div>
-            <button id="ex-back-btn" class="btn btn-sm btn-ghost mb-1">← Chọn đề khác</button>
-            <h2 style="margin:0;font-size:1.25rem">${escapeHtml(activeExam.name)} · Đề số ${activeExamNo}</h2>
-            <span class="muted">${activeExamQuestions.length} câu · Đã trả lời ${answered}/${activeExamQuestions.length} · Điểm đạt ${activeExam.passScore}/${activeExam.maxScore}</span>
+            <button id="ex-back-btn" class="btn btn-sm btn-ghost mb-1">${escapeHtml(t('exams.back'))}</button>
+            <h2 style="margin:0;font-size:1.25rem">${escapeHtml(activeExam.name)} · #${activeExamNo}</h2>
+            <span class="muted">${activeExamQuestions.length} Q · ${answered}/${activeExamQuestions.length} · Pass ${activeExam.passScore}/${activeExam.maxScore}</span>
           </div>
           <div class="row">
             <span class="stat-pill" id="ex-timer">⏱ ${mins}:${secs}</span>
-            ${!examSubmitted ? `<button id="ex-submit-btn" class="btn btn-primary">Nộp bài & Chấm điểm</button>` : `<button id="ex-retry-btn" class="btn btn-accent">Làm lại đề này</button>`}
+            ${!examSubmitted ? `<button id="ex-submit-btn" class="btn btn-primary">${escapeHtml(t('exams.submit'))}</button>` : `<button id="ex-retry-btn" class="btn btn-accent">${escapeHtml(t('exams.retry'))}</button>`}
           </div>
         </div>
         ${examSubmitted ? `
           <div class="feedback-box ${scaled >= activeExam.passScore ? 'ok' : 'err'} mt-2">
-            <strong>${scaled >= activeExam.passScore ? '🎉 ĐẠT!' : '💪 Cần luyện thêm!'}</strong>
-            Bạn đúng <strong>${score}/${activeExamQuestions.length}</strong> câu → Quy đổi: <strong>${scaled} / ${activeExam.maxScore} điểm</strong> (ngưỡng đạt: ${activeExam.passScore}).
+            <strong>${scaled >= activeExam.passScore ? `🎉 ${escapeHtml(t('exams.pass'))}!` : `💪 ${escapeHtml(t('exams.fail'))}!`}</strong>
+            ${score}/${activeExamQuestions.length} (<strong>${pct}%</strong>) → <strong>${scaled} / ${activeExam.maxScore}</strong> (pass: ${activeExam.passScore}).
           </div>` : ''}
         <div class="row mt-2" style="gap:6px">
           ${['all', 'Nghe', 'Đọc', 'Viết'].map(s => `<button class="chip-btn ex-sec-btn" data-sec="${s}" style="${examSection === s ? 'background:var(--primary);color:#fff;border-color:var(--primary)' : ''}">${s === 'all' ? 'Tất cả phần' : s}</button>`).join('')}
@@ -226,7 +227,7 @@ function renderExams() {
                 <tr>
                   <td class="muted">${new Date(h.ts).toLocaleDateString()}</td>
                   <td><strong>HSK ${h.level} · #${h.examNo}</strong></td>
-                  <td>${h.score} / ${h.max}</td>
+                  <td>${h.score} / ${h.max}${typeof h.pct === 'number' ? ` (${h.pct}%)` : ''}</td>
                   <td><span class="badge ${h.passed ? 'badge-green' : 'badge-gold'}">${h.passed ? escapeHtml(t('exams.pass')) : escapeHtml(t('exams.fail'))}</span></td>
                 </tr>
               `).join('')}
@@ -271,11 +272,12 @@ function submitActiveExam() {
     if (examAnswers[i] === ansIdx) correct++;
     else addMistake({ source: `${activeExam.name} Đề ${activeExamNo}`, hanzi: q.audio || q.prompt.slice(0, 28), pinyin: '', note: q.exp || '' });
   });
+  const pct = Math.round((correct / Math.max(1, activeExamQuestions.length)) * 100);
   const scaled = Math.round((correct / Math.max(1, activeExamQuestions.length)) * activeExam.maxScore);
   const key = `${activeExam.level}_${activeExamNo}`;
   const prev = state.examBestScores[key];
   if (!prev || scaled >= prev.score) {
-    state.examBestScores[key] = { score: scaled, max: activeExam.maxScore, ts: Date.now() };
+    state.examBestScores[key] = { score: scaled, max: activeExam.maxScore, pct, ts: Date.now() };
   }
   if (!Array.isArray(state.examHistory)) state.examHistory = [];
   state.examHistory.unshift({
@@ -284,6 +286,7 @@ function submitActiveExam() {
     examNo: activeExamNo,
     score: scaled,
     max: activeExam.maxScore,
+    pct,
     passed: scaled >= activeExam.passScore
   });
   if (state.examHistory.length > 50) state.examHistory.length = 50;

@@ -45,7 +45,7 @@ function defaultState() {
     studySeconds: 0,
     dailyStudySeconds: 0,
     hskFilter: 'all',
-    listeningRate: 0.85,
+    listeningRate: 1,
     settings: {
       theme: 'light',
       dailyGoal: 100,

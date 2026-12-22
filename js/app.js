@@ -25,6 +25,12 @@ function renderActiveView() {
 
 function navigateTo(view) {
   if (!VIEW_META[view]) return;
+  if (window._activeView === 'exams' && view !== 'exams' && typeof stopExamTimer === 'function') {
+    stopExamTimer();
+  }
+  if (window._activeView === 'vocab' && view !== 'vocab' && typeof stopMatchTimer === 'function') {
+    stopMatchTimer();
+  }
   window._activeView = view;
   document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${view}`));
   document.querySelectorAll('.nav-item, .mb-nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));

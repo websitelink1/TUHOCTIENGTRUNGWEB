@@ -78,8 +78,15 @@ function rebuildFcQueue(shuffle = true) {
   fcPadCharIdx = 0;
 }
 
+function stopMatchTimer() {
+  if (matchRound && matchRound.timerId) {
+    clearInterval(matchRound.timerId);
+    matchRound.timerId = null;
+  }
+}
+
 function startMatchRound() {
-  if (matchRound && matchRound.timerId) clearInterval(matchRound.timerId);
+  stopMatchTimer();
   const pool = getVocabSourcePool().length >= 6 ? getVocabSourcePool() : (window.DATA.vocab || []);
   const pairs = shuffleArray(pool).slice(0, 6);
   const tiles = shuffleArray([
@@ -163,7 +170,7 @@ function renderVocab() {
     if (!pool.length) {
       bodyHtml = `<div class="card" style="text-align:center;padding:48px 20px"><h3>Không có thẻ nào trong bộ lọc này</h3><button class="btn btn-primary mt-2" id="vc-reset-filters">Đặt lại bộ lọc</button></div>`;
     } else {
-      if (!fcQueue.length || fcQueue.some(x => !pool.find(p => p.id === x.id))) rebuildFcQueue(true);
+      if (!fcQueue.length || fcQueue.length !== pool.length || fcQueue.some(x => !pool.find(p => p.id === x.id))) rebuildFcQueue(true);
       if (fcIndex >= fcQueue.length) fcIndex = 0;
       const card = fcQueue[fcIndex];
       const iv = previewSrsIntervals(card.id);
