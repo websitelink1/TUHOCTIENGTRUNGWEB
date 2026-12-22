@@ -1,0 +1,218 @@
+[
+  {
+    "level": 1, "code": "G1.1", "title": "Trật tự câu cơ bản S + T/P + V + O",
+    "formula": "Chủ ngữ + (Thời gian) + (在 Địa điểm) + Động từ + Tân ngữ",
+    "points": [
+      "Trạng ngữ thời gian và nơi chốn luôn đặt TRƯỚC động từ.",
+      "Nếu có cả thời gian lẫn nơi chốn: Thời gian đứng trước nơi chốn."
+    ],
+    "commonMistake": "Tránh nói '我学习在学校' (đặt 在 cuối câu theo thói quen tiếng Việt).",
+    "sample": "我明天上午在图书馆学习汉语。",
+    "pinyin": "Wǒ míngtiān shàngwǔ zài túshūguǎn xuéxí Hànyǔ.",
+    "vi": "Sáng mai tôi học tiếng Hán ở thư viện."
+  },
+  {
+    "level": 1, "code": "G1.2", "title": "Câu vị ngữ tính từ (S + 很 + Adj)",
+    "formula": "Chủ ngữ + 很 / 真 / 非常 + Tính từ  |  Phủ định: Chủ ngữ + 不 + Tính từ",
+    "points": [
+      "KHÔNG dùng 是 trước tính từ.",
+      "Trong câu khẳng định đơn, 很 thường đóng vai trò liên kết tự nhiên (ít nhấn mạnh 'rất')."
+    ],
+    "commonMistake": "Không nói '今天是很热' → nói '今天很热'.",
+    "sample": "这家店的咖啡很好喝。",
+    "pinyin": "Zhè jiā diàn de kāfēi hěn hǎohē.",
+    "vi": "Cà phê quán này rất ngon."
+  },
+  {
+    "level": 1, "code": "G1.3", "title": "Câu hỏi với 吗 và đại từ nghi vấn",
+    "formula": "S + V + O + 吗？  |  S + V + 什么 / 谁 / 哪儿 / 怎么 / 几？",
+    "points": [
+      "Chỉ thêm 吗 khi câu là câu hỏi Có/Không.",
+      "Đã có từ nghi vấn (什么, 谁, 哪儿...) thì không thêm 吗."
+    ],
+    "commonMistake": "Không hỏi '你是哪国人吗？' → hỏi '你是哪国人？'.",
+    "sample": "你周末想去哪儿玩？",
+    "pinyin": "Nǐ zhōumò xiǎng qù nǎr wán?",
+    "vi": "Cuối tuần bạn muốn đi đâu chơi?"
+  },
+  {
+    "level": 1, "code": "G1.4", "title": "Số từ, lượng từ & 二 vs 两",
+    "formula": "Số từ + Lượng từ (个/本/杯/件/口/只) + Danh từ",
+    "points": [
+      "Dùng 两 trước lượng từ đơn: 两个人, 两本书, 两杯茶.",
+      "Dùng 二 khi đếm số, đọc số điện thoại, số nhà, tầng 2 (二楼), tháng 2 (二月)."
+    ],
+    "commonMistake": "Không bỏ lượng từ giữa số và danh từ (phải nói 三个苹果).",
+    "sample": "我买了两本中文书。",
+    "pinyin": "Wǒ mǎi le liǎng běn Zhōngwén shū.",
+    "vi": "Tôi đã mua hai cuốn sách tiếng Trung."
+  },
+  {
+    "level": 1, "code": "G1.5", "title": "Động từ 有 / 没有 & tồn tại 在",
+    "formula": "A + 有 + B  |  A + 没有 + B  |  Địa điểm + 有 + Vật",
+    "points": [
+      "Phủ định của 有 luôn là 没有 (không bao giờ là 不有).",
+      "Dùng 在 để nói người/vật đang ở đâu; dùng 有 để nói ở đâu có cái gì."
+    ],
+    "commonMistake": "Phân biệt: 猫在桌子上 (Mèo ở trên bàn) vs 桌子上有一只猫 (Trên bàn có một con mèo).",
+    "sample": "桌子上有一杯水，但是没有茶。",
+    "pinyin": "Zhuōzi shàng yǒu yì bēi shuǐ, dànshì méiyǒu chá.",
+    "vi": "Trên bàn có một ly nước nhưng không có trà."
+  },
+  {
+    "level": 1, "code": "G1.6", "title": "Trợ từ 了 (1): Hoàn thành & Thay đổi",
+    "formula": "S + V + 了 + O (đã làm)  |  Câu + 了 (thay đổi trạng thái mới)",
+    "points": [
+      "V + 了 biểu thị hành động đã hoàn tất (phủ định: 没 + V, bỏ 了).",
+      "Cuối câu + 了 biểu thị tình huống mới xuất hiện (下雨了 - trời mưa rồi!)."
+    ],
+    "commonMistake": "Không nói '我昨天没去了' → nói '我昨天没去'.",
+    "sample": "天气冷了，记得多穿衣服。",
+    "pinyin": "Tiānqì lěng le, jìde duō chuān yīfu.",
+    "vi": "Trời trở lạnh rồi, nhớ mặc thêm áo."
+  },
+  {
+    "level": 2, "code": "G2.1", "title": "Câu so sánh với 比 và 没有",
+    "formula": "A + 比 + B + Tính từ (+ 一点儿 / 多了)  |  A + 没有 + B + (那么) + Tính từ",
+    "points": [
+      "Không đặt 很 / 非常 trước tính từ sau 比.",
+      "Nói 'không bằng': A 没有 B + Tính từ."
+    ],
+    "commonMistake": "Không nói '今天比昨天很热' → nói '今天比昨天热多了'.",
+    "sample": "今天比昨天凉快一点儿。",
+    "pinyin": "Jīntiān bǐ zuótiān liángkuai yìdiǎnr.",
+    "vi": "Hôm nay mát hơn hôm qua một chút."
+  },
+  {
+    "level": 2, "code": "G2.2", "title": "Bổ ngữ trạng thái với 得",
+    "formula": "S + V + 得 + (很) + Adj  |  S + V + O + V + 得 + Adj",
+    "points": [
+      "Dùng để nhận xét cách thức/mức độ thực hiện hành động.",
+      "Nếu có tân ngữ, bắt buộc lặp lại động từ hoặc đưa tân ngữ lên trước."
+    ],
+    "commonMistake": "Không nói '他写汉字很漂亮' → nói '他写汉字写得很漂亮'.",
+    "sample": "她说汉语说得非常流利。",
+    "pinyin": "Tā shuō Hànyǔ shuō de fēicháng liúlì.",
+    "vi": "Cô ấy nói tiếng Hán rất lưu loát."
+  },
+  {
+    "level": 2, "code": "G2.3", "title": "Đang tiếp diễn 正在 / 在...呢",
+    "formula": "S + (正)在 + V + (O) + (呢)",
+    "points": [
+      "Dùng cho hành động đang diễn ra tại thời điểm nói.",
+      "Phủ định dùng 没在 + V."
+    ],
+    "commonMistake": "Không thêm 着 và 呢 lung tung với động từ trạng thái như 是, 有, 认识.",
+    "sample": "我正在听中文播客呢。",
+    "pinyin": "Wǒ zhèngzài tīng Zhōngwén bōkè ne.",
+    "vi": "Tôi đang nghe podcast tiếng Trung đây."
+  },
+  {
+    "level": 2, "code": "G2.4", "title": "Trợ từ trải nghiệm 过 (guò)",
+    "formula": "S + V + 过 + O  |  Phủ định: S + 没(有) + V + 过 + O",
+    "points": [
+      "Nhấn mạnh đã từng có kinh nghiệm (nay thường đã kết thúc).",
+      "Khác với 了 (tập trung vào việc đã hoàn thành)."
+    ],
+    "commonMistake": "Không bỏ 过 khi phủ định trải nghiệm (我没有去过上海).",
+    "sample": "你吃过北京烤鸭吗？",
+    "pinyin": "Nǐ chīguo Běijīng kǎoyā ma?",
+    "vi": "Bạn đã từng ăn vịt quay Bắc Kinh chưa?"
+  },
+  {
+    "level": 2, "code": "G2.5", "title": "Cặp liên từ 因为...所以... & 虽然...但是...",
+    "formula": "因为 (A), 所以 (B)  |  虽然 (A), 但是 (B)",
+    "points": [
+      "Trong tiếng Trung phải dùng 但是 (nhưng) chứ không bỏ trống khi đã dùng 虽然 (dù) trong văn chuẩn.",
+      "Chủ ngữ có thể đặt trước hoặc sau 因为 / 虽然."
+    ],
+    "commonMistake": "Không ghép 因为 với 但是!",
+    "sample": "虽然路很远，但是风景很美。",
+    "pinyin": "Suīrán lù hěn yuǎn, dànshì fēngjǐng hěn měi.",
+    "vi": "Tuy đường rất xa nhưng phong cảnh rất đẹp."
+  },
+  {
+    "level": 2, "code": "G2.6", "title": "Khoảng cách 离 và thời gian 从...到...",
+    "formula": "A + 离 + B + 近/远/số km  |  从 + A + 到 + B",
+    "points": [
+      "离 nói về khoảng cách tĩnh giữa 2 nơi (hoặc 2 mốc thời gian).",
+      "从...到... nói về phạm vi hoặc hành trình di chuyển."
+    ],
+    "commonMistake": "Không dùng 从 thay cho 离 khi nói 'cách bao xa'.",
+    "sample": "我家离地铁站只有五分钟。",
+    "pinyin": "Wǒ jiā lí dìtiězhàn zhǐ yǒu wǔ fēnzhōng.",
+    "vi": "Nhà tôi cách ga tàu điện ngầm chỉ năm phút."
+  },
+  {
+    "level": 3, "code": "G3.1", "title": "Câu chữ 把 (xử lý đối tượng)",
+    "formula": "S + (没/想/要) + 把 + Tân ngữ xác định + Động từ + Thành phần khác",
+    "points": [
+      "Nhấn mạnh hành động tác động làm thay đổi trạng thái hoặc vị trí của tân ngữ.",
+      "Động từ không đứng một mình; phải có 了 / 在 / 到 / 完 / 干净..."
+    ],
+    "commonMistake": "Phủ định đặt TRƯỚC 把 (我没把杯子打破), không đặt sau 把.",
+    "sample": "请把空调关一下吧。",
+    "pinyin": "Qǐng bǎ kōngtiáo guān yíxià ba.",
+    "vi": "Làm ơn tắt điều hòa giúp một chút nhé."
+  },
+  {
+    "level": 3, "code": "G3.2", "title": "Câu bị động 被 / 叫 / 让",
+    "formula": "Đối tượng chịu tác động + 被 + (Tác nhân) + V + Thành phần khác",
+    "points": [
+      "Thường dùng cho sự việc ngoài ý muốn hoặc bất lợi (vỡ, mất, phê bình).",
+      "Trong khẩu ngữ có thể thay 被 bằng 叫 hoặc 让 (bắt buộc nêu rõ tác nhân)."
+    ],
+    "commonMistake": "Không bỏ thành phần kết quả/了 ở cuối câu bị động.",
+    "sample": "我的手机被偷走了。",
+    "pinyin": "Wǒ de shǒujī bèi tōuzǒu le.",
+    "vi": "Điện thoại của tôi bị lấy mất rồi."
+  },
+  {
+    "level": 3, "code": "G3.3", "title": "Bổ ngữ kết quả (完/懂/到/见/好/错)",
+    "formula": "V + 完/懂/到/见/好/错  |  Phủ định: 没 + V + bổ ngữ",
+    "points": [
+      "Cho biết kết quả trực tiếp của hành động: 看懂 (đọc hiểu), 听见 (nghe thấy), 找到 (tìm được), 做完 (làm xong).",
+      "Bổ ngữ đứng dính liền sau động từ."
+    ],
+    "commonMistake": "Không chèn 了 giữa V và bổ ngữ (nói 做完了, không nói 做了完).",
+    "sample": "我已经把这篇文章读完了。",
+    "pinyin": "Wǒ yǐjīng bǎ zhè piān wénzhāng dúwán le.",
+    "vi": "Tôi đã đọc xong bài viết này rồi."
+  },
+  {
+    "level": 3, "code": "G3.4", "title": "Bổ ngữ khả năng V + 得/不 + Bổ ngữ",
+    "formula": "Khẳng định: V + 得 + 懂/完/到/起  |  Phủ định: V + 不 + 懂/完/到/起",
+    "points": [
+      "Biểu thị có khả năng thực hiện đến kết quả đó hay không.",
+      "Ví dụ thông dụng: 听得懂 (nghe hiểu nổi), 买不起 (không đủ tiền mua), 走不动 (đi không nổi)."
+    ],
+    "commonMistake": "Không nói '我听不能懂' → nói '我听不懂'.",
+    "sample": "老师说得太快，我听不懂。",
+    "pinyin": "Lǎoshī shuō de tài kuài, wǒ tīng bu dǒng.",
+    "vi": "Giáo viên nói nhanh quá, tôi nghe không hiểu."
+  },
+  {
+    "level": 3, "code": "G3.5", "title": "Phó từ 才 (muộn/mới) vs 就 (sớm/đã)",
+    "formula": "Thời gian + 才 + V (không có 了)  |  Thời gian + 就 + V (+ 了)",
+    "points": [
+      "才: diễn ra muộn, lâu, khó khăn (bảy giờ học mà tám giờ mới đến).",
+      "就: diễn ra sớm, nhanh, thuận lợi (tám giờ học mà bảy giờ đã đến)."
+    ],
+    "commonMistake": "Không thêm 了 cuối câu với 才 chỉ sự chậm trễ.",
+    "sample": "我六点就起床了，他十点才起床。",
+    "pinyin": "Wǒ liù diǎn jiù qǐchuáng le, tā shí diǎn cái qǐchuáng.",
+    "vi": "Tôi sáu giờ đã dậy rồi, còn anh ấy mười giờ mới dậy."
+  },
+  {
+    "level": 3, "code": "G3.6", "title": "Liên từ nâng cao 不但...而且... & 除了...以外",
+    "formula": "S + 不但..., 而且...  |  除了 A 以外，S + 还/也/都...",
+    "points": [
+      "Cùng chủ ngữ: đặt chủ ngữ trước 不但. Khác chủ ngữ: đặt 不但 trước chủ ngữ 1.",
+      "除了...以外 + 还/也 = bao gồm (ngoài ra còn); + 都 = loại trừ (ngoài ra tất cả đều)."
+    ],
+    "commonMistake": "Không đặt '不但我...' khi cả 2 vế cùng chủ ngữ 我.",
+    "sample": "中文不但很有趣，而且越来越有用。",
+    "pinyin": "Zhōngwén búdàn hěn yǒuqù, érqiě yuè lái yuè yǒuyòng.",
+    "vi": "Tiếng Trung không những rất thú vị mà còn ngày càng hữu ích."
+  }
+]
