@@ -1,0 +1,967 @@
+<!doctype html><html><body><pre id="out"></pre><script>
+const HSK_FILL_EXERCISES = [
+      { id: 'f1', hsk: 1, sentence: '请问，你叫什么 ( _____ )？', pinyin: 'Qǐngwèn, nǐ jiào shénme _____?', hint: 'Xin hỏi, bạn tên là gì?', options: ['名字', '茶', '杯子', '水果'], ans: 0, exp: '叫什么名字 (jiào shénme míngzi) là cấu trúc chuẩn hỏi tên trong HSK 1.' },
+      { id: 'f2', hsk: 1, sentence: '桌子上有一 ( _____ ) 汉语书。', pinyin: 'Zhuōzi shàng yǒu yì _____ Hànyǔ shū.', hint: 'Trên bàn có một quyển sách tiếng Hán.', options: ['个', '本', '块', '岁'], ans: 1, exp: 'Lượng từ dùng cho sách (书) là 本 (běn).' },
+      { id: 'f3', hsk: 1, sentence: '我爸爸喜欢早上 ( _____ ) 茶。', pinyin: 'Wǒ bàba xǐhuan zǎoshang _____ chá.', hint: 'Bố tôi thích uống trà vào buổi sáng.', options: ['吃', '喝', '看', '写'], ans: 1, exp: 'Động từ đi với 茶 (trà) là 喝 (uống), không dùng 吃 (ăn).' },
+      { id: 'f4', hsk: 1, sentence: '明天上午我 ( _____ ) 北京。', pinyin: 'Míngtiān shàngwǔ wǒ _____ Běijīng.', hint: 'Sáng mai tôi đi Bắc Kinh.', options: ['去', '在', '是', '有'], ans: 0, exp: '去 + [Địa điểm] (đi đâu đó): 明天上午我去北京.' },
+
+      { id: 'f5', hsk: 2, sentence: '今天我 ( _____ ) 了，不能去上班。', pinyin: 'Jīntiān wǒ _____ le, bù néng qù shàngbān.', hint: 'Hôm nay tôi bị ốm rồi, không thể đi làm.', options: ['生病', '快乐', '便宜', '欢迎'], ans: 0, exp: '生病了 (bị ốm rồi) phù hợp ngữ cảnh không thể đi làm.' },
+      { id: 'f6', hsk: 2, sentence: '我已经 ( _____ ) 好去北京的机票了。', pinyin: 'Wǒ yǐjīng _____ hǎo qù Běijīng de jīpiào le.', hint: 'Tôi đã mua xong vé máy bay đi Bắc Kinh rồi.', options: ['买', '唱', '穿', '洗'], ans: 0, exp: '买好机票 (mua xong vé máy bay), bổ ngữ kết quả 好 đứng sau động từ 买.' },
+      { id: 'f7', hsk: 2, sentence: '请 ( _____ ) 老师提出的这个问题。', pinyin: 'Qǐng _____ lǎoshī tíchū de zhège wèntí.', hint: 'Xin hãy trả lời câu hỏi thầy giáo đưa ra.', options: ['回答', '旅游', '帮助', '介绍'], ans: 0, exp: '回答问题 (trả lời câu hỏi) là cụm động-tân chuẩn HSK 2.' },
+      { id: 'f8', hsk: 2, sentence: '每天早上喝一杯热 ( _____ ) 对身体很好。', pinyin: 'Měitiān zǎoshang hē yì bēi rè _____ duì shēntǐ hěn hǎo.', hint: 'Mỗi sáng uống một ly sữa nóng rất tốt cho sức khỏe.', options: ['牛奶', '鸡蛋', '苹果', '手表'], ans: 0, exp: '牛奶 (sữa bò) đi với động từ 喝 (uống) và lượng từ 杯 (ly/cốc).' },
+
+      { id: 'f9', hsk: 3, sentence: '图书馆里非常 ( _____ )，大家都在看书。', pinyin: 'Túshūguǎn lǐ fēicháng _____, dàjiā dōu zài kàn shū.', hint: 'Trong thư viện vô cùng yên tĩnh, mọi người đều đang đọc sách.', options: ['安静', '聪明', '认真', '迟到'], ans: 0, exp: '安静 (yên tĩnh) miêu tả không gian thư viện.' },
+      { id: 'f10', hsk: 3, sentence: '遇到不会的汉字，我们可以查 ( _____ )。', pinyin: 'Yùdào bú huì de Hànzì, wǒmen kěyǐ chá _____.', hint: 'Gặp chữ Hán không biết, chúng ta có thể tra từ điển.', options: ['词典', '冰箱', '菜单', '地铁'], ans: 0, exp: '查词典 (tra từ điển) là cụm từ cố định trong HSK 3.' },
+      { id: 'f11', hsk: 3, sentence: '经过半年的努力，他 ( _____ ) 通过了HSK三级考试。', pinyin: 'Jīngguò bàn nián de nǔlì, tā _____ tōngguò le HSK sān jí kǎoshì.', hint: 'Sau nửa năm nỗ lực, cuối cùng cậu ấy cũng đỗ kỳ thi HSK 3.', options: ['终于', '当然', '除了', '比较'], ans: 0, exp: '终于 (cuối cùng thì) diễn tả kết quả đạt được sau quá trình nỗ lực.' },
+      { id: 'f12', hsk: 3, sentence: '因为路上堵车，所以我今天上班 ( _____ ) 了。', pinyin: 'Yīnwèi lùshang dǔchē, suǒyǐ wǒ jīntiān shàngbān _____ le.', hint: 'Vì trên đường tắc xe nên hôm nay tôi đi làm muộn.', options: ['迟到', '习惯', '解决', '关心'], ans: 0, exp: '上班迟到 (đi làm muộn) phù hợp với nguyên nhân 堵车 (tắc đường).' }
+    ];
+const LISTENING_DATA = [
+      // HSK 1 (4 bài)
+      {
+        id: 'l1', hsk: 1, type: 'mc', title: 'HSK 1 · Bài 1: Chào hỏi & Tên gọi',
+        hanzi: '你好，我叫大卫，我是学生。',
+        pinyin: 'Nǐ hǎo, wǒ jiào Dàwèi, wǒ shì xuésheng.',
+        vi: 'Xin chào, tôi tên là David, tôi là học sinh.',
+        question: 'Người nói giới thiệu mình làm nghề gì?',
+        options: ['Giáo viên', 'Học sinh', 'Bác sĩ', 'Nhân viên văn phòng'],
+        answerIdx: 1,
+        explanation: 'Câu có cụm "我是学生" (wǒ shì xuésheng) nghĩa là "Tôi là học sinh".'
+      },
+      {
+        id: 'l2', hsk: 1, type: 'dictation', title: 'HSK 1 · Bài 2: Nghe & Gõ Pinyin',
+        hanzi: '今天天气很好',
+        pinyin: 'jīntiān tiānqì hěn hǎo',
+        plainPinyin: 'jintian tianqi hen hao',
+        vi: 'Thời tiết hôm nay rất đẹp.',
+        question: 'Nghe và gõ lại Pinyin của câu trên:',
+        explanation: 'Câu đầy đủ là: 今天天气很好 (jīntiān tiānqì hěn hǎo) — Thời tiết hôm nay rất đẹp.'
+      },
+      {
+        id: 'l6', hsk: 1, type: 'mc', title: 'HSK 1 · Bài 3: Hỏi giờ giấc',
+        hanzi: '请问，现在几点了？现在上午十点半。',
+        pinyin: 'Qǐngwèn, xiànzài jǐ diǎn le? Xiànzài shàngwǔ shí diǎn bàn.',
+        vi: 'Xin hỏi, bây giờ là mấy giờ rồi? Bây giờ là 10 giờ rưỡi sáng.',
+        question: 'Bây giờ là mấy giờ?',
+        options: ['9 giờ sáng', '10 giờ 30 sáng', '10 giờ tối', '11 giờ trưa'],
+        answerIdx: 1,
+        explanation: '"上午十点半" (shàngwǔ shí diǎn bàn) nghĩa là 10 giờ rưỡi sáng.'
+      },
+      {
+        id: 'l7', hsk: 1, type: 'mc', title: 'HSK 1 · Bài 4: Nghề nghiệp gia đình',
+        hanzi: '我爸爸是医生，他在医院工作。',
+        pinyin: 'Wǒ bàba shì yīshēng, tā zài yīyuàn gōngzuò.',
+        vi: 'Bố tôi là bác sĩ, ông ấy làm việc ở bệnh viện.',
+        question: 'Bố của người nói làm việc ở đâu?',
+        options: ['Trường học', 'Công ty', 'Bệnh viện', 'Cửa hàng'],
+        answerIdx: 2,
+        explanation: '"他在医院工作" (tā zài yīyuàn gōngzuò): Ông ấy làm việc tại bệnh viện.'
+      },
+
+      // HSK 2 (4 bài)
+      {
+        id: 'l3', hsk: 2, type: 'mc', title: 'HSK 2 · Bài 5: Mua sắm ở cửa hàng',
+        hanzi: '这件衣服太贵了，有没有便宜一点儿的？',
+        pinyin: 'Zhè jiàn yīfu tài guì le, yǒu méiyǒu piányi yìdiǎnr de?',
+        vi: 'Bộ quần áo này đắt quá, có cái nào rẻ hơn một chút không?',
+        question: 'Người mua đang yêu cầu điều gì?',
+        options: ['Tìm kích cỡ lớn hơn', 'Tìm màu sắc khác', 'Tìm mẫu rẻ hơn một chút', 'Muốn trả lại hàng'],
+        answerIdx: 2,
+        explanation: 'Cụm "太贵了" (quá đắt) và "便宜一点儿的" (cái rẻ hơn một chút).'
+      },
+      {
+        id: 'l4', hsk: 2, type: 'mc', title: 'HSK 2 · Bài 6: Kế hoạch cuối tuần',
+        hanzi: '周末我打算和朋友一起去爬山，你去吗？',
+        pinyin: 'Zhōumò wǒ dǎsuàn hé péngyou yìqǐ qù páshān, nǐ qù ma?',
+        vi: 'Cuối tuần tôi định cùng bạn đi leo núi, bạn có đi không?',
+        question: 'Người nói dự định làm gì vào cuối tuần?',
+        options: ['Đi xem phim', 'Ở nhà học bài', 'Đi leo núi cùng bạn', 'Đi siêu thị mua đồ'],
+        answerIdx: 2,
+        explanation: '"去爬山" (qù páshān) nghĩa là đi leo núi.'
+      },
+      {
+        id: 'l8', hsk: 2, type: 'dictation', title: 'HSK 2 · Bài 7: Hỏi đường ra sân bay',
+        hanzi: '请问去机场怎么走',
+        pinyin: 'qǐngwèn qù jīchǎng zěnme zǒu',
+        plainPinyin: 'qingwen qu jichang zenme zou',
+        vi: 'Xin hỏi đường đi sân bay đi thế nào?',
+        question: 'Nghe và gõ lại Pinyin của câu hỏi đường trên:',
+        explanation: '请问去机场怎么走 (qǐngwèn qù jīchǎng zěnme zǒu) — Xin hỏi đi sân bay đi như thế nào?'
+      },
+      {
+        id: 'l9', hsk: 2, type: 'mc', title: 'HSK 2 · Bài 8: Bữa sáng mỗi ngày',
+        hanzi: '每天早上我都要喝一杯热牛奶，吃两个鸡蛋。',
+        pinyin: 'Měitiān zǎoshang wǒ dōu yào hē yì bēi rè niúnǎi, chī liǎng ge jīdàn.',
+        vi: 'Mỗi sáng tôi đều uống một ly sữa nóng, ăn hai quả trứng gà.',
+        question: 'Mỗi sáng người nói ăn mấy quả trứng gà?',
+        options: ['Một quả', 'Hai quả', 'Ba quả', 'Không ăn trứng'],
+        answerIdx: 1,
+        explanation: '"吃两个鸡蛋" (chī liǎng ge jīdàn): ăn hai quả trứng gà.'
+      },
+
+      // HSK 3 (4 bài)
+      {
+        id: 'l5', hsk: 3, type: 'mc', title: 'HSK 3 · Bài 9: Kinh nghiệm luyện nghe',
+        hanzi: '只要每天坚持听二十分钟，你的汉语听力一定会提高。',
+        pinyin: 'Zhǐyào měitiān jiānchí tīng èrshí fēnzhōng, nǐ de Hànyǔ tīnglì yídìng huì tígāo.',
+        vi: 'Chỉ cần mỗi ngày kiên trì nghe 20 phút, kỹ năng nghe tiếng Hán của bạn nhất định sẽ tiến bộ.',
+        question: 'Để cải thiện kỹ năng nghe, người nói khuyên làm gì?',
+        options: ['Mỗi ngày đọc 20 trang sách', 'Mỗi ngày kiên trì nghe 20 phút', 'Chép từ mới 20 lần', 'Xem phim không phụ đề 2 tiếng'],
+        answerIdx: 1,
+        explanation: '"每天坚持听二十分钟" (měitiān jiānchí tīng èrshí fēnzhōng): mỗi ngày kiên trì nghe 20 phút.'
+      },
+      {
+        id: 'l10', hsk: 3, type: 'mc', title: 'HSK 3 · Bài 10: Xin lỗi vì đi muộn',
+        hanzi: '对不起，我今天早上起晚了，所以上班迟到了十分钟。',
+        pinyin: 'Duìbuqǐ, wǒ jīntiān zǎoshang qǐ wǎn le, suǒyǐ shàngbān chídào le shí fēnzhōng.',
+        vi: 'Xin lỗi, sáng nay tôi dậy muộn, nên đi làm trễ 10 phút.',
+        question: 'Vì sao người nói đi làm muộn?',
+        options: ['Vì trời mưa to', 'Vì tắc đường', 'Vì sáng nay dậy muộn', 'Vì xe bị hỏng'],
+        answerIdx: 2,
+        explanation: '"今天早上起晚了" (jīntiān zǎoshang qǐ wǎn le): sáng nay thức dậy muộn.'
+      },
+      {
+        id: 'l11', hsk: 3, type: 'mc', title: 'HSK 3 · Bài 11: Sở thích & Cuối tuần',
+        hanzi: '我的爱好是看书和听音乐，周末我常常去安静的图书馆。',
+        pinyin: 'Wǒ de àihào shì kàn shū hé tīng yīnyuè, zhōumò wǒ chángcháng qù ānjìng de túshūguǎn.',
+        vi: 'Sở thích của tôi là đọc sách và nghe nhạc, cuối tuần tôi thường đến thư viện yên tĩnh.',
+        question: 'Cuối tuần người nói thường đi đâu?',
+        options: ['Đi siêu thị', 'Đi thư viện yên tĩnh', 'Đi công viên', 'Đi rạp chiếu phim'],
+        answerIdx: 1,
+        explanation: '"周末我常常去安静的图书馆" — Cuối tuần tôi thường đến thư viện yên tĩnh.'
+      },
+      {
+        id: 'l12', hsk: 3, type: 'dictation', title: 'HSK 3 · Bài 12: Gọi món ở nhà hàng',
+        hanzi: '请把菜单给我看一下',
+        pinyin: 'qǐng bǎ càidān gěi wǒ kàn yíxià',
+        plainPinyin: 'qing ba caidan gei wo kan yixia',
+        vi: 'Xin hãy đưa thực đơn cho tôi xem một chút.',
+        question: 'Nghe và gõ lại Pinyin của câu dùng cấu trúc 把 trên:',
+        explanation: '请把菜单给我看一下 (qǐng bǎ càidān gěi wǒ kàn yíxià) — Xin đưa thực đơn cho tôi xem một chút.'
+      }
+,
+      {"id": "l13", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 5: Nghe & Gõ Pinyin (你好)", "hanzi": "你好，很高兴认识你。", "pinyin": "Nǐ hǎo, hěn gāoxìng rènshi nǐ.", "plainPinyin": "ni hao hen gaoxing renshi ni", "vi": "Xin chào, rất vui được làm quen.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "你好，很高兴认识你。 (Nǐ hǎo, hěn gāoxìng rènshi nǐ.) — Xin chào, rất vui được làm quen."},
+      {"id": "l14", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 6: Nghe hiểu (谢谢)", "hanzi": "谢谢你的帮助！", "pinyin": "Xièxie nǐ de bāngzhù!", "vi": "Cảm ơn sự giúp đỡ của bạn!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi là người Việt Nam.", "Bạn muốn ăn gì?", "Cảm ơn sự giúp đỡ của bạn!", "Con trai anh ấy năm tuổi rồi."], "answerIdx": 2, "explanation": "Câu đọc là: \"谢谢你的帮助！\" (Xièxie nǐ de bāngzhù!) — nghĩa là: Cảm ơn sự giúp đỡ của bạn!"},
+      {"id": "l15", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 7: Nghe hiểu (不客气)", "hanzi": "不客气，这是我应该做的。", "pinyin": "Bú kèqi, zhè shì wǒ yīnggāi zuò de.", "vi": "Đừng khách sáo, đây là việc tôi nên làm.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bạn tên là gì?", "Người kia là ai?", "Cô ấy có một cô con gái đáng yêu.", "Đừng khách sáo, đây là việc tôi nên làm."], "answerIdx": 3, "explanation": "Câu đọc là: \"不客气，这是我应该做的。\" (Bú kèqi, zhè shì wǒ yīnggāi zuò de.) — nghĩa là: Đừng khách sáo, đây là việc tôi nên làm."},
+      {"id": "l16", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 8: Nghe hiểu (对不起)", "hanzi": "对不起，我来晚了。", "pinyin": "Duìbuqǐ, wǒ lái wǎn le.", "vi": "Xin lỗi, tôi đến muộn rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin lỗi, tôi đến muộn rồi.", "Anh ấy là bạn của tôi.", "Bạn đi đâu thế?", "Anh ấy là bạn tốt của tôi."], "answerIdx": 0, "explanation": "Câu đọc là: \"对不起，我来晚了。\" (Duìbuqǐ, wǒ lái wǎn le.) — nghĩa là: Xin lỗi, tôi đến muộn rồi."},
+      {"id": "l17", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 9: Nghe hiểu (没关系)", "hanzi": "没关系，请进吧。", "pinyin": "Méi guānxi, qǐng jìn ba.", "vi": "Không sao đâu, mời vào.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy là chị gái tôi.", "Không sao đâu, mời vào.", "Cái này bao nhiêu tiền?", "Bác sĩ Vương làm việc ở bệnh viện."], "answerIdx": 1, "explanation": "Câu đọc là: \"没关系，请进吧。\" (Méi guānxi, qǐng jìn ba.) — nghĩa là: Không sao đâu, mời vào."},
+      {"id": "l18", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 10: Nghe & Gõ Pinyin (再见)", "hanzi": "明天见，再见！", "pinyin": "Míngtiān jiàn, zàijiàn!", "plainPinyin": "mingtian jian zaijian", "vi": "Hẹn gặp ngày mai, tạm biệt!", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "明天见，再见！ (Míngtiān jiàn, zàijiàn!) — Hẹn gặp ngày mai, tạm biệt!"},
+      {"id": "l19", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 11: Nghe hiểu (请)", "hanzi": "请坐，请喝茶。", "pinyin": "Qǐng zuò, qǐng hē chá.", "vi": "Mời ngồi, mời uống trà.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi tên là David.", "Chữ này đọc thế nào?", "Tôi muốn ăn món Trung Quốc.", "Mời ngồi, mời uống trà."], "answerIdx": 3, "explanation": "Câu đọc là: \"请坐，请喝茶。\" (Qǐng zuò, qǐng hē chá.) — nghĩa là: Mời ngồi, mời uống trà."},
+      {"id": "l20", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 12: Nghe hiểu (请问)", "hanzi": "请问，洗手间在哪里？", "pinyin": "Qǐngwèn, xǐshǒujiān zài nǎlǐ?", "vi": "Xin hỏi, nhà vệ sinh ở đâu ạ?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hỏi, nhà vệ sinh ở đâu ạ?", "Tên của bạn rất hay.", "Thời tiết hôm nay thế nào?", "Mời uống nước."], "answerIdx": 0, "explanation": "Câu đọc là: \"请问，洗手间在哪里？\" (Qǐngwèn, xǐshǒujiān zài nǎlǐ?) — nghĩa là: Xin hỏi, nhà vệ sinh ở đâu ạ?"},
+      {"id": "l21", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 13: Nghe hiểu (我)", "hanzi": "我是越南人。", "pinyin": "Wǒ shì Yuènán rén.", "vi": "Tôi là người Việt Nam.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Rất vui được quen biết bạn.", "Tôi là người Việt Nam.", "Anh ấy là giáo viên.", "Tôi muốn uống một ly nước."], "answerIdx": 1, "explanation": "Câu đọc là: \"我是越南人。\" (Wǒ shì Yuènán rén.) — nghĩa là: Tôi là người Việt Nam."},
+      {"id": "l22", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 14: Nghe hiểu (你)", "hanzi": "你叫什么名字？", "pinyin": "Nǐ jiào shénme míngzi?", "vi": "Bạn tên là gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay tôi rất vui.", "Tôi có một quyển sách.", "Bạn tên là gì?", "Ông nội thích uống trà."], "answerIdx": 2, "explanation": "Câu đọc là: \"你叫什么名字？\" (Nǐ jiào shénme míngzi?) — nghĩa là: Bạn tên là gì?"},
+      {"id": "l23", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 15: Nghe & Gõ Pinyin (他)", "hanzi": "他是我的朋友。", "pinyin": "Tā shì wǒ de péngyou.", "plainPinyin": "ta shi wo de pengyou", "vi": "Anh ấy là bạn của tôi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "他是我的朋友。 (Tā shì wǒ de péngyou.) — Anh ấy là bạn của tôi."},
+      {"id": "l24", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 16: Nghe hiểu (她)", "hanzi": "她是我姐姐。", "pinyin": "Tā shì wǒ jiějie.", "vi": "Cô ấy là chị gái tôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy là chị gái tôi.", "Tôi yêu gia đình của tôi.", "Tôi không uống cà phê.", "Món này rất ngon."], "answerIdx": 0, "explanation": "Câu đọc là: \"她是我姐姐。\" (Tā shì wǒ jiějie.) — nghĩa là: Cô ấy là chị gái tôi."},
+      {"id": "l25", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 17: Nghe hiểu (我们)", "hanzi": "我们一起去吧。", "pinyin": "Wǒmen yìqǐ qù ba.", "vi": "Chúng ta cùng đi nhé.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi muốn đi Bắc Kinh.", "Chúng ta cùng đi nhé.", "Tiếng Hán rất thú vị.", "Tôi đã mua một ít hoa quả."], "answerIdx": 1, "explanation": "Câu đọc là: \"我们一起去吧。\" (Wǒmen yìqǐ qù ba.) — nghĩa là: Chúng ta cùng đi nhé."},
+      {"id": "l26", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 18: Nghe hiểu (叫)", "hanzi": "我叫大卫。", "pinyin": "Wǒ jiào Dàwèi.", "vi": "Tôi tên là David.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bạn muốn ăn gì?", "Tuyệt quá rồi!", "Tôi tên là David.", "Táo bao nhiêu tiền một cân?"], "answerIdx": 2, "explanation": "Câu đọc là: \"我叫大卫。\" (Wǒ jiào Dàwèi.) — nghĩa là: Tôi tên là David."},
+      {"id": "l27", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 19: Nghe hiểu (名字)", "hanzi": "你的名字很好听。", "pinyin": "Nǐ de míngzi hěn hǎotīng.", "vi": "Tên của bạn rất hay.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Người kia là ai?", "Chúng tôi đều là học sinh.", "Trên bàn có một cái cốc.", "Tên của bạn rất hay."], "answerIdx": 3, "explanation": "Câu đọc là: \"你的名字很好听。\" (Nǐ de míngzi hěn hǎotīng.) — nghĩa là: Tên của bạn rất hay."},
+      {"id": "l28", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 20: Nghe & Gõ Pinyin (认识)", "hanzi": "认识你很高兴。", "pinyin": "Rènshi nǐ hěn gāoxìng.", "plainPinyin": "renshi ni hen gaoxing", "vi": "Rất vui được quen biết bạn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "认识你很高兴。 (Rènshi nǐ hěn gāoxìng.) — Rất vui được quen biết bạn."},
+      {"id": "l29", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 21: Nghe hiểu (高兴)", "hanzi": "今天我很高兴。", "pinyin": "Jīntiān wǒ hěn gāoxìng.", "vi": "Hôm nay tôi rất vui.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cái này bao nhiêu tiền?", "Hôm nay tôi rất vui.", "Nhà tôi có bốn người.", "Bộ quần áo này rất đẹp."], "answerIdx": 1, "explanation": "Câu đọc là: \"今天我很高兴。\" (Jīntiān wǒ hěn gāoxìng.) — nghĩa là: Hôm nay tôi rất vui."},
+      {"id": "l30", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 22: Nghe hiểu (喜欢)", "hanzi": "我喜欢听音乐。", "pinyin": "Wǒ xǐhuan tīng yīnyuè.", "vi": "Tôi thích nghe nhạc.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ là mấy giờ rồi?", "Bố tôi là bác sĩ.", "Tôi thích nghe nhạc.", "Quyển sách này bao nhiêu tiền?"], "answerIdx": 2, "explanation": "Câu đọc là: \"我喜欢听音乐。\" (Wǒ xǐhuan tīng yīnyuè.) — nghĩa là: Tôi thích nghe nhạc."},
+      {"id": "l31", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 23: Nghe hiểu (爱)", "hanzi": "我爱我的家人。", "pinyin": "Wǒ ài wǒ de jiārén.", "vi": "Tôi yêu gia đình của tôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chữ này đọc thế nào?", "Mẹ đang nấu cơm.", "Quả táo này 5 tệ.", "Tôi yêu gia đình của tôi."], "answerIdx": 3, "explanation": "Câu đọc là: \"我爱我的家人。\" (Wǒ ài wǒ de jiārén.) — nghĩa là: Tôi yêu gia đình của tôi."},
+      {"id": "l32", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 24: Nghe hiểu (想)", "hanzi": "我想去北京。", "pinyin": "Wǒ xiǎng qù Běijīng.", "vi": "Tôi muốn đi Bắc Kinh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi muốn đi Bắc Kinh.", "Thời tiết hôm nay thế nào?", "Con trai anh ấy năm tuổi rồi.", "Tôi đi cửa hàng mua đồ."], "answerIdx": 0, "explanation": "Câu đọc là: \"我想去北京。\" (Wǒ xiǎng qù Běijīng.) — nghĩa là: Tôi muốn đi Bắc Kinh."},
+      {"id": "l33", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 25: Nghe & Gõ Pinyin (什么)", "hanzi": "你想吃什么？", "pinyin": "Nǐ xiǎng chī shénme?", "plainPinyin": "ni xiang chi shenme", "vi": "Bạn muốn ăn gì?", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "你想吃什么？ (Nǐ xiǎng chī shénme?) — Bạn muốn ăn gì?"},
+      {"id": "l34", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 26: Nghe hiểu (谁)", "hanzi": "那个人是谁？", "pinyin": "Nàge rén shì shéi?", "vi": "Người kia là ai?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi có một quyển sách.", "Anh ấy là bạn tốt của tôi.", "Người kia là ai?", "Phía trước có một nhà hàng."], "answerIdx": 2, "explanation": "Câu đọc là: \"那个人是谁？\" (Nàge rén shì shéi?) — nghĩa là: Người kia là ai?"},
+      {"id": "l35", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 27: Nghe hiểu (哪儿)", "hanzi": "你去哪儿？", "pinyin": "Nǐ qù nǎr?", "vi": "Bạn đi đâu thế?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi không có tiền.", "Bác sĩ Vương làm việc ở bệnh viện.", "Sách ở trên bàn.", "Bạn đi đâu thế?"], "answerIdx": 3, "explanation": "Câu đọc là: \"你去哪儿？\" (Nǐ qù nǎr?) — nghĩa là: Bạn đi đâu thế?"},
+      {"id": "l36", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 28: Nghe hiểu (多少)", "hanzi": "这个多少钱？", "pinyin": "Zhège duōshao qián?", "vi": "Cái này bao nhiêu tiền?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cái này bao nhiêu tiền?", "Tôi không uống cà phê.", "Anh ấy đi bệnh viện khám bệnh rồi.", "Mời ngồi lên ghế."], "answerIdx": 0, "explanation": "Câu đọc là: \"这个多少钱？\" (Zhège duōshao qián?) — nghĩa là: Cái này bao nhiêu tiền?"},
+      {"id": "l37", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 29: Nghe hiểu (几)", "hanzi": "现在几点了？", "pinyin": "Xiànzài jǐ diǎn le?", "vi": "Bây giờ là mấy giờ rồi?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tiếng Hán rất thú vị.", "Bây giờ là mấy giờ rồi?", "Tôi muốn ăn món Trung Quốc.", "Tôi có một chú mèo nhỏ."], "answerIdx": 1, "explanation": "Câu đọc là: \"现在几点了？\" (Xiànzài jǐ diǎn le?) — nghĩa là: Bây giờ là mấy giờ rồi?"},
+      {"id": "l38", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 30: Nghe & Gõ Pinyin (怎么)", "hanzi": "这个字怎么读？", "pinyin": "Zhège zì zěnme dú?", "plainPinyin": "zhege zi zenme du", "vi": "Chữ này đọc thế nào?", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这个字怎么读？ (Zhège zì zěnme dú?) — Chữ này đọc thế nào?"},
+      {"id": "l39", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 31: Nghe hiểu (怎么样)", "hanzi": "今天天气怎么样？", "pinyin": "Jīntiān tiānqì zěnmeyàng?", "vi": "Thời tiết hôm nay thế nào?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng tôi đều là học sinh.", "Tôi muốn uống một ly nước.", "Hôm nay thời tiết rất đẹp.", "Thời tiết hôm nay thế nào?"], "answerIdx": 3, "explanation": "Câu đọc là: \"今天天气怎么样？\" (Jīntiān tiānqì zěnmeyàng?) — nghĩa là: Thời tiết hôm nay thế nào?"},
+      {"id": "l40", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 32: Nghe hiểu (是)", "hanzi": "他是老师。", "pinyin": "Tā shì lǎoshī.", "vi": "Anh ấy là giáo viên.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Anh ấy là giáo viên.", "Tôi đi ăn cơm với bạn.", "Ông nội thích uống trà.", "Bên ngoài trời mưa rồi."], "answerIdx": 0, "explanation": "Câu đọc là: \"他是老师。\" (Tā shì lǎoshī.) — nghĩa là: Anh ấy là giáo viên."},
+      {"id": "l41", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 33: Nghe hiểu (有)", "hanzi": "我有一本书。", "pinyin": "Wǒ yǒu yì běn shū.", "vi": "Tôi có một quyển sách.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Nhà tôi có bốn người.", "Tôi có một quyển sách.", "Buổi trưa tôi ăn cơm.", "Hôm nay nóng thật đấy!"], "answerIdx": 1, "explanation": "Câu đọc là: \"我有一本书。\" (Wǒ yǒu yì běn shū.) — nghĩa là: Tôi có một quyển sách."},
+      {"id": "l42", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 34: Nghe hiểu (没有)", "hanzi": "我没有钱。", "pinyin": "Wǒ méiyǒu qián.", "vi": "Tôi không có tiền.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bố tôi là bác sĩ.", "Món này rất ngon.", "Tôi không có tiền.", "Mùa đông rất lạnh."], "answerIdx": 2, "explanation": "Câu đọc là: \"我没有钱。\" (Wǒ méiyǒu qián.) — nghĩa là: Tôi không có tiền."},
+      {"id": "l43", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 35: Nghe & Gõ Pinyin (不)", "hanzi": "我不喝咖啡。", "pinyin": "Wǒ bù hē kāfēi.", "plainPinyin": "wo bu he kafei", "vi": "Tôi không uống cà phê.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我不喝咖啡。 (Wǒ bù hē kāfēi.) — Tôi không uống cà phê."},
+      {"id": "l44", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 36: Nghe hiểu (很)", "hanzi": "汉语很有意思。", "pinyin": "Hànyǔ hěn yǒuyìsi.", "vi": "Tiếng Hán rất thú vị.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tiếng Hán rất thú vị.", "Con trai anh ấy năm tuổi rồi.", "Táo bao nhiêu tiền một cân?", "Căn phòng này rất rộng."], "answerIdx": 0, "explanation": "Câu đọc là: \"汉语很有意思。\" (Hànyǔ hěn yǒuyìsi.) — nghĩa là: Tiếng Hán rất thú vị."},
+      {"id": "l45", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 37: Nghe hiểu (太)", "hanzi": "太好了！", "pinyin": "Tài hǎo le!", "vi": "Tuyệt quá rồi!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy có một cô con gái đáng yêu.", "Tuyệt quá rồi!", "Trên bàn có một cái cốc.", "Cái cốc này nhỏ quá."], "answerIdx": 1, "explanation": "Câu đọc là: \"太好了！\" (Tài hǎo le!) — nghĩa là: Tuyệt quá rồi!"},
+      {"id": "l46", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 38: Nghe hiểu (都)", "hanzi": "我们都是学生。", "pinyin": "Wǒmen dōu shì xuésheng.", "vi": "Chúng tôi đều là học sinh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Anh ấy là bạn tốt của tôi.", "Tôi muốn mua một bộ quần áo.", "Chúng tôi đều là học sinh.", "Người ở đây rất đông."], "answerIdx": 2, "explanation": "Câu đọc là: \"我们都是学生。\" (Wǒmen dōu shì xuésheng.) — nghĩa là: Chúng tôi đều là học sinh."},
+      {"id": "l47", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 39: Nghe hiểu (和)", "hanzi": "我和朋友去吃饭。", "pinyin": "Wǒ hé péngyou qù chīfàn.", "vi": "Tôi đi ăn cơm với bạn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bác sĩ Vương làm việc ở bệnh viện.", "Bộ quần áo này rất đẹp.", "Hôm nay người đến rất ít.", "Tôi đi ăn cơm với bạn."], "answerIdx": 3, "explanation": "Câu đọc là: \"我和朋友去吃饭。\" (Wǒ hé péngyou qù chīfàn.) — nghĩa là: Tôi đi ăn cơm với bạn."},
+      {"id": "l48", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 40: Nghe & Gõ Pinyin (家)", "hanzi": "我家有四口人。", "pinyin": "Wǒ jiā yǒu sì kǒu rén.", "plainPinyin": "wo jia you si kou ren", "vi": "Nhà tôi có bốn người.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我家有四口人。 (Wǒ jiā yǒu sì kǒu rén.) — Nhà tôi có bốn người."},
+      {"id": "l49", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 41: Nghe hiểu (爸爸)", "hanzi": "我爸爸是医生。", "pinyin": "Wǒ bàba shì yīshēng.", "vi": "Bố tôi là bác sĩ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi muốn ăn món Trung Quốc.", "Bố tôi là bác sĩ.", "Quả táo này 5 tệ.", "Sáng mai tôi có tiết học."], "answerIdx": 1, "explanation": "Câu đọc là: \"我爸爸是医生。\" (Wǒ bàba shì yīshēng.) — nghĩa là: Bố tôi là bác sĩ."},
+      {"id": "l50", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 42: Nghe hiểu (妈妈)", "hanzi": "妈妈在做饭。", "pinyin": "Māma zài zuòfàn.", "vi": "Mẹ đang nấu cơm.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mời uống nước.", "Tôi đi cửa hàng mua đồ.", "Mẹ đang nấu cơm.", "Hôm qua tôi đã đi mua sách."], "answerIdx": 2, "explanation": "Câu đọc là: \"妈妈在做饭。\" (Māma zài zuòfàn.) — nghĩa là: Mẹ đang nấu cơm."},
+      {"id": "l51", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 43: Nghe hiểu (儿子)", "hanzi": "他的儿子五岁了。", "pinyin": "Tā de érzi wǔ suì le.", "vi": "Con trai anh ấy năm tuổi rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi muốn uống một ly nước.", "Bạn muốn mua thứ gì?", "Bây giờ là mấy giờ rồi?", "Con trai anh ấy năm tuổi rồi."], "answerIdx": 3, "explanation": "Câu đọc là: \"他的儿子五岁了。\" (Tā de érzi wǔ suì le.) — nghĩa là: Con trai anh ấy năm tuổi rồi."},
+      {"id": "l52", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 44: Nghe hiểu (女儿)", "hanzi": "她有一个可爱的女儿。", "pinyin": "Tā yǒu yí ge kě'ài de nǚ'ér.", "vi": "Cô ấy có một cô con gái đáng yêu.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy có một cô con gái đáng yêu.", "Ông nội thích uống trà.", "Phía trước có một nhà hàng.", "Buổi sáng tôi học ở nhà."], "answerIdx": 0, "explanation": "Câu đọc là: \"她有一个可爱的女儿。\" (Tā yǒu yí ge kě'ài de nǚ'ér.) — nghĩa là: Cô ấy có một cô con gái đáng yêu."},
+      {"id": "l53", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 45: Nghe & Gõ Pinyin (朋友)", "hanzi": "他是我的好朋友。", "pinyin": "Tā shì wǒ de hǎo péngyou.", "plainPinyin": "ta shi wo de hao pengyou", "vi": "Anh ấy là bạn tốt của tôi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "他是我的好朋友。 (Tā shì wǒ de hǎo péngyou.) — Anh ấy là bạn tốt của tôi."},
+      {"id": "l54", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 46: Nghe hiểu (医生)", "hanzi": "王医生在医院工作。", "pinyin": "Wáng yīshēng zài yīyuàn gōngzuò.", "vi": "Bác sĩ Vương làm việc ở bệnh viện.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Món này rất ngon.", "Mời ngồi lên ghế.", "Bác sĩ Vương làm việc ở bệnh viện.", "Buổi chiều tôi đi cửa hàng."], "answerIdx": 2, "explanation": "Câu đọc là: \"王医生在医院工作。\" (Wáng yīshēng zài yīyuàn gōngzuò.) — nghĩa là: Bác sĩ Vương làm việc ở bệnh viện."},
+      {"id": "l55", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 47: Nghe hiểu (医院)", "hanzi": "他去医院看病了。", "pinyin": "Tā qù yīyuàn kànbìng le.", "vi": "Anh ấy đi bệnh viện khám bệnh rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đã mua một ít hoa quả.", "Tôi có một chú mèo nhỏ.", "Bây giờ là 8 giờ rồi.", "Anh ấy đi bệnh viện khám bệnh rồi."], "answerIdx": 3, "explanation": "Câu đọc là: \"他去医院看病了。\" (Tā qù yīyuàn kànbìng le.) — nghĩa là: Anh ấy đi bệnh viện khám bệnh rồi."},
+      {"id": "l56", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 48: Nghe hiểu (吃)", "hanzi": "我想吃中国菜。", "pinyin": "Wǒ xiǎng chī Zhōngguó cài.", "vi": "Tôi muốn ăn món Trung Quốc.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi muốn ăn món Trung Quốc.", "Táo bao nhiêu tiền một cân?", "Chú chó nhỏ kia rất đáng yêu.", "Xin đợi tôi 10 phút."], "answerIdx": 0, "explanation": "Câu đọc là: \"我想吃中国菜。\" (Wǒ xiǎng chī Zhōngguó cài.) — nghĩa là: Tôi muốn ăn món Trung Quốc."},
+      {"id": "l57", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 49: Nghe hiểu (喝)", "hanzi": "请喝水。", "pinyin": "Qǐng hē shuǐ.", "vi": "Mời uống nước.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trên bàn có một cái cốc.", "Mời uống nước.", "Hôm nay thời tiết rất đẹp.", "Năm nay là năm 2026."], "answerIdx": 1, "explanation": "Câu đọc là: \"请喝水。\" (Qǐng hē shuǐ.) — nghĩa là: Mời uống nước."},
+      {"id": "l58", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 50: Nghe & Gõ Pinyin (水)", "hanzi": "我想喝一杯水。", "pinyin": "Wǒ xiǎng hē yì bēi shuǐ.", "plainPinyin": "wo xiang he yi bei shui", "vi": "Tôi muốn uống một ly nước.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我想喝一杯水。 (Wǒ xiǎng hē yì bēi shuǐ.) — Tôi muốn uống một ly nước."},
+      {"id": "l59", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 51: Nghe hiểu (茶)", "hanzi": "爷爷喜欢喝茶。", "pinyin": "Yéye xǐhuan hē chá.", "vi": "Ông nội thích uống trà.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bộ quần áo này rất đẹp.", "Hôm nay nóng thật đấy!", "Hôm nay thứ mấy?", "Ông nội thích uống trà."], "answerIdx": 3, "explanation": "Câu đọc là: \"爷爷喜欢喝茶。\" (Yéye xǐhuan hē chá.) — nghĩa là: Ông nội thích uống trà."},
+      {"id": "l60", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 52: Nghe hiểu (米饭)", "hanzi": "中午我吃米饭。", "pinyin": "Zhōngwǔ wǒ chī mǐfàn.", "vi": "Buổi trưa tôi ăn cơm.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Buổi trưa tôi ăn cơm.", "Quyển sách này bao nhiêu tiền?", "Mùa đông rất lạnh.", "Ngày mai tôi đi Bắc Kinh."], "answerIdx": 0, "explanation": "Câu đọc là: \"中午我吃米饭。\" (Zhōngwǔ wǒ chī mǐfàn.) — nghĩa là: Buổi trưa tôi ăn cơm."},
+      {"id": "l61", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 53: Nghe hiểu (菜)", "hanzi": "这个菜很好吃。", "pinyin": "Zhège cài hěn hǎochī.", "vi": "Món này rất ngon.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Quả táo này 5 tệ.", "Món này rất ngon.", "Váy của cô ấy rất đẹp.", "Hôm qua anh ấy đã đến."], "answerIdx": 1, "explanation": "Câu đọc là: \"这个菜很好吃。\" (Zhège cài hěn hǎochī.) — nghĩa là: Món này rất ngon."},
+      {"id": "l62", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 54: Nghe hiểu (水果)", "hanzi": "我买了一些水果。", "pinyin": "Wǒ mǎi le yìxiē shuǐguǒ.", "vi": "Tôi đã mua một ít hoa quả.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đi cửa hàng mua đồ.", "Căn phòng này rất rộng.", "Tôi đã mua một ít hoa quả.", "5 giờ tôi về nhà."], "answerIdx": 2, "explanation": "Câu đọc là: \"我买了一些水果。\" (Wǒ mǎi le yìxiē shuǐguǒ.) — nghĩa là: Tôi đã mua một ít hoa quả."},
+      {"id": "l63", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 55: Nghe & Gõ Pinyin (苹果)", "hanzi": "苹果多少钱一斤？", "pinyin": "Píngguǒ duōshao qián yì jīn?", "plainPinyin": "pingguo duoshao qian yi jin", "vi": "Táo bao nhiêu tiền một cân?", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "苹果多少钱一斤？ (Píngguǒ duōshao qián yì jīn?) — Táo bao nhiêu tiền một cân?"},
+      {"id": "l64", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 56: Nghe hiểu (杯子)", "hanzi": "桌子上有一个杯子。", "pinyin": "Zhuōzi shàng yǒu yí ge bēizi.", "vi": "Trên bàn có một cái cốc.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trên bàn có một cái cốc.", "Phía trước có một nhà hàng.", "Người ở đây rất đông.", "Tôi đi taxi về nhà."], "answerIdx": 0, "explanation": "Câu đọc là: \"桌子上有一个杯子。\" (Zhuōzi shàng yǒu yí ge bēizi.) — nghĩa là: Trên bàn có một cái cốc."},
+      {"id": "l65", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 57: Nghe hiểu (买)", "hanzi": "我想买一件衣服。", "pinyin": "Wǒ xiǎng mǎi yí jiàn yīfu.", "vi": "Tôi muốn mua một bộ quần áo.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Sách ở trên bàn.", "Tôi muốn mua một bộ quần áo.", "Hôm nay người đến rất ít.", "Máy bay cất cánh lúc 10 giờ."], "answerIdx": 1, "explanation": "Câu đọc là: \"我想买一件衣服。\" (Wǒ xiǎng mǎi yí jiàn yīfu.) — nghĩa là: Tôi muốn mua một bộ quần áo."},
+      {"id": "l66", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 58: Nghe hiểu (衣服)", "hanzi": "这件衣服很漂亮。", "pinyin": "Zhè jiàn yīfu hěn piàoliang.", "vi": "Bộ quần áo này rất đẹp.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mời ngồi lên ghế.", "Hôm nay là thứ Hai.", "Bộ quần áo này rất đẹp.", "Ga tàu hỏa ở phía trước."], "answerIdx": 2, "explanation": "Câu đọc là: \"这件衣服很漂亮。\" (Zhè jiàn yīfu hěn piàoliang.) — nghĩa là: Bộ quần áo này rất đẹp."},
+      {"id": "l67", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 59: Nghe hiểu (钱)", "hanzi": "这本书多少钱？", "pinyin": "Zhè běn shū duōshao qián?", "vi": "Quyển sách này bao nhiêu tiền?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi có một chú mèo nhỏ.", "Sáng mai tôi có tiết học.", "Bắc Kinh rất rộng và cũng rất đẹp.", "Quyển sách này bao nhiêu tiền?"], "answerIdx": 3, "explanation": "Câu đọc là: \"这本书多少钱？\" (Zhè běn shū duōshao qián?) — nghĩa là: Quyển sách này bao nhiêu tiền?"},
+      {"id": "l68", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 60: Nghe & Gõ Pinyin (块)", "hanzi": "这个苹果五块钱。", "pinyin": "Zhège píngguǒ wǔ kuài qián.", "plainPinyin": "zhege pingguo wu kuai qian", "vi": "Quả táo này 5 tệ.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这个苹果五块钱。 (Zhège píngguǒ wǔ kuài qián.) — Quả táo này 5 tệ."},
+      {"id": "l69", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 61: Nghe hiểu (商店)", "hanzi": "我去商店买东西。", "pinyin": "Wǒ qù shāngdiàn mǎi dōngxi.", "vi": "Tôi đi cửa hàng mua đồ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay thời tiết rất đẹp.", "Tôi đi cửa hàng mua đồ.", "Bây giờ là mấy giờ rồi?", "Tiếng Hán của bạn rất tốt."], "answerIdx": 1, "explanation": "Câu đọc là: \"我去商店买东西。\" (Wǒ qù shāngdiàn mǎi dōngxi.) — nghĩa là: Tôi đi cửa hàng mua đồ."},
+      {"id": "l70", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 62: Nghe hiểu (东西)", "hanzi": "你想买什么东西？", "pinyin": "Nǐ xiǎng mǎi shénme dōngxi?", "vi": "Bạn muốn mua thứ gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bên ngoài trời mưa rồi.", "Buổi sáng tôi học ở nhà.", "Bạn muốn mua thứ gì?", "Tôi thích viết chữ Hán."], "answerIdx": 2, "explanation": "Câu đọc là: \"你想买什么东西？\" (Nǐ xiǎng mǎi shénme dōngxi?) — nghĩa là: Bạn muốn mua thứ gì?"},
+      {"id": "l71", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 63: Nghe hiểu (饭店)", "hanzi": "前面有一家饭店。", "pinyin": "Qiánmiàn yǒu yì jiā fàndiàn.", "vi": "Phía trước có một nhà hàng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay nóng thật đấy!", "Buổi trưa chúng ta ăn gì?", "Cô Lý dạy chúng tôi tiếng Hán.", "Phía trước có một nhà hàng."], "answerIdx": 3, "explanation": "Câu đọc là: \"前面有一家饭店。\" (Qiánmiàn yǒu yì jiā fàndiàn.) — nghĩa là: Phía trước có một nhà hàng."},
+      {"id": "l72", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 64: Nghe hiểu (桌子)", "hanzi": "书在桌子上。", "pinyin": "Shū zài zhuōzi shàng.", "vi": "Sách ở trên bàn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Sách ở trên bàn.", "Mùa đông rất lạnh.", "Buổi chiều tôi đi cửa hàng.", "Tôi là sinh viên đại học."], "answerIdx": 0, "explanation": "Câu đọc là: \"书在桌子上。\" (Shū zài zhuōzi shàng.) — nghĩa là: Sách ở trên bàn."},
+      {"id": "l73", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 65: Nghe & Gõ Pinyin (椅子)", "hanzi": "请坐在椅子上。", "pinyin": "Qǐng zuò zài yǐzi shàng.", "plainPinyin": "qing zuo zai yizi shang", "vi": "Mời ngồi lên ghế.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "请坐在椅子上。 (Qǐng zuò zài yǐzi shàng.) — Mời ngồi lên ghế."},
+      {"id": "l74", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 66: Nghe hiểu (猫)", "hanzi": "我有一只小猫。", "pinyin": "Wǒ yǒu yì zhī xiǎo māo.", "vi": "Tôi có một chú mèo nhỏ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Căn phòng này rất rộng.", "Xin đợi tôi 10 phút.", "Tôi có một chú mèo nhỏ.", "Tôi thích đọc sách."], "answerIdx": 2, "explanation": "Câu đọc là: \"我有一只小猫。\" (Wǒ yǒu yì zhī xiǎo māo.) — nghĩa là: Tôi có một chú mèo nhỏ."},
+      {"id": "l75", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 67: Nghe hiểu (狗)", "hanzi": "那只小狗很可爱。", "pinyin": "Nà zhī xiǎo gǒu hěn kě'ài.", "vi": "Chú chó nhỏ kia rất đáng yêu.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cái cốc này nhỏ quá.", "Năm nay là năm 2026.", "Trên bàn có hai quyển sách.", "Chú chó nhỏ kia rất đáng yêu."], "answerIdx": 3, "explanation": "Câu đọc là: \"那只小狗很可爱。\" (Nà zhī xiǎo gǒu hěn kě'ài.) — nghĩa là: Chú chó nhỏ kia rất đáng yêu."},
+      {"id": "l76", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 68: Nghe hiểu (下雨)", "hanzi": "外面下雨了。", "pinyin": "Wàimiàn xiàyǔ le.", "vi": "Bên ngoài trời mưa rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay người đến rất ít.", "Bên ngoài trời mưa rồi.", "Hôm nay thứ mấy?", "Cảm ơn sự giúp đỡ của bạn!"], "answerIdx": 1, "explanation": "Câu đọc là: \"外面下雨了。\" (Wàimiàn xiàyǔ le.) — nghĩa là: Bên ngoài trời mưa rồi."},
+      {"id": "l77", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 69: Nghe hiểu (热)", "hanzi": "今天真热啊！", "pinyin": "Jīntiān zhēn rè a!", "vi": "Hôm nay nóng thật đấy!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay là thứ Hai.", "Ngày mai tôi đi Bắc Kinh.", "Hôm nay nóng thật đấy!", "Đừng khách sáo, đây là việc tôi nên làm."], "answerIdx": 2, "explanation": "Câu đọc là: \"今天真热啊！\" (Jīntiān zhēn rè a!) — nghĩa là: Hôm nay nóng thật đấy!"},
+      {"id": "l78", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 70: Nghe & Gõ Pinyin (冷)", "hanzi": "冬天很冷。", "pinyin": "Dōngtiān hěn lěng.", "plainPinyin": "dongtian hen leng", "vi": "Mùa đông rất lạnh.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "冬天很冷。 (Dōngtiān hěn lěng.) — Mùa đông rất lạnh."},
+      {"id": "l79", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 71: Nghe hiểu (漂亮)", "hanzi": "她的裙子很漂亮。", "pinyin": "Tā de qúnzi hěn piàoliang.", "vi": "Váy của cô ấy rất đẹp.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Váy của cô ấy rất đẹp.", "Hôm qua tôi đã đi mua sách.", "5 giờ tôi về nhà.", "Không sao đâu, mời vào."], "answerIdx": 0, "explanation": "Câu đọc là: \"她的裙子很漂亮。\" (Tā de qúnzi hěn piàoliang.) — nghĩa là: Váy của cô ấy rất đẹp."},
+      {"id": "l80", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 72: Nghe hiểu (大)", "hanzi": "这个房间很大。", "pinyin": "Zhège fángjiān hěn dà.", "vi": "Căn phòng này rất rộng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ là mấy giờ rồi?", "Căn phòng này rất rộng.", "Chúng ta đi bằng máy bay.", "Hẹn gặp ngày mai, tạm biệt!"], "answerIdx": 1, "explanation": "Câu đọc là: \"这个房间很大。\" (Zhège fángjiān hěn dà.) — nghĩa là: Căn phòng này rất rộng."},
+      {"id": "l81", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 73: Nghe hiểu (小)", "hanzi": "这个杯子太小了。", "pinyin": "Zhège bēizi tài xiǎo le.", "vi": "Cái cốc này nhỏ quá.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Buổi sáng tôi học ở nhà.", "Tôi đi taxi về nhà.", "Cái cốc này nhỏ quá.", "Mời ngồi, mời uống trà."], "answerIdx": 2, "explanation": "Câu đọc là: \"这个杯子太小了。\" (Zhège bēizi tài xiǎo le.) — nghĩa là: Cái cốc này nhỏ quá."},
+      {"id": "l82", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 74: Nghe hiểu (多)", "hanzi": "这里的人很多。", "pinyin": "Zhèlǐ de rén hěn duō.", "vi": "Người ở đây rất đông.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Buổi trưa chúng ta ăn gì?", "Máy bay cất cánh lúc 10 giờ.", "Xin hỏi, nhà vệ sinh ở đâu ạ?", "Người ở đây rất đông."], "answerIdx": 3, "explanation": "Câu đọc là: \"这里的人很多。\" (Zhèlǐ de rén hěn duō.) — nghĩa là: Người ở đây rất đông."},
+      {"id": "l83", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 75: Nghe & Gõ Pinyin (少)", "hanzi": "今天来的人很少。", "pinyin": "Jīntiān lái de rén hěn shǎo.", "plainPinyin": "jintian lai de ren hen shao", "vi": "Hôm nay người đến rất ít.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "今天来的人很少。 (Jīntiān lái de rén hěn shǎo.) — Hôm nay người đến rất ít."},
+      {"id": "l84", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 76: Nghe hiểu (今天)", "hanzi": "今天是星期一。", "pinyin": "Jīntiān shì xīngqīyī.", "vi": "Hôm nay là thứ Hai.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ là 8 giờ rồi.", "Hôm nay là thứ Hai.", "Bắc Kinh rất rộng và cũng rất đẹp.", "Bạn tên là gì?"], "answerIdx": 1, "explanation": "Câu đọc là: \"今天是星期一。\" (Jīntiān shì xīngqīyī.) — nghĩa là: Hôm nay là thứ Hai."},
+      {"id": "l85", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 77: Nghe hiểu (明天)", "hanzi": "明天上午我有课。", "pinyin": "Míngtiān shàngwǔ wǒ yǒu kè.", "vi": "Sáng mai tôi có tiết học.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin đợi tôi 10 phút.", "Mỗi ngày tôi học tiếng Hán.", "Sáng mai tôi có tiết học.", "Anh ấy là bạn của tôi."], "answerIdx": 2, "explanation": "Câu đọc là: \"明天上午我有课。\" (Míngtiān shàngwǔ wǒ yǒu kè.) — nghĩa là: Sáng mai tôi có tiết học."},
+      {"id": "l86", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 78: Nghe hiểu (昨天)", "hanzi": "昨天我去买书了。", "pinyin": "Zuótiān wǒ qù mǎi shū le.", "vi": "Hôm qua tôi đã đi mua sách.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Năm nay là năm 2026.", "Tiếng Hán của bạn rất tốt.", "Cô ấy là chị gái tôi.", "Hôm qua tôi đã đi mua sách."], "answerIdx": 3, "explanation": "Câu đọc là: \"昨天我去买书了。\" (Zuótiān wǒ qù mǎi shū le.) — nghĩa là: Hôm qua tôi đã đi mua sách."},
+      {"id": "l87", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 79: Nghe hiểu (现在)", "hanzi": "现在几点了？", "pinyin": "Xiànzài jǐ diǎn le?", "vi": "Bây giờ là mấy giờ rồi?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ là mấy giờ rồi?", "Hôm nay là ngày 10 tháng 5.", "Tôi thích viết chữ Hán.", "Chúng ta cùng đi nhé."], "answerIdx": 0, "explanation": "Câu đọc là: \"现在几点了？\" (Xiànzài jǐ diǎn le?) — nghĩa là: Bây giờ là mấy giờ rồi?"},
+      {"id": "l88", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 80: Nghe & Gõ Pinyin (上午)", "hanzi": "上午我在家学习。", "pinyin": "Shàngwǔ wǒ zài jiā xuéxí.", "plainPinyin": "shangwu wo zai jia xuexi", "vi": "Buổi sáng tôi học ở nhà.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "上午我在家学习。 (Shàngwǔ wǒ zài jiā xuéxí.) — Buổi sáng tôi học ở nhà."},
+      {"id": "l89", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 81: Nghe hiểu (中午)", "hanzi": "中午我们吃什么？", "pinyin": "Zhōngwǔ wǒmen chī shénme?", "vi": "Buổi trưa chúng ta ăn gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Ngày mai tôi đi Bắc Kinh.", "Tôi là sinh viên đại học.", "Buổi trưa chúng ta ăn gì?", "Tên của bạn rất hay."], "answerIdx": 2, "explanation": "Câu đọc là: \"中午我们吃什么？\" (Zhōngwǔ wǒmen chī shénme?) — nghĩa là: Buổi trưa chúng ta ăn gì?"},
+      {"id": "l90", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 82: Nghe hiểu (下午)", "hanzi": "下午我去商店。", "pinyin": "Xiàwǔ wǒ qù shāngdiàn.", "vi": "Buổi chiều tôi đi cửa hàng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm qua anh ấy đã đến.", "Trường học của chúng tôi rất đẹp.", "Rất vui được quen biết bạn.", "Buổi chiều tôi đi cửa hàng."], "answerIdx": 3, "explanation": "Câu đọc là: \"下午我去商店。\" (Xiàwǔ wǒ qù shāngdiàn.) — nghĩa là: Buổi chiều tôi đi cửa hàng."},
+      {"id": "l91", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 83: Nghe hiểu (点)", "hanzi": "现在八点了。", "pinyin": "Xiànzài bā diǎn le.", "vi": "Bây giờ là 8 giờ rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ là 8 giờ rồi.", "5 giờ tôi về nhà.", "Tôi thích đọc sách.", "Hôm nay tôi rất vui."], "answerIdx": 0, "explanation": "Câu đọc là: \"现在八点了。\" (Xiànzài bā diǎn le.) — nghĩa là: Bây giờ là 8 giờ rồi."},
+      {"id": "l92", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 84: Nghe hiểu (分钟)", "hanzi": "请等我十分钟。", "pinyin": "Qǐng děng wǒ shí fēnzhōng.", "vi": "Xin đợi tôi 10 phút.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng ta đi bằng máy bay.", "Xin đợi tôi 10 phút.", "Trên bàn có hai quyển sách.", "Tôi thích nghe nhạc."], "answerIdx": 1, "explanation": "Câu đọc là: \"请等我十分钟。\" (Qǐng děng wǒ shí fēnzhōng.) — nghĩa là: Xin đợi tôi 10 phút."},
+      {"id": "l93", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 85: Nghe & Gõ Pinyin (年)", "hanzi": "今年是2026年。", "pinyin": "Jīnnián shì èr líng èr liù nián.", "plainPinyin": "jinnian shi er ling er liu nian", "vi": "Năm nay là năm 2026.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "今年是2026年。 (Jīnnián shì èr líng èr liù nián.) — Năm nay là năm 2026."},
+      {"id": "l94", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 86: Nghe hiểu (月)", "hanzi": "今天是五月十号。", "pinyin": "Jīntiān shì wǔ yuè shí hào.", "vi": "Hôm nay là ngày 10 tháng 5.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Máy bay cất cánh lúc 10 giờ.", "Cảm ơn sự giúp đỡ của bạn!", "Tôi muốn đi Bắc Kinh.", "Hôm nay là ngày 10 tháng 5."], "answerIdx": 3, "explanation": "Câu đọc là: \"今天是五月十号。\" (Jīntiān shì wǔ yuè shí hào.) — nghĩa là: Hôm nay là ngày 10 tháng 5."},
+      {"id": "l95", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 87: Nghe hiểu (星期)", "hanzi": "今天星期几？", "pinyin": "Jīntiān xīngqī jǐ?", "vi": "Hôm nay thứ mấy?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay thứ mấy?", "Ga tàu hỏa ở phía trước.", "Đừng khách sáo, đây là việc tôi nên làm.", "Bạn muốn ăn gì?"], "answerIdx": 0, "explanation": "Câu đọc là: \"今天星期几？\" (Jīntiān xīngqī jǐ?) — nghĩa là: Hôm nay thứ mấy?"},
+      {"id": "l96", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 88: Nghe hiểu (去)", "hanzi": "我明天去北京。", "pinyin": "Wǒ míngtiān qù Běijīng.", "vi": "Ngày mai tôi đi Bắc Kinh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bắc Kinh rất rộng và cũng rất đẹp.", "Ngày mai tôi đi Bắc Kinh.", "Xin lỗi, tôi đến muộn rồi.", "Người kia là ai?"], "answerIdx": 1, "explanation": "Câu đọc là: \"我明天去北京。\" (Wǒ míngtiān qù Běijīng.) — nghĩa là: Ngày mai tôi đi Bắc Kinh."},
+      {"id": "l97", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 89: Nghe hiểu (来)", "hanzi": "他昨天来了。", "pinyin": "Tā zuótiān lái le.", "vi": "Hôm qua anh ấy đã đến.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mỗi ngày tôi học tiếng Hán.", "Không sao đâu, mời vào.", "Hôm qua anh ấy đã đến.", "Bạn đi đâu thế?"], "answerIdx": 2, "explanation": "Câu đọc là: \"他昨天来了。\" (Tā zuótiān lái le.) — nghĩa là: Hôm qua anh ấy đã đến."},
+      {"id": "l98", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 90: Nghe & Gõ Pinyin (回)", "hanzi": "我五点回家。", "pinyin": "Wǒ wǔ diǎn huíjiā.", "plainPinyin": "wo wu dian huijia", "vi": "5 giờ tôi về nhà.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我五点回家。 (Wǒ wǔ diǎn huíjiā.) — 5 giờ tôi về nhà."},
+      {"id": "l99", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 91: Nghe hiểu (坐)", "hanzi": "我们坐飞机去。", "pinyin": "Wǒmen zuò fēijī qù.", "vi": "Chúng ta đi bằng máy bay.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng ta đi bằng máy bay.", "Tôi thích viết chữ Hán.", "Mời ngồi, mời uống trà.", "Bây giờ là mấy giờ rồi?"], "answerIdx": 0, "explanation": "Câu đọc là: \"我们坐飞机去。\" (Wǒmen zuò fēijī qù.) — nghĩa là: Chúng ta đi bằng máy bay."},
+      {"id": "l100", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 92: Nghe hiểu (出租车)", "hanzi": "我坐出租车回家。", "pinyin": "Wǒ zuò chūzūchē huíjiā.", "vi": "Tôi đi taxi về nhà.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô Lý dạy chúng tôi tiếng Hán.", "Tôi đi taxi về nhà.", "Xin hỏi, nhà vệ sinh ở đâu ạ?", "Chữ này đọc thế nào?"], "answerIdx": 1, "explanation": "Câu đọc là: \"我坐出租车回家。\" (Wǒ zuò chūzūchē huíjiā.) — nghĩa là: Tôi đi taxi về nhà."},
+      {"id": "l101", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 93: Nghe hiểu (飞机)", "hanzi": "飞机十点起飞。", "pinyin": "Fēijī shí diǎn qǐfēi.", "vi": "Máy bay cất cánh lúc 10 giờ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi là sinh viên đại học.", "Tôi là người Việt Nam.", "Máy bay cất cánh lúc 10 giờ.", "Thời tiết hôm nay thế nào?"], "answerIdx": 2, "explanation": "Câu đọc là: \"飞机十点起飞。\" (Fēijī shí diǎn qǐfēi.) — nghĩa là: Máy bay cất cánh lúc 10 giờ."},
+      {"id": "l102", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 94: Nghe hiểu (火车站)", "hanzi": "火车站在前面。", "pinyin": "Huǒchēzhàn zài qiánmiàn.", "vi": "Ga tàu hỏa ở phía trước.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trường học của chúng tôi rất đẹp.", "Bạn tên là gì?", "Anh ấy là giáo viên.", "Ga tàu hỏa ở phía trước."], "answerIdx": 3, "explanation": "Câu đọc là: \"火车站在前面。\" (Huǒchēzhàn zài qiánmiàn.) — nghĩa là: Ga tàu hỏa ở phía trước."},
+      {"id": "l103", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 95: Nghe & Gõ Pinyin (北京)", "hanzi": "北京很大也很漂亮。", "pinyin": "Běijīng hěn dà yě hěn piàoliang.", "plainPinyin": "beijing hen da ye hen piaoliang", "vi": "Bắc Kinh rất rộng và cũng rất đẹp.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "北京很大也很漂亮。 (Běijīng hěn dà yě hěn piàoliang.) — Bắc Kinh rất rộng và cũng rất đẹp."},
+      {"id": "l104", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 96: Nghe hiểu (学习)", "hanzi": "我每天学习汉语。", "pinyin": "Wǒ měitiān xuéxí Hànyǔ.", "vi": "Mỗi ngày tôi học tiếng Hán.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trên bàn có hai quyển sách.", "Mỗi ngày tôi học tiếng Hán.", "Cô ấy là chị gái tôi.", "Tôi không có tiền."], "answerIdx": 1, "explanation": "Câu đọc là: \"我每天学习汉语。\" (Wǒ měitiān xuéxí Hànyǔ.) — nghĩa là: Mỗi ngày tôi học tiếng Hán."},
+      {"id": "l105", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 97: Nghe hiểu (汉语)", "hanzi": "你的汉语很好。", "pinyin": "Nǐ de Hànyǔ hěn hǎo.", "vi": "Tiếng Hán của bạn rất tốt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin chào, rất vui được làm quen.", "Chúng ta cùng đi nhé.", "Tiếng Hán của bạn rất tốt.", "Tôi không uống cà phê."], "answerIdx": 2, "explanation": "Câu đọc là: \"你的汉语很好。\" (Nǐ de Hànyǔ hěn hǎo.) — nghĩa là: Tiếng Hán của bạn rất tốt."},
+      {"id": "l106", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 98: Nghe hiểu (汉字)", "hanzi": "我喜欢写汉字。", "pinyin": "Wǒ xǐhuan xiě Hànzì.", "vi": "Tôi thích viết chữ Hán.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cảm ơn sự giúp đỡ của bạn!", "Tôi tên là David.", "Tiếng Hán rất thú vị.", "Tôi thích viết chữ Hán."], "answerIdx": 3, "explanation": "Câu đọc là: \"我喜欢写汉字。\" (Wǒ xǐhuan xiě Hànzì.) — nghĩa là: Tôi thích viết chữ Hán."},
+      {"id": "l107", "hsk": 1, "type": "mc", "title": "HSK 1 · Bài 99: Nghe hiểu (老师)", "hanzi": "李老师教我们汉语。", "pinyin": "Lǐ lǎoshī jiāo wǒmen Hànyǔ.", "vi": "Cô Lý dạy chúng tôi tiếng Hán.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô Lý dạy chúng tôi tiếng Hán.", "Đừng khách sáo, đây là việc tôi nên làm.", "Tên của bạn rất hay.", "Tuyệt quá rồi!"], "answerIdx": 0, "explanation": "Câu đọc là: \"李老师教我们汉语。\" (Lǐ lǎoshī jiāo wǒmen Hànyǔ.) — nghĩa là: Cô Lý dạy chúng tôi tiếng Hán."},
+      {"id": "l108", "hsk": 1, "type": "dictation", "title": "HSK 1 · Bài 100: Nghe & Gõ Pinyin (学生)", "hanzi": "我是大学生。", "pinyin": "Wǒ shì dàxuésheng.", "plainPinyin": "wo shi daxuesheng", "vi": "Tôi là sinh viên đại học.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我是大学生。 (Wǒ shì dàxuésheng.) — Tôi là sinh viên đại học."},
+      {"id": "l109", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 5: Nghe & Gõ Pinyin (您)", "hanzi": "您好，请问您贵姓？", "pinyin": "Nín hǎo, qǐngwèn nín guìxìng?", "plainPinyin": "nin hao qingwen nin guixing", "vi": "Xin chào ngài, xin hỏi quý danh của ngài?", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "您好，请问您贵姓？ (Nín hǎo, qǐngwèn nín guìxìng?) — Xin chào ngài, xin hỏi quý danh của ngài?"},
+      {"id": "l110", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 6: Nghe hiểu (大家)", "hanzi": "大家好，我是新来的同事。", "pinyin": "Dàjiā hǎo, wǒ shì xīn lái de tóngshì.", "vi": "Chào mọi người, tôi là đồng nghiệp mới.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi muốn hỏi bạn một câu.", "Tôi có thể ngồi ở đây không?", "Xin hãy đọc cùng với tôi.", "Chào mọi người, tôi là đồng nghiệp mới."], "answerIdx": 3, "explanation": "Câu đọc là: \"大家好，我是新来的同事。\" (Dàjiā hǎo, wǒ shì xīn lái de tóngshì.) — nghĩa là: Chào mọi người, tôi là đồng nghiệp mới."},
+      {"id": "l111", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 7: Nghe hiểu (帮助)", "hanzi": "谢谢你帮助我。", "pinyin": "Xièxie nǐ bāngzhù wǒ.", "vi": "Cảm ơn bạn đã giúp đỡ tôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cảm ơn bạn đã giúp đỡ tôi.", "Xin cho tôi một ly trà.", "Đừng nói chuyện, nghe kỹ nào!", "Tôi làm xong bài tập rồi."], "answerIdx": 0, "explanation": "Câu đọc là: \"谢谢你帮助我。\" (Xièxie nǐ bāngzhù wǒ.) — nghĩa là: Cảm ơn bạn đã giúp đỡ tôi."},
+      {"id": "l112", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 8: Nghe hiểu (介绍)", "hanzi": "请让我介绍一下。", "pinyin": "Qǐng ràng wǒ jièshào yíxià.", "vi": "Xin để tôi giới thiệu một chút.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đây là món quà tôi tặng bạn.", "Xin để tôi giới thiệu một chút.", "Bạn nói rất đúng.", "Cậu ấy thi được hạng nhất."], "answerIdx": 1, "explanation": "Câu đọc là: \"请让我介绍一下。\" (Qǐng ràng wǒ jièshào yíxià.) — nghĩa là: Xin để tôi giới thiệu một chút."},
+      {"id": "l113", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 9: Nghe hiểu (欢迎)", "hanzi": "欢迎来到越南！", "pinyin": "Huānyíng láidào Yuènán!", "vi": "Chào mừng đến với Việt Nam!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hãy để tôi thử một chút.", "Xin lỗi, tôi viết nhầm rồi.", "Chào mừng đến với Việt Nam!", "Tôi làm việc ở một công ty lớn."], "answerIdx": 2, "explanation": "Câu đọc là: \"欢迎来到越南！\" (Huānyíng láidào Yuènán!) — nghĩa là: Chào mừng đến với Việt Nam!"},
+      {"id": "l114", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 10: Nghe & Gõ Pinyin (告诉)", "hanzi": "请告诉我你的手机号。", "pinyin": "Qǐng gàosu wǒ nǐ de shǒujī hào.", "plainPinyin": "qing gaosu wo ni de shouji hao", "vi": "Xin hãy cho tôi biết số điện thoại của bạn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "请告诉我你的手机号。 (Qǐng gàosu wǒ nǐ de shǒujī hào.) — Xin hãy cho tôi biết số điện thoại của bạn."},
+      {"id": "l115", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 11: Nghe hiểu (快乐)", "hanzi": "祝你生日快乐！", "pinyin": "Zhù nǐ shēngrì kuàilè!", "vi": "Chúc bạn sinh nhật vui vẻ!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúc bạn sinh nhật vui vẻ!", "Tôi hy vọng ngày mai trời nắng.", "Tôi đang chuẩn bị thi.", "Hôm nay có nhiều việc phải làm."], "answerIdx": 0, "explanation": "Câu đọc là: \"祝你生日快乐！\" (Zhù nǐ shēngrì kuàilè!) — nghĩa là: Chúc bạn sinh nhật vui vẻ!"},
+      {"id": "l116", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 12: Nghe hiểu (笑)", "hanzi": "她笑得很开心。", "pinyin": "Tā xiào de hěn kāixīn.", "vi": "Cô ấy cười rất vui vẻ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tại sao bạn học tiếng Hán?", "Cô ấy cười rất vui vẻ.", "Bây giờ bắt đầu vào học.", "Dạo này công việc rất bận."], "answerIdx": 1, "explanation": "Câu đọc là: \"她笑得很开心。\" (Tā xiào de hěn kāixīn.) — nghĩa là: Cô ấy cười rất vui vẻ."},
+      {"id": "l117", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 13: Nghe hiểu (问)", "hanzi": "我想问你一个问题。", "pinyin": "Wǒ xiǎng wèn nǐ yí ge wèntí.", "vi": "Tôi muốn hỏi bạn một câu.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Vì trời mưa nên tôi không đi.", "Bài thi ngày mai có khó không?", "Tôi muốn hỏi bạn một câu.", "Đồ ở cửa hàng này rất rẻ."], "answerIdx": 2, "explanation": "Câu đọc là: \"我想问你一个问题。\" (Wǒ xiǎng wèn nǐ yí ge wèntí.) — nghĩa là: Tôi muốn hỏi bạn một câu."},
+      {"id": "l118", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 14: Nghe hiểu (给)", "hanzi": "请给我一杯茶。", "pinyin": "Qǐng gěi wǒ yì bēi chá.", "vi": "Xin cho tôi một ly trà.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Anh ấy rất bận nên không đến.", "Xin hãy trả lời câu hỏi này.", "Chiếc áo này đắt quá.", "Xin cho tôi một ly trà."], "answerIdx": 3, "explanation": "Câu đọc là: \"请给我一杯茶。\" (Qǐng gěi wǒ yì bēi chá.) — nghĩa là: Xin cho tôi một ly trà."},
+      {"id": "l119", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 15: Nghe & Gõ Pinyin (送)", "hanzi": "这是我送给你的礼物。", "pinyin": "Zhè shì wǒ sòng gěi nǐ de lǐwù.", "plainPinyin": "zhe shi wo song gei ni de liwu", "vi": "Đây là món quà tôi tặng bạn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这是我送给你的礼物。 (Zhè shì wǒ sòng gěi nǐ de lǐwù.) — Đây là món quà tôi tặng bạn."},
+      {"id": "l120", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 16: Nghe hiểu (让)", "hanzi": "请让我试一下。", "pinyin": "Qǐng ràng wǒ shì yíxià.", "vi": "Xin hãy để tôi thử một chút.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tuy mệt nhưng tôi rất vui.", "Xin hãy để tôi thử một chút.", "Câu này bạn biết làm không?", "Phở Việt Nam thật sự rất ngon!"], "answerIdx": 1, "explanation": "Câu đọc là: \"请让我试一下。\" (Qǐng ràng wǒ shì yíxià.) — nghĩa là: Xin hãy để tôi thử một chút."},
+      {"id": "l121", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 17: Nghe hiểu (觉得)", "hanzi": "我觉得汉语不难。", "pinyin": "Wǒ juéde Hànyǔ bù nán.", "vi": "Tôi thấy tiếng Hán không khó.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Buổi chiều có thể sẽ mưa.", "Chúng tôi học ở phòng số 3.", "Tôi thấy tiếng Hán không khó.", "Buổi sáng tôi ăn hai quả trứng gà."], "answerIdx": 2, "explanation": "Câu đọc là: \"我觉得汉语不难。\" (Wǒ juéde Hànyǔ bù nán.) — nghĩa là: Tôi thấy tiếng Hán không khó."},
+      {"id": "l122", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 18: Nghe hiểu (希望)", "hanzi": "我希望明天是晴天。", "pinyin": "Wǒ xīwàng míngtiān shì qíngtiān.", "vi": "Tôi hy vọng ngày mai trời nắng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi có thể ngồi ở đây không?", "Hôm nay có hai tiết tiếng Hán.", "Uống ly sữa nóng rồi hãy ngủ.", "Tôi hy vọng ngày mai trời nắng."], "answerIdx": 3, "explanation": "Câu đọc là: \"我希望明天是晴天。\" (Wǒ xīwàng míngtiān shì qíngtiān.) — nghĩa là: Tôi hy vọng ngày mai trời nắng."},
+      {"id": "l123", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 19: Nghe hiểu (为什么)", "hanzi": "你为什么学汉语？", "pinyin": "Nǐ wèishénme xué Hànyǔ?", "vi": "Tại sao bạn học tiếng Hán?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tại sao bạn học tiếng Hán?", "Đừng nói chuyện, nghe kỹ nào!", "Từ này có nghĩa là gì?", "Mỗi sáng tôi uống một ly cà phê."], "answerIdx": 0, "explanation": "Câu đọc là: \"你为什么学汉语？\" (Nǐ wèishénme xué Hànyǔ?) — nghĩa là: Tại sao bạn học tiếng Hán?"},
+      {"id": "l124", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 20: Nghe & Gõ Pinyin (因为)", "hanzi": "因为下雨，所以我没去。", "pinyin": "Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù.", "plainPinyin": "yinwei xiayu suoyi wo mei qu", "vi": "Vì trời mưa nên tôi không đi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "因为下雨，所以我没去。 (Yīnwèi xiàyǔ, suǒyǐ wǒ méi qù.) — Vì trời mưa nên tôi không đi."},
+      {"id": "l125", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 21: Nghe hiểu (所以)", "hanzi": "他很忙，所以没来。", "pinyin": "Tā hěn máng, suǒyǐ méi lái.", "vi": "Anh ấy rất bận nên không đến.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin lỗi, tôi viết nhầm rồi.", "Tôi không biết anh ấy ở đâu.", "Anh ấy rất bận nên không đến.", "Anh ấy bị ốm rồi, phải đi bệnh viện."], "answerIdx": 2, "explanation": "Câu đọc là: \"他很忙，所以没来。\" (Tā hěn máng, suǒyǐ méi lái.) — nghĩa là: Anh ấy rất bận nên không đến."},
+      {"id": "l126", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 22: Nghe hiểu (但是)", "hanzi": "虽然很贵，但是质量很好。", "pinyin": "Suīrán hěn guì, dànshì zhìliàng hěn hǎo.", "vi": "Tuy đắt nhưng chất lượng rất tốt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay vô cùng lạnh.", "Tôi đang tìm điện thoại của mình.", "Nhớ uống thuốc đúng giờ.", "Tuy đắt nhưng chất lượng rất tốt."], "answerIdx": 3, "explanation": "Câu đọc là: \"虽然很贵，但是质量很好。\" (Suīrán hěn guì, dànshì zhìliàng hěn hǎo.) — nghĩa là: Tuy đắt nhưng chất lượng rất tốt."},
+      {"id": "l127", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 23: Nghe hiểu (虽然)", "hanzi": "虽然累，但是我很开心。", "pinyin": "Suīrán lèi, dànshì wǒ hěn kāixīn.", "vi": "Tuy mệt nhưng tôi rất vui.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tuy mệt nhưng tôi rất vui.", "Tôi đang chuẩn bị thi.", "Xin hãy viết bằng chữ Hán.", "Chúc bạn sức khỏe dồi dào!"], "answerIdx": 0, "explanation": "Câu đọc là: \"虽然累，但是我很开心。\" (Suīrán lèi, dànshì wǒ hěn kāixīn.) — nghĩa là: Tuy mệt nhưng tôi rất vui."},
+      {"id": "l128", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 24: Nghe hiểu (可能)", "hanzi": "下午可能会下雨。", "pinyin": "Xiàwǔ kěnéng huì xiàyǔ.", "vi": "Buổi chiều có thể sẽ mưa.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ bắt đầu vào học.", "Buổi chiều có thể sẽ mưa.", "Xin hãy đọc cùng với tôi.", "Làm việc mệt rồi thì nghỉ ngơi một chút."], "answerIdx": 1, "explanation": "Câu đọc là: \"下午可能会下雨。\" (Xiàwǔ kěnéng huì xiàyǔ.) — nghĩa là: Buổi chiều có thể sẽ mưa."},
+      {"id": "l129", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 25: Nghe & Gõ Pinyin (可以)", "hanzi": "我可以在这里坐吗？", "pinyin": "Wǒ kěyǐ zài zhèlǐ zuò ma?", "plainPinyin": "wo keyi zai zheli zuo ma", "vi": "Tôi có thể ngồi ở đây không?", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我可以在这里坐吗？ (Wǒ kěyǐ zài zhèlǐ zuò ma?) — Tôi có thể ngồi ở đây không?"},
+      {"id": "l130", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 26: Nghe hiểu (别)", "hanzi": "别说话，认真听！", "pinyin": "Bié shuōhuà, rènzhēn tīng!", "vi": "Đừng nói chuyện, nghe kỹ nào!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hãy trả lời câu hỏi này.", "Cậu ấy thi được hạng nhất.", "Mỗi sáng tôi chạy bộ nửa tiếng.", "Đừng nói chuyện, nghe kỹ nào!"], "answerIdx": 3, "explanation": "Câu đọc là: \"别说话，认真听！\" (Bié shuōhuà, rènzhēn tīng!) — nghĩa là: Đừng nói chuyện, nghe kỹ nào!"},
+      {"id": "l131", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 27: Nghe hiểu (对)", "hanzi": "你说得很对。", "pinyin": "Nǐ shuō de hěn duì.", "vi": "Bạn nói rất đúng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bạn nói rất đúng.", "Bạn còn câu hỏi nào không?", "Tôi làm việc ở một công ty lớn.", "Cuối tuần tôi thường đi bơi."], "answerIdx": 0, "explanation": "Câu đọc là: \"你说得很对。\" (Nǐ shuō de hěn duì.) — nghĩa là: Bạn nói rất đúng."},
+      {"id": "l132", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 28: Nghe hiểu (错)", "hanzi": "对不起，我写错了。", "pinyin": "Duìbuqǐ, wǒ xiě cuò le.", "vi": "Xin lỗi, tôi viết nhầm rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Câu này bạn biết làm không?", "Xin lỗi, tôi viết nhầm rồi.", "Mỗi ngày tôi đi làm lúc 8 giờ.", "Các bạn nam thích đá bóng."], "answerIdx": 1, "explanation": "Câu đọc là: \"对不起，我写错了。\" (Duìbuqǐ, wǒ xiě cuò le.) — nghĩa là: Xin lỗi, tôi viết nhầm rồi."},
+      {"id": "l133", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 29: Nghe hiểu (非常)", "hanzi": "今天非常冷。", "pinyin": "Jīntiān fēicháng lěng.", "vi": "Hôm nay vô cùng lạnh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng tôi học ở phòng số 3.", "Hôm nay có nhiều việc phải làm.", "Hôm nay vô cùng lạnh.", "Chiều nay chúng ta đi chơi bóng rổ nhé."], "answerIdx": 2, "explanation": "Câu đọc là: \"今天非常冷。\" (Jīntiān fēicháng lěng.) — nghĩa là: Hôm nay vô cùng lạnh."},
+      {"id": "l134", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 30: Nghe & Gõ Pinyin (准备)", "hanzi": "我在准备考试。", "pinyin": "Wǒ zài zhǔnbèi kǎoshì.", "plainPinyin": "wo zai zhunbei kaoshi", "vi": "Tôi đang chuẩn bị thi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我在准备考试。 (Wǒ zài zhǔnbèi kǎoshì.) — Tôi đang chuẩn bị thi."},
+      {"id": "l135", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 31: Nghe hiểu (开始)", "hanzi": "现在开始上课。", "pinyin": "Xiànzài kāishǐ shàngkè.", "vi": "Bây giờ bắt đầu vào học.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bây giờ bắt đầu vào học.", "Từ này có nghĩa là gì?", "Đồ ở cửa hàng này rất rẻ.", "Em gái thích hát và nhảy múa."], "answerIdx": 0, "explanation": "Câu đọc là: \"现在开始上课。\" (Xiànzài kāishǐ shàngkè.) — nghĩa là: Bây giờ bắt đầu vào học."},
+      {"id": "l136", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 32: Nghe hiểu (考试)", "hanzi": "明天的考试很难吗？", "pinyin": "Míngtiān de kǎoshì hěn nán ma?", "vi": "Bài thi ngày mai có khó không?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bạn nghe hiểu chưa?", "Bài thi ngày mai có khó không?", "Chiếc áo này đắt quá.", "Căn phòng này rất sạch sẽ."], "answerIdx": 1, "explanation": "Câu đọc là: \"明天的考试很难吗？\" (Míngtiān de kǎoshì hěn nán ma?) — nghĩa là: Bài thi ngày mai có khó không?"},
+      {"id": "l137", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 33: Nghe hiểu (回答)", "hanzi": "请回答这个问题。", "pinyin": "Qǐng huídá zhège wèntí.", "vi": "Xin hãy trả lời câu hỏi này.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi không biết anh ấy ở đâu.", "Phục vụ ơi, cho tôi thực đơn.", "Xin hãy trả lời câu hỏi này.", "Xin hãy đóng cửa lại."], "answerIdx": 2, "explanation": "Câu đọc là: \"请回答这个问题。\" (Qǐng huídá zhège wèntí.) — nghĩa là: Xin hãy trả lời câu hỏi này."},
+      {"id": "l138", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 34: Nghe hiểu (问题)", "hanzi": "你还有什么问题吗？", "pinyin": "Nǐ hái yǒu shénme wèntí ma?", "vi": "Bạn còn câu hỏi nào không?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đang tìm điện thoại của mình.", "Phở Việt Nam thật sự rất ngon!", "Hôm nay lạnh, mặc thêm áo vào.", "Bạn còn câu hỏi nào không?"], "answerIdx": 3, "explanation": "Câu đọc là: \"你还有什么问题吗？\" (Nǐ hái yǒu shénme wèntí ma?) — nghĩa là: Bạn còn câu hỏi nào không?"},
+      {"id": "l139", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 35: Nghe & Gõ Pinyin (题)", "hanzi": "这道题你会做吗？", "pinyin": "Zhè dào tí nǐ huì zuò ma?", "plainPinyin": "zhe dao ti ni hui zuo ma", "vi": "Câu này bạn biết làm không?", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这道题你会做吗？ (Zhè dào tí nǐ huì zuò ma?) — Câu này bạn biết làm không?"},
+      {"id": "l140", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 36: Nghe hiểu (教室)", "hanzi": "我们在三号教室上课。", "pinyin": "Wǒmen zài sān hào jiàoshì shàngkè.", "vi": "Chúng tôi học ở phòng số 3.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hãy đọc cùng với tôi.", "Chúng tôi học ở phòng số 3.", "Uống ly sữa nóng rồi hãy ngủ.", "Cái màu đỏ này rất hợp với bạn."], "answerIdx": 1, "explanation": "Câu đọc là: \"我们在三号教室上课。\" (Wǒmen zài sān hào jiàoshì shàngkè.) — nghĩa là: Chúng tôi học ở phòng số 3."},
+      {"id": "l141", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 37: Nghe hiểu (课)", "hanzi": "今天有两节汉语课。", "pinyin": "Jīntiān yǒu liǎng jié Hànyǔ kè.", "vi": "Hôm nay có hai tiết tiếng Hán.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi làm xong bài tập rồi.", "Mỗi sáng tôi uống một ly cà phê.", "Hôm nay có hai tiết tiếng Hán.", "Tôi đã mua một đôi giày đen."], "answerIdx": 2, "explanation": "Câu đọc là: \"今天有两节汉语课。\" (Jīntiān yǒu liǎng jié Hànyǔ kè.) — nghĩa là: Hôm nay có hai tiết tiếng Hán."},
+      {"id": "l142", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 38: Nghe hiểu (意思)", "hanzi": "这个词是什么意思？", "pinyin": "Zhège cí shì shénme yìsi?", "vi": "Từ này có nghĩa là gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cậu ấy thi được hạng nhất.", "Dưa hấu mùa hè rất ngọt.", "Cô ấy đang mặc một chiếc áo sơ mi trắng.", "Từ này có nghĩa là gì?"], "answerIdx": 3, "explanation": "Câu đọc là: \"这个词是什么意思？\" (Zhège cí shì shénme yìsi?) — nghĩa là: Từ này có nghĩa là gì?"},
+      {"id": "l143", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 39: Nghe hiểu (懂)", "hanzi": "你听懂了吗？", "pinyin": "Nǐ tīng dǒng le ma?", "vi": "Bạn nghe hiểu chưa?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bạn nghe hiểu chưa?", "Tôi làm việc ở một công ty lớn.", "Anh ấy bị ốm rồi, phải đi bệnh viện.", "Tôi đã mua một chiếc điện thoại mới."], "answerIdx": 0, "explanation": "Câu đọc là: \"你听懂了吗？\" (Nǐ tīng dǒng le ma?) — nghĩa là: Bạn nghe hiểu chưa?"},
+      {"id": "l144", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 40: Nghe & Gõ Pinyin (知道)", "hanzi": "我不知道他在哪儿。", "pinyin": "Wǒ bù zhīdào tā zài nǎr.", "plainPinyin": "wo bu zhidao ta zai nar", "vi": "Tôi không biết anh ấy ở đâu.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我不知道他在哪儿。 (Wǒ bù zhīdào tā zài nǎr.) — Tôi không biết anh ấy ở đâu."},
+      {"id": "l145", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 41: Nghe hiểu (找)", "hanzi": "我在找我的手机。", "pinyin": "Wǒ zài zhǎo wǒ de shǒujī.", "vi": "Tôi đang tìm điện thoại của mình.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay có nhiều việc phải làm.", "Chúc bạn sức khỏe dồi dào!", "Tôi đang tìm điện thoại của mình.", "Bố thích đọc báo."], "answerIdx": 2, "explanation": "Câu đọc là: \"我在找我的手机。\" (Wǒ zài zhǎo wǒ de shǒujī.) — nghĩa là: Tôi đang tìm điện thoại của mình."},
+      {"id": "l146", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 42: Nghe hiểu (写)", "hanzi": "请用汉字写出来。", "pinyin": "Qǐng yòng Hànzì xiě chūlái.", "vi": "Xin hãy viết bằng chữ Hán.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Dạo này công việc rất bận.", "Làm việc mệt rồi thì nghỉ ngơi một chút.", "Trước khi ăn phải rửa tay.", "Xin hãy viết bằng chữ Hán."], "answerIdx": 3, "explanation": "Câu đọc là: \"请用汉字写出来。\" (Qǐng yòng Hànzì xiě chūlái.) — nghĩa là: Xin hãy viết bằng chữ Hán."},
+      {"id": "l147", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 43: Nghe hiểu (读)", "hanzi": "请跟我一起读。", "pinyin": "Qǐng gēn wǒ yìqǐ dú.", "vi": "Xin hãy đọc cùng với tôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hãy đọc cùng với tôi.", "Đồ ở cửa hàng này rất rẻ.", "Hôm nay đi bộ cả ngày, mệt thật.", "Tôi thích đi du lịch khắp nơi."], "answerIdx": 0, "explanation": "Câu đọc là: \"请跟我一起读。\" (Qǐng gēn wǒ yìqǐ dú.) — nghĩa là: Xin hãy đọc cùng với tôi."},
+      {"id": "l148", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 44: Nghe hiểu (完)", "hanzi": "我做完作业了。", "pinyin": "Wǒ zuò wán zuòyè le.", "vi": "Tôi làm xong bài tập rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chiếc áo này đắt quá.", "Tôi làm xong bài tập rồi.", "Mỗi sáng tôi chạy bộ nửa tiếng.", "2 giờ chúng tôi ra sân bay."], "answerIdx": 1, "explanation": "Câu đọc là: \"我做完作业了。\" (Wǒ zuò wán zuòyè le.) — nghĩa là: Tôi làm xong bài tập rồi."},
+      {"id": "l149", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 45: Nghe & Gõ Pinyin (第一)", "hanzi": "他考了第一名。", "pinyin": "Tā kǎo le dì-yī míng.", "plainPinyin": "ta kao le di yi ming", "vi": "Cậu ấy thi được hạng nhất.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "他考了第一名。 (Tā kǎo le dì-yī míng.) — Cậu ấy thi được hạng nhất."},
+      {"id": "l150", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 46: Nghe hiểu (公司)", "hanzi": "我在一家大公司工作。", "pinyin": "Wǒ zài yì jiā dà gōngsī gōngzuò.", "vi": "Tôi làm việc ở một công ty lớn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Phở Việt Nam thật sự rất ngon!", "Các bạn nam thích đá bóng.", "Tôi mua xong vé tàu rồi.", "Tôi làm việc ở một công ty lớn."], "answerIdx": 3, "explanation": "Câu đọc là: \"我在一家大公司工作。\" (Wǒ zài yì jiā dà gōngsī gōngzuò.) — nghĩa là: Tôi làm việc ở một công ty lớn."},
+      {"id": "l151", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 47: Nghe hiểu (上班)", "hanzi": "我每天八点上班。", "pinyin": "Wǒ měitiān bā diǎn shàngbān.", "vi": "Mỗi ngày tôi đi làm lúc 8 giờ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mỗi ngày tôi đi làm lúc 8 giờ.", "Buổi sáng tôi ăn hai quả trứng gà.", "Chiều nay chúng ta đi chơi bóng rổ nhé.", "Con đường này rất dài."], "answerIdx": 0, "explanation": "Câu đọc là: \"我每天八点上班。\" (Wǒ měitiān bā diǎn shàngbān.) — nghĩa là: Mỗi ngày tôi đi làm lúc 8 giờ."},
+      {"id": "l152", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 48: Nghe hiểu (事情)", "hanzi": "今天有很多事情要做。", "pinyin": "Jīntiān yǒu hěn duō shìqing yào zuò.", "vi": "Hôm nay có nhiều việc phải làm.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Uống ly sữa nóng rồi hãy ngủ.", "Hôm nay có nhiều việc phải làm.", "Cô ấy hát rất hay.", "Chúng ta đi tàu ra đảo."], "answerIdx": 1, "explanation": "Câu đọc là: \"今天有很多事情要做。\" (Jīntiān yǒu hěn duō shìqing yào zuò.) — nghĩa là: Hôm nay có nhiều việc phải làm."},
+      {"id": "l153", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 49: Nghe hiểu (忙)", "hanzi": "最近工作非常忙。", "pinyin": "Zuìjìn gōngzuò fēicháng máng.", "vi": "Dạo này công việc rất bận.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mỗi sáng tôi uống một ly cà phê.", "Em gái thích hát và nhảy múa.", "Dạo này công việc rất bận.", "Ngân hàng ở bên cạnh siêu thị."], "answerIdx": 2, "explanation": "Câu đọc là: \"最近工作非常忙。\" (Zuìjìn gōngzuò fēicháng máng.) — nghĩa là: Dạo này công việc rất bận."},
+      {"id": "l154", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 50: Nghe & Gõ Pinyin (便宜)", "hanzi": "这家店的东西很便宜。", "pinyin": "Zhè jiā diàn de dōngxi hěn piányi.", "plainPinyin": "zhe jia dian de dongxi hen pianyi", "vi": "Đồ ở cửa hàng này rất rẻ.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这家店的东西很便宜。 (Zhè jiā diàn de dōngxi hěn piányi.) — Đồ ở cửa hàng này rất rẻ."},
+      {"id": "l155", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 51: Nghe hiểu (贵)", "hanzi": "这件衣服太贵了。", "pinyin": "Zhè jiàn yīfu tài guì le.", "vi": "Chiếc áo này đắt quá.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chiếc áo này đắt quá.", "Anh ấy bị ốm rồi, phải đi bệnh viện.", "Xin hãy đóng cửa lại.", "Mời vào, đừng đứng bên ngoài."], "answerIdx": 0, "explanation": "Câu đọc là: \"这件衣服太贵了。\" (Zhè jiàn yīfu tài guì le.) — nghĩa là: Chiếc áo này đắt quá."},
+      {"id": "l156", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 52: Nghe hiểu (服务员)", "hanzi": "服务员，请给我菜单。", "pinyin": "Fúwùyuán, qǐng gěi wǒ càidān.", "vi": "Phục vụ ơi, cho tôi thực đơn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Nhớ uống thuốc đúng giờ.", "Phục vụ ơi, cho tôi thực đơn.", "Hôm nay lạnh, mặc thêm áo vào.", "Anh ấy ra ngoài rồi, lát nữa sẽ về."], "answerIdx": 1, "explanation": "Câu đọc là: \"服务员，请给我菜单。\" (Fúwùyuán, qǐng gěi wǒ càidān.) — nghĩa là: Phục vụ ơi, cho tôi thực đơn."},
+      {"id": "l157", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 53: Nghe hiểu (好吃)", "hanzi": "越南河粉真好吃！", "pinyin": "Yuènán héfěn zhēn hǎochī!", "vi": "Phở Việt Nam thật sự rất ngon!", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúc bạn sức khỏe dồi dào!", "Bạn thích màu gì?", "Phở Việt Nam thật sự rất ngon!", "Tôi đến công ty rồi."], "answerIdx": 2, "explanation": "Câu đọc là: \"越南河粉真好吃！\" (Yuènán héfěn zhēn hǎochī!) — nghĩa là: Phở Việt Nam thật sự rất ngon!"},
+      {"id": "l158", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 54: Nghe hiểu (鸡蛋)", "hanzi": "早上我吃两个鸡蛋。", "pinyin": "Zǎoshang wǒ chī liǎng ge jīdàn.", "vi": "Buổi sáng tôi ăn hai quả trứng gà.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Làm việc mệt rồi thì nghỉ ngơi một chút.", "Cái màu đỏ này rất hợp với bạn.", "Nhà tôi cách công ty rất gần.", "Buổi sáng tôi ăn hai quả trứng gà."], "answerIdx": 3, "explanation": "Câu đọc là: \"早上我吃两个鸡蛋。\" (Zǎoshang wǒ chī liǎng ge jīdàn.) — nghĩa là: Buổi sáng tôi ăn hai quả trứng gà."},
+      {"id": "l159", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 55: Nghe & Gõ Pinyin (牛奶)", "hanzi": "喝杯热牛奶再睡觉。", "pinyin": "Hē bēi rè niúnǎi zài shuìjiào.", "plainPinyin": "he bei re niunai zai shuijiao", "vi": "Uống ly sữa nóng rồi hãy ngủ.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "喝杯热牛奶再睡觉。 (Hē bēi rè niúnǎi zài shuìjiào.) — Uống ly sữa nóng rồi hãy ngủ."},
+      {"id": "l160", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 56: Nghe hiểu (咖啡)", "hanzi": "我每天早上喝一杯咖啡。", "pinyin": "Wǒ měitiān zǎoshang hē yì bēi kāfēi.", "vi": "Mỗi sáng tôi uống một ly cà phê.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mỗi sáng tôi chạy bộ nửa tiếng.", "Mỗi sáng tôi uống một ly cà phê.", "Cô ấy đang mặc một chiếc áo sơ mi trắng.", "Sân bay hơi xa trung tâm thành phố."], "answerIdx": 1, "explanation": "Câu đọc là: \"我每天早上喝一杯咖啡。\" (Wǒ měitiān zǎoshang hē yì bēi kāfēi.) — nghĩa là: Mỗi sáng tôi uống một ly cà phê."},
+      {"id": "l161", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 57: Nghe hiểu (西瓜)", "hanzi": "夏天的西瓜很甜。", "pinyin": "Xiàtiān de xīguā hěn tián.", "vi": "Dưa hấu mùa hè rất ngọt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cuối tuần tôi thường đi bơi.", "Tôi đã mua một chiếc điện thoại mới.", "Dưa hấu mùa hè rất ngọt.", "Đi tàu cao tốc rất nhanh."], "answerIdx": 2, "explanation": "Câu đọc là: \"夏天的西瓜很甜。\" (Xiàtiān de xīguā hěn tián.) — nghĩa là: Dưa hấu mùa hè rất ngọt."},
+      {"id": "l162", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 58: Nghe hiểu (生病)", "hanzi": "他生病了，要去医院。", "pinyin": "Tā shēngbìng le, yào qù yīyuàn.", "vi": "Anh ấy bị ốm rồi, phải đi bệnh viện.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Các bạn nam thích đá bóng.", "Chiếc đồng hồ này rất đẹp.", "Xin hãy nói chậm một chút.", "Anh ấy bị ốm rồi, phải đi bệnh viện."], "answerIdx": 3, "explanation": "Câu đọc là: \"他生病了，要去医院。\" (Tā shēngbìng le, yào qù yīyuàn.) — nghĩa là: Anh ấy bị ốm rồi, phải đi bệnh viện."},
+      {"id": "l163", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 59: Nghe hiểu (药)", "hanzi": "记得按时吃药。", "pinyin": "Jìde ànshí chī yào.", "vi": "Nhớ uống thuốc đúng giờ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Nhớ uống thuốc đúng giờ.", "Chiều nay chúng ta đi chơi bóng rổ nhé.", "Bố thích đọc báo.", "Hôm nay dậy rất sớm."], "answerIdx": 0, "explanation": "Câu đọc là: \"记得按时吃药。\" (Jìde ànshí chī yào.) — nghĩa là: Nhớ uống thuốc đúng giờ."},
+      {"id": "l164", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 60: Nghe & Gõ Pinyin (身体)", "hanzi": "祝你身体健康！", "pinyin": "Zhù nǐ shēntǐ jiànkāng!", "plainPinyin": "zhu ni shenti jiankang", "vi": "Chúc bạn sức khỏe dồi dào!", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "祝你身体健康！ (Zhù nǐ shēntǐ jiànkāng!) — Chúc bạn sức khỏe dồi dào!"},
+      {"id": "l165", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 61: Nghe hiểu (休息)", "hanzi": "工作累了就休息一下。", "pinyin": "Gōngzuò lèi le jiù xiūxi yíxià.", "vi": "Làm việc mệt rồi thì nghỉ ngơi một chút.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Em gái thích hát và nhảy múa.", "Tôi thích đi du lịch khắp nơi.", "Làm việc mệt rồi thì nghỉ ngơi một chút.", "Mỗi ngày tôi dậy lúc 6 giờ rưỡi."], "answerIdx": 2, "explanation": "Câu đọc là: \"工作累了就休息一下。\" (Gōngzuò lèi le jiù xiūxi yíxià.) — nghĩa là: Làm việc mệt rồi thì nghỉ ngơi một chút."},
+      {"id": "l166", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 62: Nghe hiểu (累)", "hanzi": "今天走了一天，真累。", "pinyin": "Jīntiān zǒu le yì tiān, zhēn lèi.", "vi": "Hôm nay đi bộ cả ngày, mệt thật.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Căn phòng này rất sạch sẽ.", "2 giờ chúng tôi ra sân bay.", "Tối nay chúng ta đi dạo nhé.", "Hôm nay đi bộ cả ngày, mệt thật."], "answerIdx": 3, "explanation": "Câu đọc là: \"今天走了一天，真累。\" (Jīntiān zǒu le yì tiān, zhēn lèi.) — nghĩa là: Hôm nay đi bộ cả ngày, mệt thật."},
+      {"id": "l167", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 63: Nghe hiểu (跑步)", "hanzi": "我每天早上跑步半小时。", "pinyin": "Wǒ měitiān zǎoshang pǎobù bàn xiǎoshí.", "vi": "Mỗi sáng tôi chạy bộ nửa tiếng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mỗi sáng tôi chạy bộ nửa tiếng.", "Xin hãy đóng cửa lại.", "Đi xe buýt rất tiện.", "Đi máy bay mất 2 tiếng."], "answerIdx": 0, "explanation": "Câu đọc là: \"我每天早上跑步半小时。\" (Wǒ měitiān zǎoshang pǎobù bàn xiǎoshí.) — nghĩa là: Mỗi sáng tôi chạy bộ nửa tiếng."},
+      {"id": "l168", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 64: Nghe hiểu (游泳)", "hanzi": "周末我常去游泳。", "pinyin": "Zhōumò wǒ cháng qù yóuyǒng.", "vi": "Cuối tuần tôi thường đi bơi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay lạnh, mặc thêm áo vào.", "Cuối tuần tôi thường đi bơi.", "Tôi mua xong vé tàu rồi.", "Năm ngoái tôi từng đi Thượng Hải."], "answerIdx": 1, "explanation": "Câu đọc là: \"周末我常去游泳。\" (Zhōumò wǒ cháng qù yóuyǒng.) — nghĩa là: Cuối tuần tôi thường đi bơi."},
+      {"id": "l169", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 65: Nghe & Gõ Pinyin (踢足球)", "hanzi": "男孩子们喜欢踢足球。", "pinyin": "Nánháizimen xǐhuan tī zúqiú.", "plainPinyin": "nanhaizimen xihuan ti zuqiu", "vi": "Các bạn nam thích đá bóng.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "男孩子们喜欢踢足球。 (Nánháizimen xǐhuan tī zúqiú.) — Các bạn nam thích đá bóng."},
+      {"id": "l170", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 66: Nghe hiểu (打篮球)", "hanzi": "我们下午去打篮球吧。", "pinyin": "Wǒmen xiàwǔ qù dǎ lánqiú ba.", "vi": "Chiều nay chúng ta đi chơi bóng rổ nhé.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cái màu đỏ này rất hợp với bạn.", "Chúng ta đi tàu ra đảo.", "Hôm nay là một ngày nắng đẹp.", "Chiều nay chúng ta đi chơi bóng rổ nhé."], "answerIdx": 3, "explanation": "Câu đọc là: \"我们下午去打篮球吧。\" (Wǒmen xiàwǔ qù dǎ lánqiú ba.) — nghĩa là: Chiều nay chúng ta đi chơi bóng rổ nhé."},
+      {"id": "l171", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 67: Nghe hiểu (唱歌)", "hanzi": "她唱歌非常好听。", "pinyin": "Tā chànggē fēicháng hǎotīng.", "vi": "Cô ấy hát rất hay.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy hát rất hay.", "Tôi đã mua một đôi giày đen.", "Ngân hàng ở bên cạnh siêu thị.", "Mùa đông ở Bắc Kinh thường có tuyết rơi."], "answerIdx": 0, "explanation": "Câu đọc là: \"她唱歌非常好听。\" (Tā chànggē fēicháng hǎotīng.) — nghĩa là: Cô ấy hát rất hay."},
+      {"id": "l172", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 68: Nghe hiểu (跳舞)", "hanzi": "妹妹喜欢唱歌和跳舞。", "pinyin": "Mèimei xǐhuan chànggē hé tiàowǔ.", "vi": "Em gái thích hát và nhảy múa.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy đang mặc một chiếc áo sơ mi trắng.", "Em gái thích hát và nhảy múa.", "Ngoài cửa có người tìm bạn.", "Xin chào ngài, xin hỏi quý danh của ngài?"], "answerIdx": 1, "explanation": "Câu đọc là: \"妹妹喜欢唱歌和跳舞。\" (Mèimei xǐhuan chànggē hé tiàowǔ.) — nghĩa là: Em gái thích hát và nhảy múa."},
+      {"id": "l173", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 69: Nghe hiểu (房间)", "hanzi": "这个房间很干净。", "pinyin": "Zhège fángjiān hěn gānjìng.", "vi": "Căn phòng này rất sạch sẽ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đã mua một chiếc điện thoại mới.", "Mời vào, đừng đứng bên ngoài.", "Căn phòng này rất sạch sẽ.", "Chào mọi người, tôi là đồng nghiệp mới."], "answerIdx": 2, "explanation": "Câu đọc là: \"这个房间很干净。\" (Zhège fángjiān hěn gānjìng.) — nghĩa là: Căn phòng này rất sạch sẽ."},
+      {"id": "l174", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 70: Nghe & Gõ Pinyin (门)", "hanzi": "请把门关上。", "pinyin": "Qǐng bǎ mén guān shàng.", "plainPinyin": "qing ba men guan shang", "vi": "Xin hãy đóng cửa lại.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "请把门关上。 (Qǐng bǎ mén guān shàng.) — Xin hãy đóng cửa lại."},
+      {"id": "l175", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 71: Nghe hiểu (穿)", "hanzi": "今天冷，多穿点儿衣服。", "pinyin": "Jīntiān lěng, duō chuān diǎnr yīfu.", "vi": "Hôm nay lạnh, mặc thêm áo vào.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay lạnh, mặc thêm áo vào.", "Bố thích đọc báo.", "Tôi đến công ty rồi.", "Xin để tôi giới thiệu một chút."], "answerIdx": 0, "explanation": "Câu đọc là: \"今天冷，多穿点儿衣服。\" (Jīntiān lěng, duō chuān diǎnr yīfu.) — nghĩa là: Hôm nay lạnh, mặc thêm áo vào."},
+      {"id": "l176", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 72: Nghe hiểu (颜色)", "hanzi": "你喜欢什么颜色？", "pinyin": "Nǐ xǐhuan shénme yánsè?", "vi": "Bạn thích màu gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trước khi ăn phải rửa tay.", "Bạn thích màu gì?", "Nhà tôi cách công ty rất gần.", "Chào mừng đến với Việt Nam!"], "answerIdx": 1, "explanation": "Câu đọc là: \"你喜欢什么颜色？\" (Nǐ xǐhuan shénme yánsè?) — nghĩa là: Bạn thích màu gì?"},
+      {"id": "l177", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 73: Nghe hiểu (红)", "hanzi": "这件红色的很适合你。", "pinyin": "Zhè jiàn hóngsè de hěn shìhé nǐ.", "vi": "Cái màu đỏ này rất hợp với bạn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi thích đi du lịch khắp nơi.", "Ga tàu điện ngầm rất gần đây.", "Cái màu đỏ này rất hợp với bạn.", "Xin hãy cho tôi biết số điện thoại của bạn."], "answerIdx": 2, "explanation": "Câu đọc là: \"这件红色的很适合你。\" (Zhè jiàn hóngsè de hěn shìhé nǐ.) — nghĩa là: Cái màu đỏ này rất hợp với bạn."},
+      {"id": "l178", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 74: Nghe hiểu (黑)", "hanzi": "我买了一双黑鞋。", "pinyin": "Wǒ mǎi le yì shuāng hēi xié.", "vi": "Tôi đã mua một đôi giày đen.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["2 giờ chúng tôi ra sân bay.", "Sân bay hơi xa trung tâm thành phố.", "Chúc bạn sinh nhật vui vẻ!", "Tôi đã mua một đôi giày đen."], "answerIdx": 3, "explanation": "Câu đọc là: \"我买了一双黑鞋。\" (Wǒ mǎi le yì shuāng hēi xié.) — nghĩa là: Tôi đã mua một đôi giày đen."},
+      {"id": "l179", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 75: Nghe & Gõ Pinyin (白)", "hanzi": "她穿着一件白衬衫。", "pinyin": "Tā chuān zhe yí jiàn bái chènshān.", "plainPinyin": "ta chuan zhe yi jian bai chenshan", "vi": "Cô ấy đang mặc một chiếc áo sơ mi trắng.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "她穿着一件白衬衫。 (Tā chuān zhe yí jiàn bái chènshān.) — Cô ấy đang mặc một chiếc áo sơ mi trắng."},
+      {"id": "l180", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 76: Nghe hiểu (新)", "hanzi": "我买了一部新手机。", "pinyin": "Wǒ mǎi le yí bù xīn shǒujī.", "vi": "Tôi đã mua một chiếc điện thoại mới.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi mua xong vé tàu rồi.", "Tôi đã mua một chiếc điện thoại mới.", "Xin hãy nói chậm một chút.", "Tôi muốn hỏi bạn một câu."], "answerIdx": 1, "explanation": "Câu đọc là: \"我买了一部新手机。\" (Wǒ mǎi le yí bù xīn shǒujī.) — nghĩa là: Tôi đã mua một chiếc điện thoại mới."},
+      {"id": "l181", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 77: Nghe hiểu (手表)", "hanzi": "这块手表很漂亮。", "pinyin": "Zhè kuài shǒubiǎo hěn piàoliang.", "vi": "Chiếc đồng hồ này rất đẹp.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Con đường này rất dài.", "Hôm nay dậy rất sớm.", "Chiếc đồng hồ này rất đẹp.", "Xin cho tôi một ly trà."], "answerIdx": 2, "explanation": "Câu đọc là: \"这块手表很漂亮。\" (Zhè kuài shǒubiǎo hěn piàoliang.) — nghĩa là: Chiếc đồng hồ này rất đẹp."},
+      {"id": "l182", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 78: Nghe hiểu (报纸)", "hanzi": "爸爸喜欢看报纸。", "pinyin": "Bàba xǐhuan kàn bàozhǐ.", "vi": "Bố thích đọc báo.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng ta đi tàu ra đảo.", "Muộn rồi, mau đi ngủ thôi.", "Đây là món quà tôi tặng bạn.", "Bố thích đọc báo."], "answerIdx": 3, "explanation": "Câu đọc là: \"爸爸喜欢看报纸。\" (Bàba xǐhuan kàn bàozhǐ.) — nghĩa là: Bố thích đọc báo."},
+      {"id": "l183", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 79: Nghe hiểu (洗)", "hanzi": "饭前要洗手。", "pinyin": "Fàn qián yào xǐshǒu.", "vi": "Trước khi ăn phải rửa tay.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trước khi ăn phải rửa tay.", "Ngân hàng ở bên cạnh siêu thị.", "Mỗi ngày tôi dậy lúc 6 giờ rưỡi.", "Xin hãy để tôi thử một chút."], "answerIdx": 0, "explanation": "Câu đọc là: \"饭前要洗手。\" (Fàn qián yào xǐshǒu.) — nghĩa là: Trước khi ăn phải rửa tay."},
+      {"id": "l184", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 80: Nghe & Gõ Pinyin (旅游)", "hanzi": "我喜欢去各地旅游。", "pinyin": "Wǒ xǐhuan qù gèdì lǚyóu.", "plainPinyin": "wo xihuan qu gedi luyou", "vi": "Tôi thích đi du lịch khắp nơi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我喜欢去各地旅游。 (Wǒ xǐhuan qù gèdì lǚyóu.) — Tôi thích đi du lịch khắp nơi."},
+      {"id": "l185", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 81: Nghe hiểu (机场)", "hanzi": "我们两点去机场。", "pinyin": "Wǒmen liǎng diǎn qù jīchǎng.", "vi": "2 giờ chúng tôi ra sân bay.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mời vào, đừng đứng bên ngoài.", "Đi máy bay mất 2 tiếng.", "2 giờ chúng tôi ra sân bay.", "Tôi hy vọng ngày mai trời nắng."], "answerIdx": 2, "explanation": "Câu đọc là: \"我们两点去机场。\" (Wǒmen liǎng diǎn qù jīchǎng.) — nghĩa là: 2 giờ chúng tôi ra sân bay."},
+      {"id": "l186", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 82: Nghe hiểu (公共汽车)", "hanzi": "坐公共汽车很方便。", "pinyin": "Zuò gōnggòng qìchē hěn fāngbiàn.", "vi": "Đi xe buýt rất tiện.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Anh ấy ra ngoài rồi, lát nữa sẽ về.", "Năm ngoái tôi từng đi Thượng Hải.", "Tại sao bạn học tiếng Hán?", "Đi xe buýt rất tiện."], "answerIdx": 3, "explanation": "Câu đọc là: \"坐公共汽车很方便。\" (Zuò gōnggòng qìchē hěn fāngbiàn.) — nghĩa là: Đi xe buýt rất tiện."},
+      {"id": "l187", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 83: Nghe hiểu (票)", "hanzi": "我买好火车票了。", "pinyin": "Wǒ mǎihǎo huǒchēpiào le.", "vi": "Tôi mua xong vé tàu rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi mua xong vé tàu rồi.", "Tôi đến công ty rồi.", "Tôi đã ăn tối rồi.", "Vì trời mưa nên tôi không đi."], "answerIdx": 0, "explanation": "Câu đọc là: \"我买好火车票了。\" (Wǒ mǎihǎo huǒchēpiào le.) — nghĩa là: Tôi mua xong vé tàu rồi."},
+      {"id": "l188", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 84: Nghe hiểu (路)", "hanzi": "这条路很长。", "pinyin": "Zhè tiáo lù hěn cháng.", "vi": "Con đường này rất dài.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Nhà tôi cách công ty rất gần.", "Con đường này rất dài.", "Hôm nay là một ngày nắng đẹp.", "Anh ấy rất bận nên không đến."], "answerIdx": 1, "explanation": "Câu đọc là: \"这条路很长。\" (Zhè tiáo lù hěn cháng.) — nghĩa là: Con đường này rất dài."},
+      {"id": "l189", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 85: Nghe & Gõ Pinyin (船)", "hanzi": "我们坐船去海岛。", "pinyin": "Wǒmen zuò chuán qù hǎidǎo.", "plainPinyin": "women zuo chuan qu haidao", "vi": "Chúng ta đi tàu ra đảo.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我们坐船去海岛。 (Wǒmen zuò chuán qù hǎidǎo.) — Chúng ta đi tàu ra đảo."},
+      {"id": "l190", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 86: Nghe hiểu (旁边)", "hanzi": "银行在超市旁边。", "pinyin": "Yínháng zài chāoshì pángbiān.", "vi": "Ngân hàng ở bên cạnh siêu thị.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Sân bay hơi xa trung tâm thành phố.", "Xin chào ngài, xin hỏi quý danh của ngài?", "Tuy mệt nhưng tôi rất vui.", "Ngân hàng ở bên cạnh siêu thị."], "answerIdx": 3, "explanation": "Câu đọc là: \"银行在超市旁边。\" (Yínháng zài chāoshì pángbiān.) — nghĩa là: Ngân hàng ở bên cạnh siêu thị."},
+      {"id": "l191", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 87: Nghe hiểu (外)", "hanzi": "门外有人找你。", "pinyin": "Mén wài yǒu rén zhǎo nǐ.", "vi": "Ngoài cửa có người tìm bạn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Ngoài cửa có người tìm bạn.", "Đi tàu cao tốc rất nhanh.", "Chào mọi người, tôi là đồng nghiệp mới.", "Buổi chiều có thể sẽ mưa."], "answerIdx": 0, "explanation": "Câu đọc là: \"门外有人找你。\" (Mén wài yǒu rén zhǎo nǐ.) — nghĩa là: Ngoài cửa có người tìm bạn."},
+      {"id": "l192", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 88: Nghe hiểu (进)", "hanzi": "请进，别站在外面。", "pinyin": "Qǐng jìn, bié zhàn zài wàimiàn.", "vi": "Mời vào, đừng đứng bên ngoài.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hãy nói chậm một chút.", "Mời vào, đừng đứng bên ngoài.", "Cảm ơn bạn đã giúp đỡ tôi.", "Tôi có thể ngồi ở đây không?"], "answerIdx": 1, "explanation": "Câu đọc là: \"请进，别站在外面。\" (Qǐng jìn, bié zhàn zài wàimiàn.) — nghĩa là: Mời vào, đừng đứng bên ngoài."},
+      {"id": "l193", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 89: Nghe hiểu (出)", "hanzi": "他出去了，一会儿回来。", "pinyin": "Tā chūqù le, yíhuìr huílái.", "vi": "Anh ấy ra ngoài rồi, lát nữa sẽ về.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay dậy rất sớm.", "Xin để tôi giới thiệu một chút.", "Anh ấy ra ngoài rồi, lát nữa sẽ về.", "Đừng nói chuyện, nghe kỹ nào!"], "answerIdx": 2, "explanation": "Câu đọc là: \"他出去了，一会儿回来。\" (Tā chūqù le, yíhuìr huílái.) — nghĩa là: Anh ấy ra ngoài rồi, lát nữa sẽ về."},
+      {"id": "l194", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 90: Nghe & Gõ Pinyin (到)", "hanzi": "我到公司了。", "pinyin": "Wǒ dào gōngsī le.", "plainPinyin": "wo dao gongsi le", "vi": "Tôi đến công ty rồi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我到公司了。 (Wǒ dào gōngsī le.) — Tôi đến công ty rồi."},
+      {"id": "l195", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 91: Nghe hiểu (离)", "hanzi": "我家离公司很近。", "pinyin": "Wǒ jiā lí gōngsī hěn jìn.", "vi": "Nhà tôi cách công ty rất gần.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Nhà tôi cách công ty rất gần.", "Mỗi ngày tôi dậy lúc 6 giờ rưỡi.", "Xin hãy cho tôi biết số điện thoại của bạn.", "Xin lỗi, tôi viết nhầm rồi."], "answerIdx": 0, "explanation": "Câu đọc là: \"我家离公司很近。\" (Wǒ jiā lí gōngsī hěn jìn.) — nghĩa là: Nhà tôi cách công ty rất gần."},
+      {"id": "l196", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 92: Nghe hiểu (近)", "hanzi": "地铁站离这儿很近。", "pinyin": "Dìtiězhàn lí zhèr hěn jìn.", "vi": "Ga tàu điện ngầm rất gần đây.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tối nay chúng ta đi dạo nhé.", "Ga tàu điện ngầm rất gần đây.", "Chúc bạn sinh nhật vui vẻ!", "Hôm nay vô cùng lạnh."], "answerIdx": 1, "explanation": "Câu đọc là: \"地铁站离这儿很近。\" (Dìtiězhàn lí zhèr hěn jìn.) — nghĩa là: Ga tàu điện ngầm rất gần đây."},
+      {"id": "l197", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 93: Nghe hiểu (远)", "hanzi": "机场离市区有点儿远。", "pinyin": "Jīchǎng lí shìqū yǒudiǎnr yuǎn.", "vi": "Sân bay hơi xa trung tâm thành phố.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đi máy bay mất 2 tiếng.", "Cô ấy cười rất vui vẻ.", "Sân bay hơi xa trung tâm thành phố.", "Tôi đang chuẩn bị thi."], "answerIdx": 2, "explanation": "Câu đọc là: \"机场离市区有点儿远。\" (Jīchǎng lí shìqū yǒudiǎnr yuǎn.) — nghĩa là: Sân bay hơi xa trung tâm thành phố."},
+      {"id": "l198", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 94: Nghe hiểu (快)", "hanzi": "坐高铁非常快。", "pinyin": "Zuò gāotiě fēicháng kuài.", "vi": "Đi tàu cao tốc rất nhanh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Năm ngoái tôi từng đi Thượng Hải.", "Tôi muốn hỏi bạn một câu.", "Bây giờ bắt đầu vào học.", "Đi tàu cao tốc rất nhanh."], "answerIdx": 3, "explanation": "Câu đọc là: \"坐高铁非常快。\" (Zuò gāotiě fēicháng kuài.) — nghĩa là: Đi tàu cao tốc rất nhanh."},
+      {"id": "l199", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 95: Nghe & Gõ Pinyin (慢)", "hanzi": "请说慢一点儿。", "pinyin": "Qǐng shuō màn yìdiǎnr.", "plainPinyin": "qing shuo man yidianr", "vi": "Xin hãy nói chậm một chút.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "请说慢一点儿。 (Qǐng shuō màn yìdiǎnr.) — Xin hãy nói chậm một chút."},
+      {"id": "l200", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 96: Nghe hiểu (早)", "hanzi": "今天起得很早。", "pinyin": "Jīntiān qǐ de hěn zǎo.", "vi": "Hôm nay dậy rất sớm.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Hôm nay là một ngày nắng đẹp.", "Hôm nay dậy rất sớm.", "Đây là món quà tôi tặng bạn.", "Xin hãy trả lời câu hỏi này."], "answerIdx": 1, "explanation": "Câu đọc là: \"今天起得很早。\" (Jīntiān qǐ de hěn zǎo.) — nghĩa là: Hôm nay dậy rất sớm."},
+      {"id": "l201", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 97: Nghe hiểu (晚)", "hanzi": "时间不早了，快睡吧。", "pinyin": "Shíjiān bù zǎo le, kuài shuì ba.", "vi": "Muộn rồi, mau đi ngủ thôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mùa đông ở Bắc Kinh thường có tuyết rơi.", "Xin hãy để tôi thử một chút.", "Muộn rồi, mau đi ngủ thôi.", "Bạn còn câu hỏi nào không?"], "answerIdx": 2, "explanation": "Câu đọc là: \"时间不早了，快睡吧。\" (Shíjiān bù zǎo le, kuài shuì ba.) — nghĩa là: Muộn rồi, mau đi ngủ thôi."},
+      {"id": "l202", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 98: Nghe hiểu (起床)", "hanzi": "我每天六点半起床。", "pinyin": "Wǒ měitiān liù diǎn bàn qǐchuáng.", "vi": "Mỗi ngày tôi dậy lúc 6 giờ rưỡi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin chào ngài, xin hỏi quý danh của ngài?", "Tôi thấy tiếng Hán không khó.", "Câu này bạn biết làm không?", "Mỗi ngày tôi dậy lúc 6 giờ rưỡi."], "answerIdx": 3, "explanation": "Câu đọc là: \"我每天六点半起床。\" (Wǒ měitiān liù diǎn bàn qǐchuáng.) — nghĩa là: Mỗi ngày tôi dậy lúc 6 giờ rưỡi."},
+      {"id": "l203", "hsk": 2, "type": "mc", "title": "HSK 2 · Bài 99: Nghe hiểu (晚上)", "hanzi": "晚上我们去散步吧。", "pinyin": "Wǎnshang wǒmen qù sànbù ba.", "vi": "Tối nay chúng ta đi dạo nhé.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tối nay chúng ta đi dạo nhé.", "Chào mọi người, tôi là đồng nghiệp mới.", "Tôi hy vọng ngày mai trời nắng.", "Chúng tôi học ở phòng số 3."], "answerIdx": 0, "explanation": "Câu đọc là: \"晚上我们去散步吧。\" (Wǎnshang wǒmen qù sànbù ba.) — nghĩa là: Tối nay chúng ta đi dạo nhé."},
+      {"id": "l204", "hsk": 2, "type": "dictation", "title": "HSK 2 · Bài 100: Nghe & Gõ Pinyin (小时)", "hanzi": "坐飞机要两个小时。", "pinyin": "Zuò fēijī yào liǎng ge xiǎoshí.", "plainPinyin": "zuo feiji yao liang ge xiaoshi", "vi": "Đi máy bay mất 2 tiếng.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "坐飞机要两个小时。 (Zuò fēijī yào liǎng ge xiǎoshí.) — Đi máy bay mất 2 tiếng."},
+      {"id": "l205", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 5: Nghe & Gõ Pinyin (提高)", "hanzi": "多听能提高听力水平。", "pinyin": "Duō tīng néng tígāo tīnglì shuǐpíng.", "plainPinyin": "duo ting neng tigao tingli shuiping", "vi": "Nghe nhiều có thể nâng cao trình độ nghe.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "多听能提高听力水平。 (Duō tīng néng tígāo tīnglì shuǐpíng.) — Nghe nhiều có thể nâng cao trình độ nghe."},
+      {"id": "l206", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 6: Nghe hiểu (解决)", "hanzi": "我们一起解决这个问题。", "pinyin": "Wǒmen yìqǐ jiějué zhège wèntí.", "vi": "Chúng ta cùng giải quyết vấn đề này.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng ta cùng giải quyết vấn đề này.", "Bạn có cách nào hay không?", "Cô ấy nói tiếng phổ thông rất chuẩn.", "Em gái hơi sợ bóng tối."], "answerIdx": 0, "explanation": "Câu đọc là: \"我们一起解决这个问题。\" (Wǒmen yìqǐ jiějué zhège wèntí.) — nghĩa là: Chúng ta cùng giải quyết vấn đề này."},
+      {"id": "l207", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 7: Nghe hiểu (笔记本)", "hanzi": "我把笔记记在本子上。", "pinyin": "Wǒ bǎ bǐjì jì zài běnzi shàng.", "vi": "Tôi ghi chú vào trong sổ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Giám đốc đang họp ở văn phòng.", "Tôi ghi chú vào trong sổ.", "Trước khi nộp bài hãy kiểm tra lại một lượt.", "Đừng giận nữa, là lỗi của tôi."], "answerIdx": 1, "explanation": "Câu đọc là: \"我把笔记记在本子上。\" (Wǒ bǎ bǐjì jì zài běnzi shàng.) — nghĩa là: Tôi ghi chú vào trong sổ."},
+      {"id": "l208", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 8: Nghe hiểu (词典)", "hanzi": "不认识的字可以查词典。", "pinyin": "Bú rènshi de zì kěyǐ chá cídiǎn.", "vi": "Chữ không biết có thể tra từ điển.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["3 giờ chiều có cuộc họp quan trọng.", "Bạn có thể tự mình lựa chọn.", "Chữ không biết có thể tra từ điển.", "Khách hàng rất hài lòng với dịch vụ của chúng tôi."], "answerIdx": 2, "explanation": "Câu đọc là: \"不认识的字可以查词典。\" (Bú rènshi de zì kěyǐ chá cídiǎn.) — nghĩa là: Chữ không biết có thể tra từ điển."},
+      {"id": "l209", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 9: Nghe hiểu (成绩)", "hanzi": "她这次考试成绩很好。", "pinyin": "Tā zhè cì kǎoshì chéngjì hěn hǎo.", "vi": "Thành tích thi lần này của cô ấy rất tốt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin hãy gửi email cho tôi.", "Tôi quyết định năm sau đi du học.", "Đều là bạn bè cả, đừng khách sáo.", "Thành tích thi lần này của cô ấy rất tốt."], "answerIdx": 3, "explanation": "Câu đọc là: \"她这次考试成绩很好。\" (Tā zhè cì kǎoshì chéngjì hěn hǎo.) — nghĩa là: Thành tích thi lần này của cô ấy rất tốt."},
+      {"id": "l210", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 10: Nghe & Gõ Pinyin (复习)", "hanzi": "考前要认真复习。", "pinyin": "Kǎo qián yào rènzhēn fùxí.", "plainPinyin": "kao qian yao renzhen fuxi", "vi": "Trước khi thi phải ôn tập nghiêm túc.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "考前要认真复习。 (Kǎo qián yào rènzhēn fùxí.) — Trước khi thi phải ôn tập nghiêm túc."},
+      {"id": "l211", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 11: Nghe hiểu (练习)", "hanzi": "学语言需要多加练习。", "pinyin": "Xué yǔyán xūyào duō jiā liànxí.", "vi": "Học ngôn ngữ cần luyện tập nhiều.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cậu ấy học năm hai đại học.", "Học ngôn ngữ cần luyện tập nhiều.", "Bố mẹ rất quan tâm sức khỏe của tôi.", "Chú Vương đối xử với chúng tôi rất tốt."], "answerIdx": 1, "explanation": "Câu đọc là: \"学语言需要多加练习。\" (Xué yǔyán xūyào duō jiā liànxí.) — nghĩa là: Học ngôn ngữ cần luyện tập nhiều."},
+      {"id": "l212", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 12: Nghe hiểu (水平)", "hanzi": "他的中文水平很高。", "pinyin": "Tā de Zhōngwén shuǐpíng hěn gāo.", "vi": "Trình độ tiếng Trung của anh ấy rất cao.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Lớp chúng tôi có 20 học sinh.", "Cô ấy làm việc rất nghiêm túc.", "Trình độ tiếng Trung của anh ấy rất cao.", "Hàng xóm của chúng tôi rất thân thiện."], "answerIdx": 2, "explanation": "Câu đọc là: \"他的中文水平很高。\" (Tā de Zhōngwén shuǐpíng hěn gāo.) — nghĩa là: Trình độ tiếng Trung của anh ấy rất cao."},
+      {"id": "l213", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 13: Nghe hiểu (办法)", "hanzi": "你有什么好办法吗？", "pinyin": "Nǐ yǒu shénme hǎo bànfǎ ma?", "vi": "Bạn có cách nào hay không?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô giáo viết chữ Hán lên bảng.", "Xin bạn qua đây giúp một tay.", "Buổi trưa tôi thường ăn cơm cùng đồng nghiệp.", "Bạn có cách nào hay không?"], "answerIdx": 3, "explanation": "Câu đọc là: \"你有什么好办法吗？\" (Nǐ yǒu shénme hǎo bànfǎ ma?) — nghĩa là: Bạn có cách nào hay không?"},
+      {"id": "l214", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 14: Nghe hiểu (办公室)", "hanzi": "经理在办公室开会。", "pinyin": "Jīnglǐ zài bàngōngshì kāihuì.", "vi": "Giám đốc đang họp ở văn phòng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Giám đốc đang họp ở văn phòng.", "Xin dùng bút chì tô phiếu trả lời.", "Đứa trẻ này rất thông minh.", "Quan hệ giữa tôi và cô ấy rất tốt."], "answerIdx": 0, "explanation": "Câu đọc là: \"经理在办公室开会。\" (Jīnglǐ zài bàngōngshì kāihuì.) — nghĩa là: Giám đốc đang họp ở văn phòng."},
+      {"id": "l215", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 15: Nghe & Gõ Pinyin (会议)", "hanzi": "下午三点有个重要会议。", "pinyin": "Xiàwǔ sān diǎn yǒu ge zhòngyào huìyì.", "plainPinyin": "xiawu san dian you ge zhongyao huiyi", "vi": "3 giờ chiều có cuộc họp quan trọng.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "下午三点有个重要会议。 (Xiàwǔ sān diǎn yǒu ge zhòngyào huìyì.) — 3 giờ chiều có cuộc họp quan trọng."},
+      {"id": "l216", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 16: Nghe hiểu (电子邮件)", "hanzi": "请发电子邮件给我。", "pinyin": "Qǐng fā diànzǐ yóujiàn gěi wǒ.", "vi": "Xin hãy gửi email cho tôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi rất hứng thú với lịch sử Trung Quốc.", "Nói chuyện phải lịch sự.", "Xin hãy gửi email cho tôi.", "Trận bóng đá ngày mai rất hấp dẫn."], "answerIdx": 2, "explanation": "Câu đọc là: \"请发电子邮件给我。\" (Qǐng fā diànzǐ yóujiàn gěi wǒ.) — nghĩa là: Xin hãy gửi email cho tôi."},
+      {"id": "l217", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 17: Nghe hiểu (校长)", "hanzi": "校长正在讲话。", "pinyin": "Xiàozhǎng zhèngzài jiǎnghuà.", "vi": "Hiệu trưởng đang phát biểu.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi thích tìm hiểu văn hóa các nước.", "Tôi rất hiểu tính cách của anh ấy.", "Thức khuya sẽ ảnh hưởng sức khỏe.", "Hiệu trưởng đang phát biểu."], "answerIdx": 3, "explanation": "Câu đọc là: \"校长正在讲话。\" (Xiàozhǎng zhèngzài jiǎnghuà.) — nghĩa là: Hiệu trưởng đang phát biểu."},
+      {"id": "l218", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 18: Nghe hiểu (年级)", "hanzi": "他在大学二年级读书。", "pinyin": "Tā zài dàxué èr niánjí dúshū.", "vi": "Cậu ấy học năm hai đại học.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cậu ấy học năm hai đại học.", "Cô ấy nói tiếng phổ thông rất chuẩn.", "Tôi tin bạn nhất định làm được.", "Tôi đã quen dậy sớm rồi."], "answerIdx": 0, "explanation": "Câu đọc là: \"他在大学二年级读书。\" (Tā zài dàxué èr niánjí dúshū.) — nghĩa là: Cậu ấy học năm hai đại học."},
+      {"id": "l219", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 19: Nghe hiểu (班)", "hanzi": "我们班有二十个学生。", "pinyin": "Wǒmen bān yǒu èrshí ge xuésheng.", "vi": "Lớp chúng tôi có 20 học sinh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trước khi nộp bài hãy kiểm tra lại một lượt.", "Lớp chúng tôi có 20 học sinh.", "Mọi người đều đồng ý kế hoạch này.", "Sở thích lúc rảnh của bạn là gì?"], "answerIdx": 1, "explanation": "Câu đọc là: \"我们班有二十个学生。\" (Wǒmen bān yǒu èrshí ge xuésheng.) — nghĩa là: Lớp chúng tôi có 20 học sinh."},
+      {"id": "l220", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 20: Nghe & Gõ Pinyin (黑板)", "hanzi": "老师在黑板上写汉字。", "pinyin": "Lǎoshī zài hēibǎn shàng xiě Hànzì.", "plainPinyin": "laoshi zai heiban shang xie hanzi", "vi": "Cô giáo viết chữ Hán lên bảng.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "老师在黑板上写汉字。 (Lǎoshī zài hēibǎn shàng xiě Hànzì.) — Cô giáo viết chữ Hán lên bảng."},
+      {"id": "l221", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 21: Nghe hiểu (铅笔)", "hanzi": "请用铅笔填答题卡。", "pinyin": "Qǐng yòng qiānbǐ tián dátíkǎ.", "vi": "Xin dùng bút chì tô phiếu trả lời.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi quyết định năm sau đi du học.", "Tôi thích uống trà trò chuyện với bạn bè.", "Trong tủ lạnh còn nhiều hoa quả.", "Xin dùng bút chì tô phiếu trả lời."], "answerIdx": 3, "explanation": "Câu đọc là: \"请用铅笔填答题卡。\" (Qǐng yòng qiānbǐ tián dátíkǎ.) — nghĩa là: Xin dùng bút chì tô phiếu trả lời."},
+      {"id": "l222", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 22: Nghe hiểu (数学)", "hanzi": "他的数学成绩一直很好。", "pinyin": "Tā de shùxué chéngjì yìzhí hěn hǎo.", "vi": "Điểm toán của cậu ấy luôn rất cao.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Điểm toán của cậu ấy luôn rất cao.", "Công ty có yêu cầu về trình độ tiếng Hán.", "Cảm ơn sự chăm sóc của bạn thời gian qua.", "Xin đưa thực đơn cho tôi xem."], "answerIdx": 0, "explanation": "Câu đọc là: \"他的数学成绩一直很好。\" (Tā de shùxué chéngjì yìzhí hěn hǎo.) — nghĩa là: Điểm toán của cậu ấy luôn rất cao."},
+      {"id": "l223", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 23: Nghe hiểu (历史)", "hanzi": "我对中国历史很感兴趣。", "pinyin": "Wǒ duì Zhōngguó lìshǐ hěn gǎn xìngqù.", "vi": "Tôi rất hứng thú với lịch sử Trung Quốc.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bố mẹ rất quan tâm sức khỏe của tôi.", "Tôi rất hứng thú với lịch sử Trung Quốc.", "Đừng lo lắng, mọi chuyện rồi sẽ ổn.", "Tan làm tôi đi siêu thị mua đồ ăn."], "answerIdx": 1, "explanation": "Câu đọc là: \"我对中国历史很感兴趣。\" (Wǒ duì Zhōngguó lìshǐ hěn gǎn xìngqù.) — nghĩa là: Tôi rất hứng thú với lịch sử Trung Quốc."},
+      {"id": "l224", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 24: Nghe hiểu (文化)", "hanzi": "我喜欢了解不同国家的文化。", "pinyin": "Wǒ xǐhuan liǎojiě bùtóng guójiā de wénhuà.", "vi": "Tôi thích tìm hiểu văn hóa các nước.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cô ấy làm việc rất nghiêm túc.", "Em gái hơi sợ bóng tối.", "Tôi thích tìm hiểu văn hóa các nước.", "Tôi đã mua một chiếc bánh sinh nhật."], "answerIdx": 2, "explanation": "Câu đọc là: \"我喜欢了解不同国家的文化。\" (Wǒ xǐhuan liǎojiě bùtóng guójiā de wénhuà.) — nghĩa là: Tôi thích tìm hiểu văn hóa các nước."},
+      {"id": "l225", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 25: Nghe & Gõ Pinyin (普通话)", "hanzi": "她的普通话说得很标准。", "pinyin": "Tā de Pǔtōnghuà shuō de hěn biāozhǔn.", "plainPinyin": "ta de putonghua shuo de hen biaozhun", "vi": "Cô ấy nói tiếng phổ thông rất chuẩn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "她的普通话说得很标准。 (Tā de Pǔtōnghuà shuō de hěn biāozhǔn.) — Cô ấy nói tiếng phổ thông rất chuẩn."},
+      {"id": "l226", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 26: Nghe hiểu (检查)", "hanzi": "交卷前再检查一遍。", "pinyin": "Jiāojuàn qián zài jiǎnchá yíbiàn.", "vi": "Trước khi nộp bài hãy kiểm tra lại một lượt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trước khi nộp bài hãy kiểm tra lại một lượt.", "Đứa trẻ này rất thông minh.", "Khách hàng rất hài lòng với dịch vụ của chúng tôi.", "Bạn muốn uống nước ép gì?"], "answerIdx": 0, "explanation": "Câu đọc là: \"交卷前再检查一遍。\" (Jiāojuàn qián zài jiǎnchá yíbiàn.) — nghĩa là: Trước khi nộp bài hãy kiểm tra lại một lượt."},
+      {"id": "l227", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 27: Nghe hiểu (选择)", "hanzi": "你可以自己选择。", "pinyin": "Nǐ kěyǐ zìjǐ xuǎnzé.", "vi": "Bạn có thể tự mình lựa chọn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Người ở đây đều rất nhiệt tình.", "Bạn có thể tự mình lựa chọn.", "Đều là bạn bè cả, đừng khách sáo.", "Bố thích uống bia lạnh."], "answerIdx": 1, "explanation": "Câu đọc là: \"你可以自己选择。\" (Nǐ kěyǐ zìjǐ xuǎnzé.) — nghĩa là: Bạn có thể tự mình lựa chọn."},
+      {"id": "l228", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 28: Nghe hiểu (决定)", "hanzi": "我决定明年去留学。", "pinyin": "Wǒ juédìng míngtiān qù liúxué.", "vi": "Tôi quyết định năm sau đi du học.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Nói chuyện phải lịch sự.", "Cô ơi, xin hỏi công viên đi đường nào ạ?", "Tôi quyết định năm sau đi du học.", "Chiếc áo sơ mi trắng này rất vừa vặn."], "answerIdx": 2, "explanation": "Câu đọc là: \"我决定明年去留学。\" (Wǒ juédìng míngtiān qù liúxué.) — nghĩa là: Tôi quyết định năm sau đi du học."},
+      {"id": "l229", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 29: Nghe hiểu (要求)", "hanzi": "公司对汉语水平有要求。", "pinyin": "Gōngsī duì Hànyǔ shuǐpíng yǒu yāoqiú.", "vi": "Công ty có yêu cầu về trình độ tiếng Hán.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi rất hiểu tính cách của anh ấy.", "Chú Vương đối xử với chúng tôi rất tốt.", "Chiếc quần này dài quá.", "Công ty có yêu cầu về trình độ tiếng Hán."], "answerIdx": 3, "explanation": "Câu đọc là: \"公司对汉语水平有要求。\" (Gōngsī duì Hànyǔ shuǐpíng yǒu yāoqiú.) — nghĩa là: Công ty có yêu cầu về trình độ tiếng Hán."},
+      {"id": "l230", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 30: Nghe & Gõ Pinyin (关心)", "hanzi": "父母非常关心我的健康。", "pinyin": "Fùmǔ fēicháng guānxīn wǒ de jiànkāng.", "plainPinyin": "fumu feichang guanxin wo de jiankang", "vi": "Bố mẹ rất quan tâm sức khỏe của tôi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "父母非常关心我的健康。 (Fùmǔ fēicháng guānxīn wǒ de jiànkāng.) — Bố mẹ rất quan tâm sức khỏe của tôi."},
+      {"id": "l231", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 31: Nghe hiểu (认真)", "hanzi": "她工作非常认真。", "pinyin": "Tā gōngzuò fēicháng rènzhēn.", "vi": "Cô ấy làm việc rất nghiêm túc.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mọi người đều đồng ý kế hoạch này.", "Cô ấy làm việc rất nghiêm túc.", "Buổi trưa tôi thường ăn cơm cùng đồng nghiệp.", "Kính của tôi để quên trên bàn rồi."], "answerIdx": 1, "explanation": "Câu đọc là: \"她工作非常认真。\" (Tā gōngzuò fēicháng rènzhēn.) — nghĩa là: Cô ấy làm việc rất nghiêm túc."},
+      {"id": "l232", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 32: Nghe hiểu (帮忙)", "hanzi": "请你过来帮一下忙。", "pinyin": "Qǐng nǐ guòlái bāng yíxià máng.", "vi": "Xin bạn qua đây giúp một tay.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Lâu không gặp, tìm thời gian gặp mặt nhé.", "Quan hệ giữa tôi và cô ấy rất tốt.", "Xin bạn qua đây giúp một tay.", "Ra ngoài nhớ mang theo ô."], "answerIdx": 2, "explanation": "Câu đọc là: \"请你过来帮一下忙。\" (Qǐng nǐ guòlái bāng yíxià máng.) — nghĩa là: Xin bạn qua đây giúp một tay."},
+      {"id": "l233", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 33: Nghe hiểu (聪明)", "hanzi": "这个孩子非常聪明。", "pinyin": "Zhège háizi fēicháng cōngming.", "vi": "Đứa trẻ này rất thông minh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi thích uống trà trò chuyện với bạn bè.", "Bạn có muốn tham gia cuộc thi này không?", "Trong phòng nóng quá, bật điều hòa đi.", "Đứa trẻ này rất thông minh."], "answerIdx": 3, "explanation": "Câu đọc là: \"这个孩子非常聪明。\" (Zhège háizi fēicháng cōngming.) — nghĩa là: Đứa trẻ này rất thông minh."},
+      {"id": "l234", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 34: Nghe hiểu (热情)", "hanzi": "这里的人都非常热情。", "pinyin": "Zhèlǐ de rén dōu fēicháng rèqíng.", "vi": "Người ở đây đều rất nhiệt tình.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Người ở đây đều rất nhiệt tình.", "Cảm ơn sự chăm sóc của bạn thời gian qua.", "Trận bóng đá ngày mai rất hấp dẫn.", "Tôi dùng máy tính viết báo cáo."], "answerIdx": 0, "explanation": "Câu đọc là: \"这里的人都非常热情。\" (Zhèlǐ de rén dōu fēicháng rèqíng.) — nghĩa là: Người ở đây đều rất nhiệt tình."},
+      {"id": "l235", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 35: Nghe & Gõ Pinyin (礼貌)", "hanzi": "说话要有礼貌。", "pinyin": "Shuōhuà yào yǒu lǐmào.", "plainPinyin": "shuohua yao you limao", "vi": "Nói chuyện phải lịch sự.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "说话要有礼貌。 (Shuōhuà yào yǒu lǐmào.) — Nói chuyện phải lịch sự."},
+      {"id": "l236", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 36: Nghe hiểu (了解)", "hanzi": "我很了解他的性格。", "pinyin": "Wǒ hěn liǎojiě tā de xìnggé.", "vi": "Tôi rất hiểu tính cách của anh ấy.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Em gái hơi sợ bóng tối.", "Tôi đã quen dậy sớm rồi.", "Tôi rất hiểu tính cách của anh ấy.", "Cuối tuần tôi phải dọn phòng."], "answerIdx": 2, "explanation": "Câu đọc là: \"我很了解他的性格。\" (Wǒ hěn liǎojiě tā de xìnggé.) — nghĩa là: Tôi rất hiểu tính cách của anh ấy."},
+      {"id": "l237", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 37: Nghe hiểu (相信)", "hanzi": "我相信你一定能做到。", "pinyin": "Wǒ xiāngxìn nǐ yídìng néng zuòdào.", "vi": "Tôi tin bạn nhất định làm được.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đừng giận nữa, là lỗi của tôi.", "Sở thích lúc rảnh của bạn là gì?", "Quần áo giặt rất sạch sẽ.", "Tôi tin bạn nhất định làm được."], "answerIdx": 3, "explanation": "Câu đọc là: \"我相信你一定能做到。\" (Wǒ xiāngxìn nǐ yídìng néng zuòdào.) — nghĩa là: Tôi tin bạn nhất định làm được."},
+      {"id": "l238", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 38: Nghe hiểu (同意)", "hanzi": "大家都同意这个计划。", "pinyin": "Dàjiā dōu tóngyì zhège jìhuà.", "vi": "Mọi người đều đồng ý kế hoạch này.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mọi người đều đồng ý kế hoạch này.", "Khách hàng rất hài lòng với dịch vụ của chúng tôi.", "Trong thư viện vô cùng yên tĩnh.", "Anh ấy bị sốt rồi, cần nghỉ ngơi."], "answerIdx": 0, "explanation": "Câu đọc là: \"大家都同意这个计划。\" (Dàjiā dōu tóngyì zhège jìhuà.) — nghĩa là: Mọi người đều đồng ý kế hoạch này."},
+      {"id": "l239", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 39: Nghe hiểu (见面)", "hanzi": "好久不见，找时间见面吧。", "pinyin": "Hǎojiǔ bújiàn, zhǎo shíjiān jiànmiàn ba.", "vi": "Lâu không gặp, tìm thời gian gặp mặt nhé.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đều là bạn bè cả, đừng khách sáo.", "Lâu không gặp, tìm thời gian gặp mặt nhé.", "Trong tủ lạnh còn nhiều hoa quả.", "Trời lạnh rồi, cẩn thận đừng để bị cảm."], "answerIdx": 1, "explanation": "Câu đọc là: \"好久不见，找时间见面吧。\" (Hǎojiǔ bújiàn, zhǎo shíjiān jiànmiàn ba.) — nghĩa là: Lâu không gặp, tìm thời gian gặp mặt nhé."},
+      {"id": "l240", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 40: Nghe & Gõ Pinyin (聊天儿)", "hanzi": "我喜欢和朋友喝茶聊天儿。", "pinyin": "Wǒ xǐhuan hé péngyou hē chá liáotiānr.", "plainPinyin": "wo xihuan he pengyou he cha liaotianr", "vi": "Tôi thích uống trà trò chuyện với bạn bè.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我喜欢和朋友喝茶聊天儿。 (Wǒ xǐhuan hé péngyou hē chá liáotiānr.) — Tôi thích uống trà trò chuyện với bạn bè."},
+      {"id": "l241", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 41: Nghe hiểu (照顾)", "hanzi": "谢谢你这段时间的照顾。", "pinyin": "Xièxie nǐ zhè duàn shíjiān de zhàogù.", "vi": "Cảm ơn sự chăm sóc của bạn thời gian qua.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chú Vương đối xử với chúng tôi rất tốt.", "Tan làm tôi đi siêu thị mua đồ ăn.", "Tôi đi tắm một lát đã.", "Cảm ơn sự chăm sóc của bạn thời gian qua."], "answerIdx": 3, "explanation": "Câu đọc là: \"谢谢你这段时间的照顾。\" (Xièxie nǐ zhè duàn shíjiān de zhàogù.) — nghĩa là: Cảm ơn sự chăm sóc của bạn thời gian qua."},
+      {"id": "l242", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 42: Nghe hiểu (担心)", "hanzi": "别担心，一切都会好的。", "pinyin": "Bié dānxīn, yíqiè dōu huì hǎo de.", "vi": "Đừng lo lắng, mọi chuyện rồi sẽ ổn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đừng lo lắng, mọi chuyện rồi sẽ ổn.", "Hàng xóm của chúng tôi rất thân thiện.", "Tôi đã mua một chiếc bánh sinh nhật.", "Vận động rất có lợi cho sức khỏe."], "answerIdx": 0, "explanation": "Câu đọc là: \"别担心，一切都会好的。\" (Bié dānxīn, yíqiè dōu huì hǎo de.) — nghĩa là: Đừng lo lắng, mọi chuyện rồi sẽ ổn."},
+      {"id": "l243", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 43: Nghe hiểu (害怕)", "hanzi": "小妹妹有点儿害怕黑。", "pinyin": "Xiǎo mèimei yǒudiǎnr hàipà hēi.", "vi": "Em gái hơi sợ bóng tối.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Buổi trưa tôi thường ăn cơm cùng đồng nghiệp.", "Em gái hơi sợ bóng tối.", "Bữa sáng tôi ăn bánh mì và trứng.", "Cuối cùng anh ấy cũng thi đỗ."], "answerIdx": 1, "explanation": "Câu đọc là: \"小妹妹有点儿害怕黑。\" (Xiǎo mèimei yǒudiǎnr hàipà hēi.) — nghĩa là: Em gái hơi sợ bóng tối."},
+      {"id": "l244", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 44: Nghe hiểu (生气)", "hanzi": "别生气了，是我错了。", "pinyin": "Bié shēngqì le, shì wǒ cuò le.", "vi": "Đừng giận nữa, là lỗi của tôi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Quan hệ giữa tôi và cô ấy rất tốt.", "Bạn muốn uống nước ép gì?", "Đừng giận nữa, là lỗi của tôi.", "Xin lỗi, hôm nay tôi đến muộn."], "answerIdx": 2, "explanation": "Câu đọc là: \"别生气了，是我错了。\" (Bié shēngqì le, shì wǒ cuò le.) — nghĩa là: Đừng giận nữa, là lỗi của tôi."},
+      {"id": "l245", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 45: Nghe & Gõ Pinyin (满意)", "hanzi": "顾客对我们的服务很满意。", "pinyin": "Gùkè duì wǒmen de fúwù hěn mǎnyì.", "plainPinyin": "guke dui women de fuwu hen manyi", "vi": "Khách hàng rất hài lòng với dịch vụ của chúng tôi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "顾客对我们的服务很满意。 (Gùkè duì wǒmen de fúwù hěn mǎnyì.) — Khách hàng rất hài lòng với dịch vụ của chúng tôi."},
+      {"id": "l246", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 46: Nghe hiểu (客气)", "hanzi": "大家都是朋友，别客气。", "pinyin": "Dàjiā dōu shì péngyou, bié kèqi.", "vi": "Đều là bạn bè cả, đừng khách sáo.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đều là bạn bè cả, đừng khách sáo.", "Trận bóng đá ngày mai rất hấp dẫn.", "Chiếc áo sơ mi trắng này rất vừa vặn.", "Mở bản đồ điện thoại xem một chút."], "answerIdx": 0, "explanation": "Câu đọc là: \"大家都是朋友，别客气。\" (Dàjiā dōu shì péngyou, bié kèqi.) — nghĩa là: Đều là bạn bè cả, đừng khách sáo."},
+      {"id": "l247", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 47: Nghe hiểu (阿姨)", "hanzi": "阿姨，请问公园怎么走？", "pinyin": "Āyí, qǐngwèn gōngyuán zěnme zǒu?", "vi": "Cô ơi, xin hỏi công viên đi đường nào ạ?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Thức khuya sẽ ảnh hưởng sức khỏe.", "Cô ơi, xin hỏi công viên đi đường nào ạ?", "Chiếc quần này dài quá.", "Chúng ta đi thang máy lên tầng 5."], "answerIdx": 1, "explanation": "Câu đọc là: \"阿姨，请问公园怎么走？\" (Āyí, qǐngwèn gōngyuán zěnme zǒu?) — nghĩa là: Cô ơi, xin hỏi công viên đi đường nào ạ?"},
+      {"id": "l248", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 48: Nghe hiểu (叔叔)", "hanzi": "王叔叔对我们很好。", "pinyin": "Wáng shūshu duì wǒmen hěn hǎo.", "vi": "Chú Vương đối xử với chúng tôi rất tốt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đã quen dậy sớm rồi.", "Anh ấy đi một đôi giày da đen.", "Chú Vương đối xử với chúng tôi rất tốt.", "Hà Nội là một thành phố xinh đẹp."], "answerIdx": 2, "explanation": "Câu đọc là: \"王叔叔对我们很好。\" (Wáng shūshu duì wǒmen hěn hǎo.) — nghĩa là: Chú Vương đối xử với chúng tôi rất tốt."},
+      {"id": "l249", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 49: Nghe hiểu (邻居)", "hanzi": "我们的邻居很友善。", "pinyin": "Wǒmen de línjū hěn yǒushàn.", "vi": "Hàng xóm của chúng tôi rất thân thiện.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Sở thích lúc rảnh của bạn là gì?", "Kính của tôi để quên trên bàn rồi.", "Môi trường ở đây rất yên tĩnh.", "Hàng xóm của chúng tôi rất thân thiện."], "answerIdx": 3, "explanation": "Câu đọc là: \"我们的邻居很友善。\" (Wǒmen de línjū hěn yǒushàn.) — nghĩa là: Hàng xóm của chúng tôi rất thân thiện."},
+      {"id": "l250", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 50: Nghe & Gõ Pinyin (同事)", "hanzi": "中午我常和同事一起吃饭。", "pinyin": "Zhōngwǔ wǒ cháng hé tóngshì yìqǐ chīfàn.", "plainPinyin": "zhongwu wo chang he tongshi yiqi chifan", "vi": "Buổi trưa tôi thường ăn cơm cùng đồng nghiệp.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "中午我常和同事一起吃饭。 (Zhōngwǔ wǒ cháng hé tóngshì yìqǐ chīfàn.) — Buổi trưa tôi thường ăn cơm cùng đồng nghiệp."},
+      {"id": "l251", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 51: Nghe hiểu (关系)", "hanzi": "我和她的关系很好。", "pinyin": "Wǒ hé tā de guānxì hěn hǎo.", "vi": "Quan hệ giữa tôi và cô ấy rất tốt.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trong tủ lạnh còn nhiều hoa quả.", "Quan hệ giữa tôi và cô ấy rất tốt.", "Trong phòng nóng quá, bật điều hòa đi.", "Một năm có bốn mùa."], "answerIdx": 1, "explanation": "Câu đọc là: \"我和她的关系很好。\" (Wǒ hé tā de guānxì hěn hǎo.) — nghĩa là: Quan hệ giữa tôi và cô ấy rất tốt."},
+      {"id": "l252", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 52: Nghe hiểu (参加)", "hanzi": "你想参加这个比赛吗？", "pinyin": "Nǐ xiǎng cānjiā zhège bǐsài ma?", "vi": "Bạn có muốn tham gia cuộc thi này không?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Xin đưa thực đơn cho tôi xem.", "Tôi dùng máy tính viết báo cáo.", "Bạn có muốn tham gia cuộc thi này không?", "Mùa xuân thời tiết rất ấm áp."], "answerIdx": 2, "explanation": "Câu đọc là: \"你想参加这个比赛吗？\" (Nǐ xiǎng cānjiā zhège bǐsài ma?) — nghĩa là: Bạn có muốn tham gia cuộc thi này không?"},
+      {"id": "l253", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 53: Nghe hiểu (比赛)", "hanzi": "明天的足球比赛很精彩。", "pinyin": "Míngtiān de zúqiú bǐsài hěn jīngcǎi.", "vi": "Trận bóng đá ngày mai rất hấp dẫn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tan làm tôi đi siêu thị mua đồ ăn.", "Tôi mang theo một chiếc máy ảnh đi du lịch.", "Mùa hè tôi thích ăn dưa hấu.", "Trận bóng đá ngày mai rất hấp dẫn."], "answerIdx": 3, "explanation": "Câu đọc là: \"明天的足球比赛很精彩。\" (Míngtiān de zúqiú bǐsài hěn jīngcǎi.) — nghĩa là: Trận bóng đá ngày mai rất hấp dẫn."},
+      {"id": "l254", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 54: Nghe hiểu (影响)", "hanzi": "熬夜会影响身体健康。", "pinyin": "Áoyè huì yǐngxiǎng shēntǐ jiànkāng.", "vi": "Thức khuya sẽ ảnh hưởng sức khỏe.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Thức khuya sẽ ảnh hưởng sức khỏe.", "Tôi đã mua một chiếc bánh sinh nhật.", "Cuối tuần tôi phải dọn phòng.", "Bầu trời mùa thu đặc biệt xanh."], "answerIdx": 0, "explanation": "Câu đọc là: \"熬夜会影响身体健康。\" (Áoyè huì yǐngxiǎng shēntǐ jiànkāng.) — nghĩa là: Thức khuya sẽ ảnh hưởng sức khỏe."},
+      {"id": "l255", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 55: Nghe & Gõ Pinyin (习惯)", "hanzi": "我已经习惯早起了。", "pinyin": "Wǒ yǐjīng xíguàn zǎoqǐ le.", "plainPinyin": "wo yijing xiguan zaoqi le", "vi": "Tôi đã quen dậy sớm rồi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "我已经习惯早起了。 (Wǒ yǐjīng xíguàn zǎoqǐ le.) — Tôi đã quen dậy sớm rồi."},
+      {"id": "l256", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 56: Nghe hiểu (爱好)", "hanzi": "你的业余爱好是什么？", "pinyin": "Nǐ de yèyú àihào shì shénme?", "vi": "Sở thích lúc rảnh của bạn là gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bạn muốn uống nước ép gì?", "Anh ấy bị sốt rồi, cần nghỉ ngơi.", "Sở thích lúc rảnh của bạn là gì?", "Cuối tuần bạn có dự định gì?"], "answerIdx": 2, "explanation": "Câu đọc là: \"你的业余爱好是什么？\" (Nǐ de yèyú àihào shì shénme?) — nghĩa là: Sở thích lúc rảnh của bạn là gì?"},
+      {"id": "l257", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 57: Nghe hiểu (安静)", "hanzi": "图书馆里非常安静。", "pinyin": "Túshūguǎn lǐ fēicháng ānjìng.", "vi": "Trong thư viện vô cùng yên tĩnh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bố thích uống bia lạnh.", "Trời lạnh rồi, cẩn thận đừng để bị cảm.", "Tôi dự định tuần sau đi du lịch.", "Trong thư viện vô cùng yên tĩnh."], "answerIdx": 3, "explanation": "Câu đọc là: \"图书馆里非常安静。\" (Túshūguǎn lǐ fēicháng ānjìng.) — nghĩa là: Trong thư viện vô cùng yên tĩnh."},
+      {"id": "l258", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 58: Nghe hiểu (冰箱)", "hanzi": "冰箱里还有很多水果。", "pinyin": "Bīngxiāng lǐ hái yǒu hěn duō shuǐguǒ.", "vi": "Trong tủ lạnh còn nhiều hoa quả.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trong tủ lạnh còn nhiều hoa quả.", "Chiếc áo sơ mi trắng này rất vừa vặn.", "Trước khi ngủ nhất định phải đánh răng.", "Mấy năm nay thành phố thay đổi rất lớn."], "answerIdx": 0, "explanation": "Câu đọc là: \"冰箱里还有很多水果。\" (Bīngxiāng lǐ hái yǒu hěn duō shuǐguǒ.) — nghĩa là: Trong tủ lạnh còn nhiều hoa quả."},
+      {"id": "l259", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 59: Nghe hiểu (菜单)", "hanzi": "请把菜单给我看一下。", "pinyin": "Qǐng bǎ càidān gěi wǒ kàn yíxià.", "vi": "Xin đưa thực đơn cho tôi xem.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chiếc quần này dài quá.", "Xin đưa thực đơn cho tôi xem.", "Tôi đi tắm một lát đã.", "Tôi thường xuyên ra công viên chạy bộ."], "answerIdx": 1, "explanation": "Câu đọc là: \"请把菜单给我看一下。\" (Qǐng bǎ càidān gěi wǒ kàn yíxià.) — nghĩa là: Xin đưa thực đơn cho tôi xem."},
+      {"id": "l260", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 60: Nghe & Gõ Pinyin (超市)", "hanzi": "下班后我去超市买菜。", "pinyin": "Xiàbān hòu wǒ qù chāoshì mǎi cài.", "plainPinyin": "xiaban hou wo qu chaoshi mai cai", "vi": "Tan làm tôi đi siêu thị mua đồ ăn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "下班后我去超市买菜。 (Xiàbān hòu wǒ qù chāoshì mǎi cài.) — Tan làm tôi đi siêu thị mua đồ ăn."},
+      {"id": "l261", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 61: Nghe hiểu (蛋糕)", "hanzi": "我买了一个生日蛋糕。", "pinyin": "Wǒ mǎi le yí ge shēngrì dàngāo.", "vi": "Tôi đã mua một chiếc bánh sinh nhật.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Kính của tôi để quên trên bàn rồi.", "Cuối cùng anh ấy cũng thi đỗ.", "Đợi một chút, tôi tới ngay đây.", "Tôi đã mua một chiếc bánh sinh nhật."], "answerIdx": 3, "explanation": "Câu đọc là: \"我买了一个生日蛋糕。\" (Wǒ mǎi le yí ge shēngrì dàngāo.) — nghĩa là: Tôi đã mua một chiếc bánh sinh nhật."},
+      {"id": "l262", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 62: Nghe hiểu (面包)", "hanzi": "早饭我吃面包和鸡蛋。", "pinyin": "Zǎofàn wǒ chī miànbāo hé jīdàn.", "vi": "Bữa sáng tôi ăn bánh mì và trứng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bữa sáng tôi ăn bánh mì và trứng.", "Ra ngoài nhớ mang theo ô.", "Xin lỗi, hôm nay tôi đến muộn.", "Vừa nãy ai gọi điện cho bạn thế?"], "answerIdx": 0, "explanation": "Câu đọc là: \"早饭我吃面包和鸡蛋。\" (Zǎofàn wǒ chī miànbāo hé jīdàn.) — nghĩa là: Bữa sáng tôi ăn bánh mì và trứng."},
+      {"id": "l263", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 63: Nghe hiểu (果汁)", "hanzi": "你想喝什么果汁？", "pinyin": "Nǐ xiǎng hē shénme guǒzhī?", "vi": "Bạn muốn uống nước ép gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trong phòng nóng quá, bật điều hòa đi.", "Bạn muốn uống nước ép gì?", "Đi tàu điện ngầm sẽ không bị tắc đường.", "Trước đây tôi sống ở Hà Nội."], "answerIdx": 1, "explanation": "Câu đọc là: \"你想喝什么果汁？\" (Nǐ xiǎng hē shénme guǒzhī?) — nghĩa là: Bạn muốn uống nước ép gì?"},
+      {"id": "l264", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 64: Nghe hiểu (啤酒)", "hanzi": "爸爸喜欢喝冰啤酒。", "pinyin": "Bàba xǐhuan hē bīng píjiǔ.", "vi": "Bố thích uống bia lạnh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi dùng máy tính viết báo cáo.", "Mở bản đồ điện thoại xem một chút.", "Bố thích uống bia lạnh.", "Sau khi tan học chúng ta đi uống trà."], "answerIdx": 2, "explanation": "Câu đọc là: \"爸爸喜欢喝冰啤酒。\" (Bàba xǐhuan hē bīng píjiǔ.) — nghĩa là: Bố thích uống bia lạnh."},
+      {"id": "l265", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 65: Nghe & Gõ Pinyin (衬衫)", "hanzi": "这件白衬衫很合身。", "pinyin": "Zhè jiàn bái chènshān hěn héshēn.", "plainPinyin": "zhe jian bai chenshan hen heshen", "vi": "Chiếc áo sơ mi trắng này rất vừa vặn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这件白衬衫很合身。 (Zhè jiàn bái chènshān hěn héshēn.) — Chiếc áo sơ mi trắng này rất vừa vặn."},
+      {"id": "l266", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 66: Nghe hiểu (裤子)", "hanzi": "这条裤子太长了。", "pinyin": "Zhè tiáo kùzi tài cháng le.", "vi": "Chiếc quần này dài quá.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chiếc quần này dài quá.", "Cuối tuần tôi phải dọn phòng.", "Hà Nội là một thành phố xinh đẹp.", "Tàu hỏa sẽ rời đi sau 10 phút nữa."], "answerIdx": 0, "explanation": "Câu đọc là: \"这条裤子太长了。\" (Zhè tiáo kùzi tài cháng le.) — nghĩa là: Chiếc quần này dài quá."},
+      {"id": "l267", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 67: Nghe hiểu (皮鞋)", "hanzi": "他穿了一双黑皮鞋。", "pinyin": "Tā chuān le yì shuāng hēi píxié.", "vi": "Anh ấy đi một đôi giày da đen.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Quần áo giặt rất sạch sẽ.", "Anh ấy đi một đôi giày da đen.", "Môi trường ở đây rất yên tĩnh.", "Tháng sau tôi sắp chuyển sang nhà mới rồi."], "answerIdx": 1, "explanation": "Câu đọc là: \"他穿了一双黑皮鞋。\" (Tā chuān le yì shuāng hēi píxié.) — nghĩa là: Anh ấy đi một đôi giày da đen."},
+      {"id": "l268", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 68: Nghe hiểu (眼镜)", "hanzi": "我的眼镜忘在桌子上了。", "pinyin": "Wǒ de yǎnjìng wàng zài zhuōzi shàng le.", "vi": "Kính của tôi để quên trên bàn rồi.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Anh ấy bị sốt rồi, cần nghỉ ngơi.", "Mùa đông miền Bắc thường có tuyết.", "Kính của tôi để quên trên bàn rồi.", "Nghe nhiều có thể nâng cao trình độ nghe."], "answerIdx": 2, "explanation": "Câu đọc là: \"我的眼镜忘在桌子上了。\" (Wǒ de yǎnjìng wàng zài zhuōzi shàng le.) — nghĩa là: Kính của tôi để quên trên bàn rồi."},
+      {"id": "l269", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 69: Nghe hiểu (雨伞)", "hanzi": "出门记得带雨伞。", "pinyin": "Chūmén jìde dài yǔsǎn.", "vi": "Ra ngoài nhớ mang theo ô.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trời lạnh rồi, cẩn thận đừng để bị cảm.", "Một năm có bốn mùa.", "Chúng ta cùng giải quyết vấn đề này.", "Ra ngoài nhớ mang theo ô."], "answerIdx": 3, "explanation": "Câu đọc là: \"出门记得带雨伞。\" (Chūmén jìde dài yǔsǎn.) — nghĩa là: Ra ngoài nhớ mang theo ô."},
+      {"id": "l270", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 70: Nghe & Gõ Pinyin (空调)", "hanzi": "屋里太热了，开空调吧。", "pinyin": "Wū lǐ tài rè le, kāi kōngtiáo ba.", "plainPinyin": "wu li tai re le kai kongtiao ba", "vi": "Trong phòng nóng quá, bật điều hòa đi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "屋里太热了，开空调吧。 (Wū lǐ tài rè le, kāi kōngtiáo ba.) — Trong phòng nóng quá, bật điều hòa đi."},
+      {"id": "l271", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 71: Nghe hiểu (电脑)", "hanzi": "我用电脑写报告。", "pinyin": "Wǒ yòng diànnǎo xiě bàogào.", "vi": "Tôi dùng máy tính viết báo cáo.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đi tắm một lát đã.", "Tôi dùng máy tính viết báo cáo.", "Mùa hè tôi thích ăn dưa hấu.", "Chữ không biết có thể tra từ điển."], "answerIdx": 1, "explanation": "Câu đọc là: \"我用电脑写报告。\" (Wǒ yòng diànnǎo xiě bàogào.) — nghĩa là: Tôi dùng máy tính viết báo cáo."},
+      {"id": "l272", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 72: Nghe hiểu (照相机)", "hanzi": "我带了一台照相机去旅游。", "pinyin": "Wǒ dài le yì tái zhàoxiàngjī qù lǚyóu.", "vi": "Tôi mang theo một chiếc máy ảnh đi du lịch.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Vận động rất có lợi cho sức khỏe.", "Bầu trời mùa thu đặc biệt xanh.", "Tôi mang theo một chiếc máy ảnh đi du lịch.", "Thành tích thi lần này của cô ấy rất tốt."], "answerIdx": 2, "explanation": "Câu đọc là: \"我带了一台照相机去旅游。\" (Wǒ dài le yì tái zhàoxiàngjī qù lǚyóu.) — nghĩa là: Tôi mang theo một chiếc máy ảnh đi du lịch."},
+      {"id": "l273", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 73: Nghe hiểu (打扫)", "hanzi": "周末我要打扫房间。", "pinyin": "Zhōumò wǒ yào dǎsǎo fángjiān.", "vi": "Cuối tuần tôi phải dọn phòng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Cuối cùng anh ấy cũng thi đỗ.", "Mùa đông nhớ mặc thêm áo.", "Trước khi thi phải ôn tập nghiêm túc.", "Cuối tuần tôi phải dọn phòng."], "answerIdx": 3, "explanation": "Câu đọc là: \"周末我要打扫房间。\" (Zhōumò wǒ yào dǎsǎo fángjiān.) — nghĩa là: Cuối tuần tôi phải dọn phòng."},
+      {"id": "l274", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 74: Nghe hiểu (干净)", "hanzi": "衣服洗得很干净。", "pinyin": "Yīfu xǐ de hěn gānjìng.", "vi": "Quần áo giặt rất sạch sẽ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Quần áo giặt rất sạch sẽ.", "Xin lỗi, hôm nay tôi đến muộn.", "Cuối tuần bạn có dự định gì?", "Học ngôn ngữ cần luyện tập nhiều."], "answerIdx": 0, "explanation": "Câu đọc là: \"衣服洗得很干净。\" (Yīfu xǐ de hěn gānjìng.) — nghĩa là: Quần áo giặt rất sạch sẽ."},
+      {"id": "l275", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 75: Nghe & Gõ Pinyin (发烧)", "hanzi": "他发烧了，需要休息。", "pinyin": "Tā fāshāo le, xūyào xiūxi.", "plainPinyin": "ta fashao le xuyao xiuxi", "vi": "Anh ấy bị sốt rồi, cần nghỉ ngơi.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "他发烧了，需要休息。 (Tā fāshāo le, xūyào xiūxi.) — Anh ấy bị sốt rồi, cần nghỉ ngơi."},
+      {"id": "l276", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 76: Nghe hiểu (感冒)", "hanzi": "天冷了，小心别感冒。", "pinyin": "Tiān lěng le, xiǎoxīn bié gǎnmào.", "vi": "Trời lạnh rồi, cẩn thận đừng để bị cảm.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mở bản đồ điện thoại xem một chút.", "Mấy năm nay thành phố thay đổi rất lớn.", "Trời lạnh rồi, cẩn thận đừng để bị cảm.", "Bạn có cách nào hay không?"], "answerIdx": 2, "explanation": "Câu đọc là: \"天冷了，小心别感冒。\" (Tiān lěng le, xiǎoxīn bié gǎnmào.) — nghĩa là: Trời lạnh rồi, cẩn thận đừng để bị cảm."},
+      {"id": "l277", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 77: Nghe hiểu (刷牙)", "hanzi": "睡前一定要刷牙。", "pinyin": "Shuì qián yídìng yào shuāyá.", "vi": "Trước khi ngủ nhất định phải đánh răng.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng ta đi thang máy lên tầng 5.", "Tôi thường xuyên ra công viên chạy bộ.", "Giám đốc đang họp ở văn phòng.", "Trước khi ngủ nhất định phải đánh răng."], "answerIdx": 3, "explanation": "Câu đọc là: \"睡前一定要刷牙。\" (Shuì qián yídìng yào shuāyá.) — nghĩa là: Trước khi ngủ nhất định phải đánh răng."},
+      {"id": "l278", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 78: Nghe hiểu (洗澡)", "hanzi": "我先去洗个澡。", "pinyin": "Wǒ xiān qù xǐ ge zǎo.", "vi": "Tôi đi tắm một lát đã.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi đi tắm một lát đã.", "Hà Nội là một thành phố xinh đẹp.", "Cứ đi thẳng về phía trước là tới.", "3 giờ chiều có cuộc họp quan trọng."], "answerIdx": 0, "explanation": "Câu đọc là: \"我先去洗个澡。\" (Wǒ xiān qù xǐ ge zǎo.) — nghĩa là: Tôi đi tắm một lát đã."},
+      {"id": "l279", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 79: Nghe hiểu (健康)", "hanzi": "运动对健康非常有好处。", "pinyin": "Yùndòng duì jiànkāng fēicháng yǒu hǎochu.", "vi": "Vận động rất có lợi cho sức khỏe.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Môi trường ở đây rất yên tĩnh.", "Vận động rất có lợi cho sức khỏe.", "Đợi một chút, tôi tới ngay đây.", "Xin hãy gửi email cho tôi."], "answerIdx": 1, "explanation": "Câu đọc là: \"运动对健康非常有好处。\" (Yùndòng duì jiànkāng fēicháng yǒu hǎochu.) — nghĩa là: Vận động rất có lợi cho sức khỏe."},
+      {"id": "l280", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 80: Nghe & Gõ Pinyin (终于)", "hanzi": "他终于通过了考试。", "pinyin": "Tā zhōngyú tōngguò le kǎoshì.", "plainPinyin": "ta zhongyu tongguo le kaoshi", "vi": "Cuối cùng anh ấy cũng thi đỗ.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "他终于通过了考试。 (Tā zhōngyú tōngguò le kǎoshì.) — Cuối cùng anh ấy cũng thi đỗ."},
+      {"id": "l281", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 81: Nghe hiểu (迟到)", "hanzi": "对不起，我今天迟到了。", "pinyin": "Duìbuqǐ, wǒ jīntiān chídào le.", "vi": "Xin lỗi, hôm nay tôi đến muộn.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Một năm có bốn mùa.", "Trước đây tôi sống ở Hà Nội.", "Cậu ấy học năm hai đại học.", "Xin lỗi, hôm nay tôi đến muộn."], "answerIdx": 3, "explanation": "Câu đọc là: \"对不起，我今天迟到了。\" (Duìbuqǐ, wǒ jīntiān chídào le.) — nghĩa là: Xin lỗi, hôm nay tôi đến muộn."},
+      {"id": "l282", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 82: Nghe hiểu (地铁)", "hanzi": "坐地铁不会堵车。", "pinyin": "Zuò dìtiě bú huì dǔchē.", "vi": "Đi tàu điện ngầm sẽ không bị tắc đường.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đi tàu điện ngầm sẽ không bị tắc đường.", "Mùa xuân thời tiết rất ấm áp.", "Sau khi tan học chúng ta đi uống trà.", "Lớp chúng tôi có 20 học sinh."], "answerIdx": 0, "explanation": "Câu đọc là: \"坐地铁不会堵车。\" (Zuò dìtiě bú huì dǔchē.) — nghĩa là: Đi tàu điện ngầm sẽ không bị tắc đường."},
+      {"id": "l283", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 83: Nghe hiểu (地图)", "hanzi": "打开手机地图看一下。", "pinyin": "Dǎkāi shǒujī dìtú kàn yíxià.", "vi": "Mở bản đồ điện thoại xem một chút.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mùa hè tôi thích ăn dưa hấu.", "Mở bản đồ điện thoại xem một chút.", "Gần đây công việc của bạn có bận không?", "Cô giáo viết chữ Hán lên bảng."], "answerIdx": 1, "explanation": "Câu đọc là: \"打开手机地图看一下。\" (Dǎkāi shǒujī dìtú kàn yíxià.) — nghĩa là: Mở bản đồ điện thoại xem một chút."},
+      {"id": "l284", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 84: Nghe hiểu (电梯)", "hanzi": "我们坐电梯上五楼。", "pinyin": "Wǒmen zuò diàntī shàng wǔ lóu.", "vi": "Chúng ta đi thang máy lên tầng 5.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Bầu trời mùa thu đặc biệt xanh.", "Tàu hỏa sẽ rời đi sau 10 phút nữa.", "Chúng ta đi thang máy lên tầng 5.", "Xin dùng bút chì tô phiếu trả lời."], "answerIdx": 2, "explanation": "Câu đọc là: \"我们坐电梯上五楼。\" (Wǒmen zuò diàntī shàng wǔ lóu.) — nghĩa là: Chúng ta đi thang máy lên tầng 5."},
+      {"id": "l285", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 85: Nghe & Gõ Pinyin (城市)", "hanzi": "河内是一个美丽的城市。", "pinyin": "Hénèi shì yí ge měilì de chéngshì.", "plainPinyin": "henei shi yi ge meili de chengshi", "vi": "Hà Nội là một thành phố xinh đẹp.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "河内是一个美丽的城市。 (Hénèi shì yí ge měilì de chéngshì.) — Hà Nội là một thành phố xinh đẹp."},
+      {"id": "l286", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 86: Nghe hiểu (环境)", "hanzi": "这里的环境非常安静。", "pinyin": "Zhèlǐ de huánjìng fēicháng ānjìng.", "vi": "Môi trường ở đây rất yên tĩnh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Môi trường ở đây rất yên tĩnh.", "Cuối tuần bạn có dự định gì?", "Nghe nhiều có thể nâng cao trình độ nghe.", "Tôi rất hứng thú với lịch sử Trung Quốc."], "answerIdx": 0, "explanation": "Câu đọc là: \"这里的环境非常安静。\" (Zhèlǐ de huánjìng fēicháng ānjìng.) — nghĩa là: Môi trường ở đây rất yên tĩnh."},
+      {"id": "l287", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 87: Nghe hiểu (北方)", "hanzi": "冬天北方经常下雪。", "pinyin": "Dōngtiān běifāng jīngcháng xiàxuě.", "vi": "Mùa đông miền Bắc thường có tuyết.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi dự định tuần sau đi du lịch.", "Mùa đông miền Bắc thường có tuyết.", "Chúng ta cùng giải quyết vấn đề này.", "Tôi thích tìm hiểu văn hóa các nước."], "answerIdx": 1, "explanation": "Câu đọc là: \"冬天北方经常下雪。\" (Dōngtiān běifāng jīngcháng xiàxuě.) — nghĩa là: Mùa đông miền Bắc thường có tuyết."},
+      {"id": "l288", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 88: Nghe hiểu (季节)", "hanzi": "一年有四个季节。", "pinyin": "Yì nián yǒu sì ge jìjié.", "vi": "Một năm có bốn mùa.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Mấy năm nay thành phố thay đổi rất lớn.", "Tôi ghi chú vào trong sổ.", "Một năm có bốn mùa.", "Cô ấy nói tiếng phổ thông rất chuẩn."], "answerIdx": 2, "explanation": "Câu đọc là: \"一年有四个季节。\" (Yì nián yǒu sì ge jìjié.) — nghĩa là: Một năm có bốn mùa."},
+      {"id": "l289", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 89: Nghe hiểu (春天)", "hanzi": "春天天气很暖和。", "pinyin": "Chūntiān tiānqì hěn nuǎnhuo.", "vi": "Mùa xuân thời tiết rất ấm áp.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi thường xuyên ra công viên chạy bộ.", "Chữ không biết có thể tra từ điển.", "Trước khi nộp bài hãy kiểm tra lại một lượt.", "Mùa xuân thời tiết rất ấm áp."], "answerIdx": 3, "explanation": "Câu đọc là: \"春天天气很暖和。\" (Chūntiān tiānqì hěn nuǎnhuo.) — nghĩa là: Mùa xuân thời tiết rất ấm áp."},
+      {"id": "l290", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 90: Nghe & Gõ Pinyin (夏天)", "hanzi": "夏天我喜欢吃西瓜。", "pinyin": "Xiàtiān wǒ xǐhuan chī xīguā.", "plainPinyin": "xiatian wo xihuan chi xigua", "vi": "Mùa hè tôi thích ăn dưa hấu.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "夏天我喜欢吃西瓜。 (Xiàtiān wǒ xǐhuan chī xīguā.) — Mùa hè tôi thích ăn dưa hấu."},
+      {"id": "l291", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 91: Nghe hiểu (秋天)", "hanzi": "秋天的天空特别蓝。", "pinyin": "Qiūtiān de tiānkōng tèbié lán.", "vi": "Bầu trời mùa thu đặc biệt xanh.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đợi một chút, tôi tới ngay đây.", "Bầu trời mùa thu đặc biệt xanh.", "Trước khi thi phải ôn tập nghiêm túc.", "Tôi quyết định năm sau đi du học."], "answerIdx": 1, "explanation": "Câu đọc là: \"秋天的天空特别蓝。\" (Qiūtiān de tiānkōng tèbié lán.) — nghĩa là: Bầu trời mùa thu đặc biệt xanh."},
+      {"id": "l292", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 92: Nghe hiểu (冬天)", "hanzi": "冬天记得多穿衣服。", "pinyin": "Dōngtiān jìde duō chuān yīfu.", "vi": "Mùa đông nhớ mặc thêm áo.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Vừa nãy ai gọi điện cho bạn thế?", "Học ngôn ngữ cần luyện tập nhiều.", "Mùa đông nhớ mặc thêm áo.", "Công ty có yêu cầu về trình độ tiếng Hán."], "answerIdx": 2, "explanation": "Câu đọc là: \"冬天记得多穿衣服。\" (Dōngtiān jìde duō chuān yīfu.) — nghĩa là: Mùa đông nhớ mặc thêm áo."},
+      {"id": "l293", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 93: Nghe hiểu (周末)", "hanzi": "周末你有什么打算？", "pinyin": "Zhōumò nǐ yǒu shénme dǎsuàn?", "vi": "Cuối tuần bạn có dự định gì?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Trước đây tôi sống ở Hà Nội.", "Trình độ tiếng Trung của anh ấy rất cao.", "Bố mẹ rất quan tâm sức khỏe của tôi.", "Cuối tuần bạn có dự định gì?"], "answerIdx": 3, "explanation": "Câu đọc là: \"周末你有什么打算？\" (Zhōumò nǐ yǒu shénme dǎsuàn?) — nghĩa là: Cuối tuần bạn có dự định gì?"},
+      {"id": "l294", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 94: Nghe hiểu (打算)", "hanzi": "我打算下周去旅游。", "pinyin": "Wǒ dǎsuàn xià zhōu qù lǚyóu.", "vi": "Tôi dự định tuần sau đi du lịch.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tôi dự định tuần sau đi du lịch.", "Sau khi tan học chúng ta đi uống trà.", "Bạn có cách nào hay không?", "Cô ấy làm việc rất nghiêm túc."], "answerIdx": 0, "explanation": "Câu đọc là: \"我打算下周去旅游。\" (Wǒ dǎsuàn xià zhōu qù lǚyóu.) — nghĩa là: Tôi dự định tuần sau đi du lịch."},
+      {"id": "l295", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 95: Nghe & Gõ Pinyin (变化)", "hanzi": "这几年城市变化很大。", "pinyin": "Zhè jǐ nián chéngshì biànhuà hěn dà.", "plainPinyin": "zhe ji nian chengshi bianhua hen da", "vi": "Mấy năm nay thành phố thay đổi rất lớn.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "这几年城市变化很大。 (Zhè jǐ nián chéngshì biànhuà hěn dà.) — Mấy năm nay thành phố thay đổi rất lớn."},
+      {"id": "l296", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 96: Nghe hiểu (经常)", "hanzi": "我经常去公园跑步。", "pinyin": "Wǒ jīngcháng qù gōngyuán pǎobù.", "vi": "Tôi thường xuyên ra công viên chạy bộ.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tàu hỏa sẽ rời đi sau 10 phút nữa.", "3 giờ chiều có cuộc họp quan trọng.", "Tôi thường xuyên ra công viên chạy bộ.", "Đứa trẻ này rất thông minh."], "answerIdx": 2, "explanation": "Câu đọc là: \"我经常去公园跑步。\" (Wǒ jīngcháng qù gōngyuán pǎobù.) — nghĩa là: Tôi thường xuyên ra công viên chạy bộ."},
+      {"id": "l297", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 97: Nghe hiểu (一直)", "hanzi": "一直往前走就到了。", "pinyin": "Yìzhí wǎng qián zǒu jiù dào le.", "vi": "Cứ đi thẳng về phía trước là tới.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Tháng sau tôi sắp chuyển sang nhà mới rồi.", "Xin hãy gửi email cho tôi.", "Người ở đây đều rất nhiệt tình.", "Cứ đi thẳng về phía trước là tới."], "answerIdx": 3, "explanation": "Câu đọc là: \"一直往前走就到了。\" (Yìzhí wǎng qián zǒu jiù dào le.) — nghĩa là: Cứ đi thẳng về phía trước là tới."},
+      {"id": "l298", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 98: Nghe hiểu (马上)", "hanzi": "等一下，我马上就来。", "pinyin": "Děng yíxià, wǒ mǎshàng jiù lái.", "vi": "Đợi một chút, tôi tới ngay đây.", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Đợi một chút, tôi tới ngay đây.", "Nghe nhiều có thể nâng cao trình độ nghe.", "Hiệu trưởng đang phát biểu.", "Nói chuyện phải lịch sự."], "answerIdx": 0, "explanation": "Câu đọc là: \"等一下，我马上就来。\" (Děng yíxià, wǒ mǎshàng jiù lái.) — nghĩa là: Đợi một chút, tôi tới ngay đây."},
+      {"id": "l299", "hsk": 3, "type": "mc", "title": "HSK 3 · Bài 99: Nghe hiểu (刚才)", "hanzi": "刚才谁给你打电话？", "pinyin": "Gāngcái shéi gěi nǐ dǎ diànhuà?", "vi": "Vừa nãy ai gọi điện cho bạn thế?", "question": "Nghe câu trên và chọn nghĩa tiếng Việt đúng nhất:", "options": ["Chúng ta cùng giải quyết vấn đề này.", "Vừa nãy ai gọi điện cho bạn thế?", "Cậu ấy học năm hai đại học.", "Tôi rất hiểu tính cách của anh ấy."], "answerIdx": 1, "explanation": "Câu đọc là: \"刚才谁给你打电话？\" (Gāngcái shéi gěi nǐ dǎ diànhuà?) — nghĩa là: Vừa nãy ai gọi điện cho bạn thế?"},
+      {"id": "l300", "hsk": 3, "type": "dictation", "title": "HSK 3 · Bài 100: Nghe & Gõ Pinyin (以前)", "hanzi": "以前我住在河内。", "pinyin": "Yǐqián wǒ zhù zài Hénèi.", "plainPinyin": "yiqian wo zhu zai henei", "vi": "Trước đây tôi sống ở Hà Nội.", "question": "Nghe câu tiếng Trung và gõ lại Pinyin (không cần dấu thanh):", "explanation": "以前我住在河内。 (Yǐqián wǒ zhù zài Hénèi.) — Trước đây tôi sống ở Hà Nội."}
+    ];
+const ERROR_CORRECTION_DATA = [
+      {
+        id: 'ec1', hsk: 1, category: 'Trật tự thời gian & địa điểm',
+        wrongHanzi: '我学习汉语在图书馆。',
+        wrongPinyin: 'Wǒ xuéxí Hànyǔ zài túshūguǎn.',
+        intendedVi: 'Nghĩa muốn nói: Tôi học tiếng Hán ở thư viện.',
+        options: [
+          '我在图书馆学习汉语。',
+          '在图书馆我学习汉语在。',
+          '我汉语学习在图书馆。'
+        ],
+        answerIdx: 0,
+        explanation: 'Trong tiếng Trung, trạng ngữ chỉ địa điểm (在图书馆 - ở thư viện) phải đứng TRƯỚC động từ (学习 - học), khác với tiếng Việt đặt ở cuối câu.'
+      },
+      {
+        id: 'ec2', hsk: 1, category: 'Phủ định 不 và 没',
+        wrongHanzi: '昨天我不去学校。',
+        wrongPinyin: 'Zuótiān wǒ bú qù xuéxiào.',
+        intendedVi: 'Nghĩa muốn nói: Hôm qua tôi đã không đến trường.',
+        options: [
+          '昨天我没有去学校。',
+          '昨天我不去了学校。',
+          '昨天没我去学校。'
+        ],
+        answerIdx: 0,
+        explanation: 'Để phủ định hành động đã KHÔNG xảy ra trong quá khứ (昨天 - hôm qua), phải dùng 没有 (méiyǒu) hoặc 没 (méi), không dùng 不 (bù).'
+      },
+      {
+        id: 'ec3', hsk: 2, category: 'Vị trí của 很 trước tính từ',
+        wrongHanzi: '今天天气非常很冷。',
+        wrongPinyin: 'Jīntiān tiānqì fēicháng hěn lěng.',
+        intendedVi: 'Nghĩa muốn nói: Thời tiết hôm nay cực kỳ lạnh.',
+        options: [
+          '今天天气非常冷。',
+          '今天天气冷非常。',
+          '今天天气很非常冷。'
+        ],
+        answerIdx: 0,
+        explanation: '非常 (rất/cực kỳ) và 很 (rất) đều là phó từ chỉ mức độ, không dùng lặp cả hai cùng lúc trước tính từ 冷.'
+      },
+      {
+        id: 'ec4', hsk: 2, category: 'Lượng từ (Measure Words)',
+        wrongHanzi: '我买了一本书本。',
+        wrongPinyin: 'Wǒ mǎi le yì běn shū běn.',
+        intendedVi: 'Nghĩa muốn nói: Tôi đã mua một quyển sách.',
+        options: [
+          '我买了一本书。',
+          '我买了一个书。',
+          '我买了书一本。'
+        ],
+        answerIdx: 0,
+        explanation: 'Lượng từ của 书 (sách) là 本 (běn), đặt theo cấu trúc: Số từ + Lượng từ + Danh từ (一本书), không lặp lại lượng từ ở cuối.'
+      },
+      {
+        id: 'ec5', hsk: 3, category: 'Cấu trúc câu chữ 把 (Bǎ)',
+        wrongHanzi: '我把作业做没有完。',
+        wrongPinyin: 'Wǒ bǎ zuòyè zuò méiyǒu wán.',
+        intendedVi: 'Nghĩa muốn nói: Tôi vẫn chưa làm xong bài tập.',
+        options: [
+          '我还没有把作业做完。',
+          '我把作业没做完。',
+          '把作业我做完没有。'
+        ],
+        answerIdx: 0,
+        explanation: 'Trong câu chữ 把, phó từ phủ định (没 / 没有) hoặc phó từ thời gian bắt buộc phải đứng TRƯỚC chữ 把: 我还没有把作业做完。'
+      },
+      {
+        id: 'ec6', hsk: 3, category: 'Định ngữ với 的 (De)',
+        wrongHanzi: '这是朋友送我给的礼物。',
+        wrongPinyin: 'Zhè shì péngyou sòng wǒ gěi de lǐwù.',
+        intendedVi: 'Nghĩa muốn nói: Đây là món quà bạn tặng cho tôi.',
+        options: [
+          '这是朋友送给我的礼物。',
+          '这是朋友给我送的礼物。',
+          '这是的礼物朋友送给我。'
+        ],
+        answerIdx: 0,
+        explanation: 'Cụm động từ đúng là 送给 + [Ai đó] (tặng cho ai đó), nên phải viết là 朋友送给我的礼物.'
+      }
+    ];
+const HSK_RESOURCES_DATA = [
+      { levels: [1,2,3,4,5,6], category: 'Giáo trình PDF', title: 'Trọn bộ Giáo trình Chuẩn HSK 1–6 (PDF + File Nghe)', source: 'ChineseTest Online', desc: 'Bộ sách HSK Standard Course (NXB Đại học Ngôn ngữ Bắc Kinh) gồm sách giáo trình, sách bài tập và audio MP3 từ HSK 1 đến HSK 6.', url: 'https://chinesetest.online/mod/page/view.php?id=686' },
+      { levels: [1,2,3,4,5,6], category: 'Giáo trình PDF', title: 'Giáo trình Chuẩn HSK 1–6 (PDF + Audio + Mẹo người Việt)', source: 'CGE Hoa Ngữ Quốc Tế', desc: 'Tổng hợp file PDF, audio giọng chuẩn Bắc Kinh và lưu ý sửa lỗi thanh điệu thường gặp cho người Việt theo từng cấp độ.', url: 'https://cge.edu.vn/kien-thuc/giao-trinh-chuan-hsk-la-gi.html' },
+      { levels: [1,2,3,4,5,6], category: 'Giáo trình PDF', title: 'Bộ Giáo trình, Sách bài tập & Đề luyện HSK 1–6 (PDF)', source: 'SayMei', desc: 'Tài liệu tự học miễn phí gồm sách bài học, sách bài tập 12 chuyên đề, luyện đọc và luyện viết cho HSK 1 đến HSK 6.', url: 'https://www.saymei.app/resources/downloads/hsk-workbooks' },
+      { levels: [1,2,3,4,5,6], category: 'Từ vựng & Ngữ pháp', title: 'Kho Tài liệu, Từ vựng & Ngữ pháp HSK 1–6', source: 'HanBridge Mandarin', desc: 'Danh sách từ vựng, điểm ngữ pháp, đề thi mẫu và video hướng dẫn chia theo từng cấp HSK 1 đến HSK 6.', url: 'https://hsk.hanbridgemandarin.com/resource' },
+      { levels: [1,2,3,4,5,6], category: 'Từ vựng & Ngữ pháp', title: 'Từ vựng Giáo trình Chuẩn HSK 1–6 theo 146 bài học', source: 'HanziStroke', desc: 'Tra cứu đầy đủ từ mới theo đúng thứ tự từng bài của bộ HSK Standard Course (171 từ HSK 1 đến 1.964 từ HSK 6).', url: 'https://www.hanzistroke.com/course/series/hsk-standard-course' },
+      { levels: [1,2,3,4,5,6], category: 'Đề thi & Audio', title: 'Kho Đề thi thử HSK 1–6 kèm File Nghe', source: 'DigMandarin', desc: 'Tổng hợp nhiều mã đề thi thật và đề luyện tập (H10901–H61005) kèm file nghe cho đủ 6 cấp độ HSK.', url: 'https://www.digmandarin.com/hsk-practice-test' },
+      { levels: [1], category: 'Từ vựng & Ngữ pháp', title: 'Danh sách 150 từ vựng HSK 1, Flashcard & Quiz', source: 'HSK Academy', desc: 'Trọn bộ 150 từ vựng HSK 1 chuẩn Hanban kèm Pinyin, phát âm và bài kiểm tra nhanh.', url: 'https://hsk.academy/en/hsk-1-vocabulary-list' },
+      { levels: [1], category: 'Podcast & Đọc hiểu', title: 'HSK 1 Vocabulary List & Truyện đọc phân cấp', source: 'Mandarin Bean', desc: 'Bảng 150 từ vựng HSK 1 (PDF) cùng kho truyện ngắn phân cấp giúp luyện đọc trôi chảy ngay từ sơ cấp.', url: 'https://mandarinbean.com/hsk-1-vocabulary-list/' },
+      { levels: [2], category: 'Podcast & Đọc hiểu', title: 'HSK 2 Vocabulary List (300 từ) & Bài đọc HSK 2', source: 'Mandarin Bean', desc: '150 từ mới HSK 2 kết hợp 150 từ HSK 1 kèm truyện đọc ngắn sát trình độ sơ cấp.', url: 'https://mandarinbean.com/hsk-2-vocabulary-list/' },
+      { levels: [3], category: 'Podcast & Đọc hiểu', title: 'HSK 3 Vocabulary List (600 từ) & Bài đọc HSK 3', source: 'Mandarin Bean', desc: 'Tổng hợp 600 từ vựng chuẩn HSK 3 kèm bài đọc thực tế giúp chuyển tiếp lên trung cấp.', url: 'https://mandarinbean.com/hsk-3-vocabulary-list/' },
+      { levels: [4,5,6], category: 'Podcast & Đọc hiểu', title: 'Slow Chinese (慢速中文) — Podcast luyện nghe chậm', source: 'Slow Chinese', desc: 'Podcast chuyên đề văn hóa, đời sống Trung Quốc hiện đại đọc tốc độ vừa phải kèm bản chép lời cho HSK 4–6.', url: 'https://www.slow-chinese.com/' },
+      { levels: [1,2,3,4,5,6], category: 'Podcast & Đọc hiểu', title: 'Podcast Luyện nghe tiếng Trung HSK 1–6', source: 'YouTube', desc: 'Chuỗi video luyện nghe thụ động và phản xạ hội thoại phân cấp từ HSK 1 đến HSK 6.', url: 'https://www.youtube.com/watch?v=qUKdRLIyj_w' }
+    ];
+const PINYIN_CHAT_SCENARIOS = [
+      {
+        id: 'greet',
+        title: '👋 Làm quen & Chào hỏi',
+        partner: 'Tiểu Minh (小明)',
+        turns: [
+          {
+            zh: '你好！请问你叫什么名字？',
+            py: 'Nǐ hǎo! Qǐngwèn nǐ jiào shénme míngzi?',
+            vi: 'Chào bạn! Xin hỏi bạn tên là gì?',
+            replies: [
+              { zh: '你好，我叫阿明，很高兴认识你！', py: 'Nǐ hǎo, wǒ jiào Āmíng, hěn gāoxìng rènshi nǐ!', vi: 'Chào bạn, mình tên A Minh, rất vui được quen bạn!' },
+              { zh: '你好！我是越南人。', py: 'Nǐ hǎo! Wǒ shì Yuènánrén.', vi: 'Chào bạn! Mình là người Việt Nam.' },
+              { zh: '很高兴认识你！', py: 'Hěn gāoxìng rènshi nǐ!', vi: 'Rất vui được làm quen với bạn!' }
+            ]
+          },
+          {
+            zh: '你学习中文多长时间了？',
+            py: 'Nǐ xuéxí Zhōngwén duō cháng shíjiān le?',
+            vi: 'Bạn học tiếng Trung được bao lâu rồi?',
+            replies: [
+              { zh: '我学中文三个月了。', py: 'Wǒ xué Zhōngwén sān gè yuè le.', vi: 'Mình học tiếng Trung được 3 tháng rồi.' },
+              { zh: '我刚开始学习，请多关照！', py: 'Wǒ gāng kāishǐ xuéxí, qǐng duō guānzhào!', vi: 'Mình mới bắt đầu học, mong bạn chỉ bảo thêm!' },
+              { zh: '我每天都在练习听力和拼音。', py: 'Wǒ měitiān dōu zài liànxí tīnglì hé pīnyīn.', vi: 'Ngày nào mình cũng luyện nghe và Pinyin.' }
+            ]
+          },
+          {
+            zh: '你的发音很好！以后我们经常用中文聊天吧！',
+            py: 'Nǐ de fāyīn hěn hǎo! Yǐhòu wǒmen jīngcháng yòng Zhōngwén liáotiān ba!',
+            vi: 'Phát âm của bạn tốt quá! Sau này chúng ta hay chat bằng tiếng Trung nhé!',
+            replies: [
+              { zh: '好的，没问题！谢谢你！', py: 'Hǎo de, méi wèntí! Xièxie nǐ!', vi: 'Được chứ, không vấn đề gì! Cảm ơn bạn!' },
+              { zh: '太好了，再见！', py: 'Tài hǎo le, zàijiàn!', vi: 'Tuyệt quá, tạm biệt nhé!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'hangout',
+        title: '☕ Hẹn gặp & Đi chơi',
+        partner: 'Tiểu Lan (小兰)',
+        turns: [
+          {
+            zh: '周末你有空吗？我们一起去喝咖啡吧！',
+            py: 'Zhōumò nǐ yǒu kòng ma? Wǒmen yìqǐ qù hē kāfēi ba!',
+            vi: 'Cuối tuần bạn có rảnh không? Chúng mình cùng đi uống cà phê nhé!',
+            replies: [
+              { zh: '我有空，太好了！', py: 'Wǒ yǒu kòng, tài hǎo le!', vi: 'Mình rảnh, tuyệt quá!' },
+              { zh: '不好意思，我周末要工作。', py: 'Bù hǎoyìsi, wǒ zhōumò yào gōngzuò.', vi: 'Ngại quá, cuối tuần mình phải làm việc.' },
+              { zh: '几点见面呢？', py: 'Jǐ diǎn jiànmiàn ne?', vi: 'Mấy giờ gặp nhau vậy?' }
+            ]
+          },
+          {
+            zh: '星期六下午三点怎么样？',
+            py: 'Xīngqīliù xiàwǔ sān diǎn zěnmeyàng?',
+            vi: '3 giờ chiều thứ Bảy thế nào?',
+            replies: [
+              { zh: '好的，星期六见！', py: 'Hǎo de, xīngqīliù jiàn!', vi: 'Ok, hẹn gặp thứ Bảy nhé!' },
+              { zh: '没问题，我在老地方等你。', py: 'Méi wèntí, wǒ zài lǎo dìfang děng nǐ.', vi: 'Không vấn đề, mình đợi bạn ở chỗ cũ nhé.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'food',
+        title: '🍜 Ăn uống & Gọi món',
+        partner: 'Phục vụ (服务员)',
+        turns: [
+          {
+            zh: '欢迎光临！请问您想吃点儿什么？',
+            py: 'Huānyíng guānglín! Qǐngwèn nín xiǎng chī diǎnr shénme?',
+            vi: 'Hoan nghênh quý khách! Xin hỏi bạn muốn ăn gì ạ?',
+            replies: [
+              { zh: '我要一碗牛肉面。', py: 'Wǒ yào yì wǎn niúròumiàn.', vi: 'Cho tôi một bát mì bò.' },
+              { zh: '请给我看菜单。', py: 'Qǐng gěi wǒ kàn càidān.', vi: 'Làm ơn cho tôi xem thực đơn.' },
+              { zh: '不要太辣，谢谢！', py: 'Bú yào tài là, xièxie!', vi: 'Đừng cay quá nhé, cảm ơn!' }
+            ]
+          },
+          {
+            zh: '好的，请稍等！还需要喝点儿什么吗？',
+            py: 'Hǎo de, qǐng shāoděng! Hái xūyào hē diǎnr shénme ma?',
+            vi: 'Vâng, xin đợi một chút! Bạn có cần uống thêm gì không?',
+            replies: [
+              { zh: '一杯冰茶，谢谢！', py: 'Yì bēi bīngchá, xièxie!', vi: 'Một ly trà đá, cảm ơn!' },
+              { zh: '不用了，谢谢！', py: 'Bú yòng le, xièxie!', vi: 'Không cần nữa đâu, cảm ơn!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'shop',
+        title: '🛍️ Mua sắm & Hỏi giá',
+        partner: 'Chủ tiệm (老板)',
+        turns: [
+          {
+            zh: '你好，这件衣服很适合你！',
+            py: 'Nǐ hǎo, zhè jiàn yīfu hěn shìhé nǐ!',
+            vi: 'Chào bạn, bộ quần áo này rất hợp với bạn đó!',
+            replies: [
+              { zh: '这件多少钱？', py: 'Zhè jiàn duōshao qián?', vi: 'Cái này bao nhiêu tiền?' },
+              { zh: '我可以试试吗？', py: 'Wǒ kěyǐ shìshi ma?', vi: 'Tôi có thể thử được không?' }
+            ]
+          },
+          {
+            zh: '两百块钱，可以微信或者支付宝付款。',
+            py: 'Liǎng bǎi kuài qián, kěyǐ Wēixìn huòzhě Zhīfùbǎo fùkuǎn.',
+            vi: '200 tệ, có thể thanh toán qua WeChat hoặc Alipay.',
+            replies: [
+              { zh: '太贵了，便宜一点儿吧！', py: 'Tài guì le, piányi yìdiǎnr ba!', vi: 'Đắt quá, bớt một chút đi!' },
+              { zh: '好的，我买了！', py: 'Hǎo de, wǒ mǎi le!', vi: 'Được rồi, tôi mua cái này!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'work',
+        title: '💼 Công việc & Trao đổi nhanh',
+        partner: 'Đồng nghiệp Vương (王同事)',
+        turns: [
+          {
+            zh: '早上好！今天的会议几点开始？',
+            py: 'Zǎoshang hǎo! Jīntiān de huìyì jǐ diǎn kāishǐ?',
+            vi: 'Chào buổi sáng! Cuộc họp hôm nay mấy giờ bắt đầu?',
+            replies: [
+              { zh: '上午九点半开始。', py: 'Shàngwǔ jiǔ diǎn bàn kāishǐ.', vi: 'Bắt đầu lúc 9 giờ rưỡi sáng.' },
+              { zh: '我马上发给你！', py: 'Wǒ mǎshàng fā gěi nǐ!', vi: 'Mình gửi cho bạn ngay đây!' }
+            ]
+          },
+          {
+            zh: '收到，辛苦你了！',
+            py: 'Shōudào, xīnkǔ nǐ le!',
+            vi: 'Đã nhận được, vất vả cho bạn rồi!',
+            replies: [
+              { zh: '不客气，有问题随时找我。', py: 'Bú kèqi, yǒu wèntí suíshí zhǎo wǒ.', vi: 'Đừng khách sáo, có vấn đề gì cứ nhắn mình.' },
+              { zh: '一起加油！', py: 'Yìqǐ jiāyóu!', vi: 'Cùng cố gắng nhé!' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'daily',
+        title: '💬 Chat hằng ngày (WeChat)',
+        partner: 'Bạn thân (好朋友)',
+        turns: [
+          {
+            zh: '在干嘛呢？最近忙不忙？',
+            py: 'Zài gànmá ne? Zuìjìn máng bu máng?',
+            vi: 'Đang làm gì đó? Dạo này có bận không?',
+            replies: [
+              { zh: '我在休息，不太忙。', py: 'Wǒ zài xiūxi, bú tài máng.', vi: 'Mình đang nghỉ ngơi, không bận lắm.' },
+              { zh: '我在学汉语呢！', py: 'Wǒ zài xué Hànyǔ ne!', vi: 'Mình đang học tiếng Trung nè!' },
+              { zh: '挺忙的，你呢？', py: 'Tǐng máng de, nǐ ne?', vi: 'Khá bận, còn bạn thì sao?' }
+            ]
+          },
+          {
+            zh: '我也在忙工作，晚上有空一起吃饭吗？',
+            py: 'Wǒ yě zài máng gōngzuò, wǎnshang yǒu kòng yìqǐ chīfàn ma?',
+            vi: 'Mình cũng đang bận việc, tối có rảnh đi ăn chung không?',
+            replies: [
+              { zh: '好呀，晚上见！', py: 'Hǎo ya, wǎnshang jiàn!', vi: 'Ok nha, tối gặp!' },
+              { zh: '今天有点累，改天吧！', py: 'Jīntiān yǒudiǎn lèi, gǎitiān ba!', vi: 'Hôm nay hơi mệt, để hôm khác nhé!' }
+            ]
+          }
+        ]
+      }
+    ];
+const EXTRA_MINI_DICT = {
+      '我': { pinyin: 'wǒ', meaning: 'Tôi, mình', pos: 'Đại từ' },
+      '你': { pinyin: 'nǐ', meaning: 'Bạn, anh, chị', pos: 'Đại từ' },
+      '您': { pinyin: 'nín', meaning: 'Ngài, ông, bà (lịch sự)', pos: 'Đại từ' },
+      '他': { pinyin: 'tā', meaning: 'Anh ấy, ông ấy', pos: 'Đại từ' },
+      '她': { pinyin: 'tā', meaning: 'Cô ấy, bà ấy', pos: 'Đại từ' },
+      '它': { pinyin: 'tā', meaning: 'Nó (đồ vật/con vật)', pos: 'Đại từ' },
+      '们': { pinyin: 'men', meaning: 'Các, chúng (hậu tố số nhiều)', pos: 'Trợ từ' },
+      '的': { pinyin: 'de', meaning: 'Của (trợ từ sở hữu/định ngữ)', pos: 'Trợ từ' },
+      '了': { pinyin: 'le', meaning: 'Rồi (trợ từ hoàn thành/thay đổi)', pos: 'Trợ từ' },
+      '吗': { pinyin: 'ma', meaning: 'Không? (trợ từ nghi vấn)', pos: 'Trợ từ' },
+      '呢': { pinyin: 'ne', meaning: 'Thì sao? / Đang... (trợ từ)', pos: 'Trợ từ' },
+      '吧': { pinyin: 'ba', meaning: 'Nhé, đi, nhỉ (trợ từ ngữ khí)', pos: 'Trợ từ' },
+      '在': { pinyin: 'zài', meaning: 'Ở, đang', pos: 'Giới từ / Động từ' },
+      '是': { pinyin: 'shì', meaning: 'Là', pos: 'Động từ' },
+      '有': { pinyin: 'yǒu', meaning: 'Có', pos: 'Động từ' },
+      '不': { pinyin: 'bù', meaning: 'Không', pos: 'Phó từ' },
+      '没': { pinyin: 'méi', meaning: 'Không, chưa', pos: 'Phó từ' },
+      '很': { pinyin: 'hěn', meaning: 'Rất', pos: 'Phó từ' },
+      '也': { pinyin: 'yě', meaning: 'Cũng', pos: 'Phó từ' },
+      '都': { pinyin: 'dōu', meaning: 'Đều', pos: 'Phó từ' },
+      '就': { pinyin: 'jiù', meaning: 'Thì, liền, ngay', pos: 'Phó từ' },
+      '常': { pinyin: 'cháng', meaning: 'Thường xuyên', pos: 'Phó từ' },
+      '常用': { pinyin: 'chángyòng', meaning: 'Thường dùng', pos: 'Động từ' },
+      '记住': { pinyin: 'jìzhù', meaning: 'Ghi nhớ', pos: 'Động từ' },
+      '意思': { pinyin: 'yìsi', meaning: 'Ý nghĩa', pos: 'Danh từ' },
+      '造句': { pinyin: 'zàojù', meaning: 'Đặt câu', pos: 'Động từ' },
+      '句子': { pinyin: 'jùzi', meaning: 'Câu văn', pos: 'Danh từ' },
+      '一个': { pinyin: 'yí gè', meaning: 'Một cái, một', pos: 'Số từ + Lượng từ' },
+      '请': { pinyin: 'qǐng', meaning: 'Xin mời, vui lòng', pos: 'Động từ' },
+      '用': { pinyin: 'yòng', meaning: 'Dùng, sử dụng', pos: 'Động từ' },
+      '去': { pinyin: 'qù', meaning: 'Đi', pos: 'Động từ' },
+      '来': { pinyin: 'lái', meaning: 'Đến', pos: 'Động từ' },
+      '到': { pinyin: 'dào', meaning: 'Đến nơi', pos: 'Động từ' },
+      '给': { pinyin: 'gěi', meaning: 'Cho, đưa cho', pos: 'Động từ / Giới từ' },
+      '把': { pinyin: 'bǎ', meaning: 'Đem, lấy (câu chữ 把)', pos: 'Giới từ' },
+      '被': { pinyin: 'bèi', meaning: 'Bị, được (câu bị động)', pos: 'Giới từ' },
+      '和': { pinyin: 'hé', meaning: 'Và, cùng với', pos: 'Liên từ' },
+      '跟': { pinyin: 'gēn', meaning: 'Với, đi theo', pos: 'Giới từ' },
+      '这': { pinyin: 'zhè', meaning: 'Này, đây', pos: 'Đại từ' },
+      '那': { pinyin: 'nà', meaning: 'Kia, đó', pos: 'Đại từ' },
+      '里': { pinyin: 'lǐ', meaning: 'Bên trong', pos: 'Danh từ' },
+      '上': { pinyin: 'shàng', meaning: 'Trên, lên', pos: 'Danh từ / Động từ' },
+      '下': { pinyin: 'xià', meaning: 'Dưới, xuống', pos: 'Danh từ / Động từ' },
+      '中': { pinyin: 'zhōng', meaning: 'Giữa, trong', pos: 'Danh từ' },
+      '大': { pinyin: 'dà', meaning: 'Lớn, to', pos: 'Tính từ' },
+      '小': { pinyin: 'xiǎo', meaning: 'Nhỏ, bé', pos: 'Tính từ' },
+      '好': { pinyin: 'hǎo', meaning: 'Tốt, khỏe, hay', pos: 'Tính từ' },
+      '多': { pinyin: 'duō', meaning: 'Nhiều', pos: 'Tính từ' },
+      '少': { pinyin: 'shǎo', meaning: 'Ít', pos: 'Tính từ' }
+    };
+const HSK_456_EXTRA_BANK = [
+      // HSK 4
+      { level: 4, zh: '无论遇到什么困难，我们都要坚持下去。', py: 'Wúlùn yùdào shénme kùnnan, wǒmen dōu yào jiānchí xiàqù.', vi: 'Bất kể gặp khó khăn gì, chúng ta đều phải kiên trì đến cùng.' },
+      { level: 4, zh: '随着科技的发展，人们的生活越来越方便。', py: 'Suízhe kējì de fāzhǎn, rénmen de shēnghuó yuèláiyuè fāngbiàn.', vi: 'Cùng với sự phát triển của khoa học kỹ thuật, cuộc sống con người ngày càng tiện lợi.' },
+      { level: 4, zh: '他不仅工作认真，而且对同事非常热情。', py: 'Tā bùjǐn gōngzuò rènzhēn, érqiě duì tóngshì fēicháng rèqíng.', vi: 'Anh ấy không chỉ làm việc chăm chỉ mà còn rất nhiệt tình với đồng nghiệp.' },
+      { level: 4, zh: '养成良好的学习习惯对提高成绩很有帮助。', py: 'Yǎngchéng liánghǎo de xuéxí xíguàn duì tígāo chéngjì hěn yǒu bāngzhù.', vi: 'Hình thành thói quen học tập tốt rất có ích cho việc nâng cao thành tích.' },
+      { level: 4, zh: '虽然天气很冷，但是大家的热情丝毫没有减少。', py: 'Suīrán tiānqì hěn lěng, dànshì dàjiā de rèqíng sīháo méiyǒu jiǎnshǎo.', vi: 'Tuy thời tiết rất lạnh nhưng sự nhiệt tình của mọi người không hề giảm.' },
+      { level: 4, zh: '请把重要的数据保存好，以免丢失。', py: 'Qǐng bǎ zhòngyào de shùjù bǎocún hǎo, yǐmiǎn diūshī.', vi: 'Xin hãy lưu giữ dữ liệu quan trọng cẩn thận để tránh bị mất.' },
+      { level: 4, zh: '这次交流活动让我们学到了很多宝贵的经验。', py: 'Zhè cì jiāoliú huódòng ràng wǒmen xuédào le hěn duō bǎoguì de jīngyàn.', vi: 'Hoạt động giao lưu lần này giúp chúng tôi học được nhiều kinh nghiệm quý báu.' },
+      { level: 4, zh: '只要你肯努力，就没有克服不了的难关。', py: 'Zhǐyào nǐ kěn nǔlì, jiù méiyǒu kèfú bùliǎo de nánguān.', vi: 'Chỉ cần bạn chịu nỗ lực thì không có cửa ải khó khăn nào không vượt qua được.' },
+      { level: 4, zh: '为了按时完成任务，整个团队加班到深夜。', py: 'Wèile ànshí wánchéng rènwu, zhěnggè tuánduì jiābān dào shēnyè.', vi: 'Để hoàn thành nhiệm vụ đúng hạn, cả nhóm đã tăng ca đến khuya.' },
+      { level: 4, zh: '保护环境是每一个公民应尽的责任。', py: 'Bǎohù huánjìng shì měi yí gè gōngmín yīng jìn de zérèn.', vi: 'Bảo vệ môi trường là trách nhiệm mà mỗi công dân nên thực hiện.' },
+      { level: 4, zh: '他冷静地分析了问题的原因，很快找到了解决办法。', py: 'Tā lěngjìng de fēnxī le wèntí de yuányīn, hěn kuài zhǎodào le jiějué bànfǎ.', vi: 'Anh ấy bình tĩnh phân tích nguyên nhân vấn đề và nhanh chóng tìm ra cách giải quyết.' },
+      { level: 4, zh: '阅读不仅能开阔眼界，还能丰富我们的内心世界。', py: 'Yuèdú bùjǐn néng kāikuò yǎnjiè, hái néng fēngfù wǒmen de nèixīn shìjiè.', vi: 'Đọc sách không chỉ mở mang tầm mắt mà còn làm phong phú thế giới nội tâm.' },
+      { level: 4, zh: '由于交通堵塞，他差一点儿没赶上这趟高铁。', py: 'Yóuyú jiāotōng dǔsè, tā chà yìdiǎnr méi gǎnshàng zhè tàng gāotiě.', vi: 'Do tắc đường nên anh ấy suýt nữa không kịp chuyến tàu cao tốc này.' },
+      { level: 4, zh: '在选择职业时，兴趣和能力同样重要。', py: 'Zài xuǎnzé zhíyè shí, xìngqù hé nénglì tóngyàng zhòngyào.', vi: 'Khi lựa chọn nghề nghiệp, sở thích và năng lực đều quan trọng như nhau.' },
+      { level: 4, zh: '经过半年多的锻炼，他的身体明显强壮了许多。', py: 'Jīngguò bànnián duō de duànliàn, tā de shēntǐ míngxiǎn qiángzhuàng le xǔduō.', vi: 'Sau hơn nửa năm rèn luyện, cơ thể anh ấy khỏe mạnh hơn hẳn.' },
+      { level: 4, zh: '与人沟通时，学会倾听比急于表达更重要。', py: 'Yǔ rén gōutōng shí, xuéhuì qīngtīng bǐ jíyú biǎodá gèng zhòngyào.', vi: 'Khi giao tiếp với người khác, học cách lắng nghe quan trọng hơn vội vàng bày tỏ.' },
+      { level: 4, zh: '这家公司的产品质量一直受到消费者的信赖。', py: 'Zhè jiā gōngsī de chǎnpǐn zhìliàng yìzhí shòudào xiāofèizhě de xìnlài.', vi: 'Chất lượng sản phẩm của công ty này luôn nhận được sự tin cậy của người tiêu dùng.' },
+      { level: 4, zh: '尽管失败了几次，他依然没有放弃自己的梦想。', py: 'Jǐnguǎn shībài le jǐ cì, tā yīrán méiyǒu fàngqì zìjǐ de mèngxiǎng.', vi: 'Mặc dù thất bại vài lần, anh ấy vẫn không từ bỏ ước mơ của mình.' },
+      { level: 4, zh: '提前做好计划可以大大提高我们的工作效率。', py: 'Tíqián zuòhǎo jìhuà kěyǐ dàdà tígāo wǒmen de gōngzuò xiàolǜ.', vi: 'Lập kế hoạch trước có thể nâng cao đáng kể hiệu suất làm việc của chúng ta.' },
+      { level: 4, zh: '互联网拉近了人与人之间的距离。', py: 'Hùliánwǎng lājìn le rén yǔ rén zhījiān de jùlí.', vi: 'Internet đã kéo gần khoảng cách giữa người với người.' },
+
+      // HSK 5
+      { level: 5, zh: '面对激烈的市场竞争，企业必须不断进行技术创新。', py: 'Miànduì jīliè de shìchǎng jìngzhēng, qǐyè bìxū búduàn jìnxíng jìshù chuàngxīn.', vi: 'Đối mặt với cạnh tranh thị trường gay gắt, doanh nghiệp phải không ngừng đổi mới công nghệ.' },
+      { level: 5, zh: '一个人的格局往往决定了他能走多远。', py: 'Yí gè rén de géjú wǎngwǎng juédìng le tā néng zǒu duō yuǎn.', vi: 'Tầm nhìn của một người thường quyết định họ có thể đi xa đến đâu.' },
+      { level: 5, zh: '我们在追求效率的同时，也不能忽视工作的细节。', py: 'Wǒmen zài zhuīqiú xiàolǜ de tóngshí, yě bù néng hūshì gōngzuò de xìjié.', vi: 'Trong khi theo đuổi hiệu suất, chúng ta cũng không thể bỏ qua các chi tiết công việc.' },
+      { level: 5, zh: '只有深入实地调研，才能得出客观准确的结论。', py: 'Zhǐyǒu shēnrù shídì diàoyán, cái néng déchū kèguān zhǔnquè de jiélùn.', vi: 'Chỉ khi đi sâu khảo sát thực tế mới có thể rút ra kết luận khách quan và chính xác.' },
+      { level: 5, zh: '这部纪录片真实地反映了普通人的奋斗历程。', py: 'Zhè bù jìlùpiàn zhēnshí de fǎnyìng le pǔtōngrén de fèndòu lìchéng.', vi: 'Bộ phim tài liệu này phản ánh chân thực hành trình phấn đấu của những người bình thường.' },
+      { level: 5, zh: '保持好奇心是推动人类探索未知世界的动力。', py: 'Bǎochí hàoqíxīn shì tuīdòng rénlèi tànsuǒ wèizhī shìjiè de dònglì.', vi: 'Giữ vững sự tò mò là động lực thúc đẩy nhân loại khám phá thế giới chưa biết.' },
+      { level: 5, zh: '合理分配时间，才能在工作与生活之间找到平衡。', py: 'Hélǐ fēnpèi shíjiān, cái néng zài gōngzuò yǔ shēnghuó zhījiān zhǎodào pínghéng.', vi: 'Phân bổ thời gian hợp lý mới có thể tìm thấy sự cân bằng giữa công việc và cuộc sống.' },
+      { level: 5, zh: '他的演讲逻辑严密，深深打动了在场的每一位听众。', py: 'Tā de yǎnjiǎng luójí yánmì, shēnshēn dǎdòng le zàichǎng de měi yí wèi tīngzhòng.', vi: 'Bài diễn thuyết của anh ấy logic chặt chẽ, làm lay động sâu sắc từng khán giả có mặt.' },
+      { level: 5, zh: '传统文化需要结合时代特点才能焕发新的生机。', py: 'Chuántǒng wénhuà xūyào jiéhé shídài tèdiǎn cái néng huànfā xīn de shēngjī.', vi: 'Văn hóa truyền thống cần kết hợp đặc điểm thời đại mới có thể bừng lên sức sống mới.' },
+      { level: 5, zh: '在关键时刻保持冷静，往往能化险为夷。', py: 'Zài guānjiàn shíkè bǎochí lěngjìng, wǎngwǎng néng huà xiǎn wéi yí.', vi: 'Giữ bình tĩnh vào thời khắc then chốt thường có thể chuyển nguy thành an.' },
+      { level: 5, zh: '盲目跟风不仅浪费资源，还容易失去自身特色。', py: 'Mángmù gēnfēng bùjǐn làngfèi zīyuán, hái róngyì shīqù zìshēn tèsè.', vi: 'Chạy theo phong trào mù quáng không chỉ lãng phí tài nguyên mà còn dễ đánh mất bản sắc.' },
+      { level: 5, zh: '团队成员之间的信任是项目顺利推进的基石。', py: 'Tuánduì chéngyuán zhījiān de xìnrèn shì xiàngmù shùnlì tuījìn de jīshí.', vi: 'Sự tin tưởng giữa các thành viên là nền tảng để dự án tiến triển thuận lợi.' },
+      { level: 5, zh: '经历过挫折之后，他变得更加成熟稳重了。', py: 'Jīnglì guo cuòzhé zhīhòu, tā biànde gèngjiā chéngshú wěnzhòng le.', vi: 'Sau khi trải qua trắc trở, anh ấy trở nên chín chắn và điềm đạm hơn.' },
+      { level: 5, zh: '这项改革措施旨在减轻中小企业的负担。', py: 'Zhè xiàng gǎigé cuòshī zhǐzài jiǎnqīng zhōngxiǎo qǐyè de fùdān.', vi: 'Biện pháp cải cách này nhằm mục đích giảm bớt gánh nặng cho doanh nghiệp vừa và nhỏ.' },
+      { level: 5, zh: '懂得感恩的人，往往更容易感受到生活中的幸福。', py: 'Dǒngde gǎn’ēn de rén, wǎngwǎng gèng róngyì gǎnshòu dào shēnghuó zhōng de xìngfú.', vi: 'Người biết trân trọng và biết ơn thường dễ cảm nhận được hạnh phúc trong cuộc sống hơn.' },
+
+      // HSK 6
+      { level: 6, zh: '历史的车轮滚滚向前，任何逆流都无法阻挡时代发展的潮流。', py: 'Lìshǐ de chēlún gǔngǔn xiàngqián, rènhé nìliú dōu wúfǎ zǔdǎng shídài fāzhǎn de cháoliú.', vi: 'Bánh xe lịch sử cuồn cuộn tiến về phía trước, không dòng chảy ngược nào cản nổi xu thế phát triển của thời đại.' },
+      { level: 6, zh: '在信息爆炸的时代，培养独立思考和甄别真伪的能力尤为关键。', py: 'Zài xìnxī bàozhà de shídài, péiyǎng dúlì sīkǎo hé zhēnbié zhēnwěi de nénglì yóuwéi guānjiàn.', vi: 'Trong thời đại bùng nổ thông tin, rèn luyện tư duy độc lập và khả năng phân biệt thật giả đặc biệt then chốt.' },
+      { level: 6, zh: '真正的大师往往举重若轻，能用最平实的语言阐述深奥的哲理。', py: 'Zhēnzhèng de dàshī wǎngwǎng jǔ zhòng ruò qīng, néng yòng zuì píngshí de yǔyán chǎnshù shēn’ào de zhélǐ.', vi: 'Bậc thầy thực thụ thường xử lý việc lớn nhẹ nhàng, dùng ngôn từ giản dị nhất để diễn giải triết lý sâu sắc.' },
+      { level: 6, zh: '全球气候变化问题错综复杂，亟需各国携手应对、共克时艰。', py: 'Quánqiú qìhòu biànhuà wèntí cuòzōng fùzá, jíxū gèguó xiéshǒu yìngduì, gòng kè shíjiān.', vi: 'Vấn đề biến đổi khí hậu toàn cầu đan xen phức tạp, rất cần các nước chung tay ứng phó, cùng vượt qua thời khắc khó khăn.' },
+      { level: 6, zh: '工匠精神的精髓在于精益求精，对每一道工序都秉持敬畏之心。', py: 'Gōngjiàng jīngshén de jīngsuǐ zàiyú jīngyìqiújīng, duì měi yí dào gōngxù dōu bǐngchí jìngwèi zhī xīn.', vi: 'Tinh túy của tinh thần nghệ nhân nằm ở sự cầu toàn không ngừng, giữ lòng tôn kính với từng công đoạn.' },
+      { level: 6, zh: '唯有打破固步自封的思维定式，方能在变革的浪潮中立于不败之地。', py: 'Wéiyǒu dǎpò gùbùzìfēng de sīwéi dìngshì, fāng néng zài biàngé de làngcháo zhōng lì yú búbài zhī dì.', vi: 'Chỉ có phá vỡ lối mòn tư duy bảo thủ mới có thể đứng vững trước làn sóng đổi thay.' },
+      { level: 6, zh: '科学研究既需要天马行空的想象力，也离不开脚踏实地的求证。', py: 'Kēxué yánjiū jì xūyào tiānmǎxíngkōng de xiǎngxiànglì, yě líbukāi jiǎotàshídì de qiúzhèng.', vi: 'Nghiên cứu khoa học vừa cần trí tưởng tượng bay bổng, vừa không thể thiếu sự kiểm chứng thực tế vững chắc.' },
+      { level: 6, zh: '兼听则明，偏信则暗，决策者应当广泛吸纳各方的建设性意见。', py: 'Jiān tīng zé míng, piān xìn zé àn, juécèzhě yīngdāng guǎngfàn xīnà gèfāng de jiànshèxìng yìjiàn.', vi: 'Nghe nhiều phía thì sáng suốt, tin một chiều thì u tối; người ra quyết định nên tiếp thu rộng rãi ý kiến mang tính xây dựng.' },
+      { level: 6, zh: '数字经济与实体经济的深度融合，正重塑着现代产业的生态格局。', py: 'Shùzì jīngjì yǔ shítǐ jīngjì de shēndù rónghé, zhèng chóngsù zhe xiàndài chǎnyè de shēngtài géjú.', vi: 'Sự hòa quyện sâu sắc giữa kinh tế số và kinh tế thực đang tái định hình cục diện hệ sinh thái công nghiệp hiện đại.' },
+      { level: 6, zh: '学术诚信是科研工作的生命线，任何弄虚作假的行为都将受到严惩。', py: 'Xuéshù chéngxìn shì kēyán gōngzuò de shēngmìngxiàn, rènhé nòngxūzuòjiǎ de xíngwéi dōu jiāng shòudào yánchéng.', vi: 'Liêm chính học thuật là sinh mệnh tuyến của nghiên cứu khoa học; mọi hành vi gian lận đều sẽ bị xử lý nghiêm.' },
+      { level: 6, zh: '面对纷繁复杂的社会现象，我们应透过表象洞察其内在的本质规律。', py: 'Miànduì fēnfán fùzá de shèhuì xiànxiàng, wǒmen yīng tòuguò biǎoxiàng dòngchá qí nèizài de běnzhì guīlǜ.', vi: 'Trước các hiện tượng xã hội phức tạp, ta nên nhìn xuyên qua bề ngoài để thấu suốt quy luật bản chất bên trong.' },
+      { level: 6, zh: '文化多样性是人类文明最宝贵的财富，不同文明之间应当互学互鉴。', py: 'Wénhuà duōyàngxìng shì rénlèi wénmíng zuì bǎoguì de cáifù, bùtóng wénmíng zhījiān yīngdāng hù xué hù jiàn.', vi: 'Đa dạng văn hóa là tài sản quý giá nhất của văn minh nhân loại; các nền văn minh nên học hỏi lẫn nhau.' },
+      { level: 6, zh: '居安思危、未雨绸缪，才能在突发危机来临时从容应对。', py: 'Jū ān sī wēi, wèiyǔchóumóu, cái néng zài tūfā wēijī láilín shí cóngróng yìngduì.', vi: 'Sống yên ổn vẫn nghĩ đến nguy nan, lo liệu trước khi mưa đến mới có thể ung dung ứng phó khi khủng hoảng ập tới.' },
+      { level: 6, zh: '循序渐进地积累知识，远比急功近利地死记硬背更为有效。', py: 'Xúnxùjiànjìn de jīlěi zhīshi, yuǎn bǐ jígōngjìnlì de sǐjìyìngbèi gèngwéi yǒuxiào.', vi: 'Tích lũy kiến thức tuần tự từng bước hiệu quả hơn nhiều so với việc học vẹt nóng vội.' },
+      { level: 6, zh: '人工智能的迅猛发展既带来了前所未有的机遇，也引发了深刻的伦理思考。', py: 'Réngōng zhìnéng de xùnměng fāzhǎn jì dàilái le qiánsuǒwèiyǒu de jīyù, yě yǐnfā le shēnkè de lúnlǐ sīkǎo.', vi: 'Sự phát triển vũ bão của AI vừa mang lại cơ hội chưa từng có, vừa khơi gợi những suy ngẫm sâu sắc về đạo đức.' }
+    ];
+const FESTIVAL_THEMES = {
+      auto: {
+        id: 'auto',
+        name: 'Tự động theo ngày lễ',
+        shortName: 'Tự động',
+        icon: '🗓️',
+        emblem: '汉',
+        dateHint: 'Tự nhận diện dịp lễ trong năm',
+        swatch: 'from-slate-700 to-rose-600',
+        particleType: 'none',
+        wishes: [
+          { zh: '学海无涯，天天向上！', py: 'Xuéhǎi wú yá, tiāntiān xiàngshàng!', vi: 'Biển học vô bờ, mỗi ngày một tiến bộ!' }
+        ]
+      },
+      default: {
+        id: 'default',
+        name: 'Mặc định (Ngày thường)',
+        shortName: 'Mặc định',
+        icon: '汉',
+        emblem: '汉',
+        dateHint: 'Giao diện tiêu chuẩn thanh lịch',
+        swatch: 'from-rose-600 to-rose-700',
+        particleType: 'none',
+        wishes: [
+          { zh: '千里之行，始于足下。', py: 'Qiānlǐ zhī xíng, shǐ yú zúxià.', vi: 'Hành trình vạn dặm bắt đầu từ bước chân đầu tiên.' }
+        ]
+      },
+      tet: {
+        id: 'tet',
+        name: 'Tết Nguyên Đán (春节)',
+        shortName: 'Tết',
+        icon: '🧧',
+        emblem: '福',
+        dateHint: 'Đỏ son & vàng kim · Hoa mai, lì xì',
+        swatch: 'from-red-700 to-amber-500',
+        particleType: 'tet',
+        wishes: [
+          { zh: '新年快乐，万事如意！', py: 'Xīnnián kuàilè, wànshì rúyì!', vi: 'Chúc mừng năm mới, vạn sự như ý!' },
+          { zh: '恭喜发财，红包拿来！', py: 'Gōngxǐ fācái, hóngbāo nálái!', vi: 'Chúc mừng phát tài, lì xì đây nào!' },
+          { zh: '身体健康，大吉大利！', py: 'Shēntǐ jiànkāng, dàjí dàlì!', vi: 'Sức khỏe dồi dào, đại cát đại lợi!' },
+          { zh: '步步高升，学业有成！', py: 'Bùbù gāoshēng, xuéyè yǒuchéng!', vi: 'Thăng tiến từng bước, học hành thành đạt!' }
+        ]
+      },
+      midautumn: {
+        id: 'midautumn',
+        name: 'Tết Trung Thu (中秋节)',
+        shortName: 'Trung Thu',
+        icon: '🏮',
+        emblem: '月',
+        dateHint: 'Đêm trăng vàng · Đèn lồng bay',
+        swatch: 'from-indigo-950 to-amber-500',
+        particleType: 'midautumn',
+        wishes: [
+          { zh: '中秋快乐，花好月圆！', py: 'Zhōngqiū kuàilè, huāhǎo yuèyuán!', vi: 'Trung thu vui vẻ, hoa đẹp trăng tròn!' },
+          { zh: '但愿人长久，千里共婵娟。', py: 'Dànyuàn rén chángjiǔ, qiānlǐ gòng chánjuān.', vi: 'Mong người luôn bình an, cách ngàn dặm vẫn cùng ngắm chung vầng trăng.' },
+          { zh: '阖家团圆，幸福美满！', py: 'Héjiā tuányuán, xìngfú měimǎn!', vi: 'Gia đình sum họp, hạnh phúc viên mãn!' }
+        ]
+      },
+      dragonboat: {
+        id: 'dragonboat',
+        name: 'Tết Đoan Ngọ (端午节)',
+        shortName: 'Đoan Ngọ',
+        icon: '🐲',
+        emblem: '龙',
+        dateHint: 'Xanh ngọc bích · Lá trúc xanh',
+        swatch: 'from-emerald-800 to-teal-500',
+        particleType: 'dragonboat',
+        wishes: [
+          { zh: '端午安康，幸福绵长！', py: 'Duānwǔ ānkāng, xìngfú miáncháng!', vi: 'Đoan Ngọ an khang, hạnh phúc bền lâu!' },
+          { zh: '粽香万里，好运连连！', py: 'Zòng xiāng wànlǐ, hǎoyùn liánlián!', vi: 'Hương bánh ú thơm ngát, may mắn nối tiếp!' },
+          { zh: '龙舟竞渡，勇往直前！', py: 'Lóngzhōu jìngdù, yǒngwǎng zhíqián!', vi: 'Thuyền rồng đua tài, dũng cảm tiến về phía trước!' }
+        ]
+      },
+      qixi: {
+        id: 'qixi',
+        name: 'Lễ Thất Tịch (七夕节)',
+        shortName: 'Thất Tịch',
+        icon: '🌌',
+        emblem: '星',
+        dateHint: 'Tím Ngân Hà · Sao lấp lánh',
+        swatch: 'from-purple-900 to-pink-500',
+        particleType: 'qixi',
+        wishes: [
+          { zh: '七夕快乐，愿有情人终成眷属！', py: 'Qīxī kuàilè, yuàn yǒuqíngrén zhōng chéng juànshǔ!', vi: 'Thất Tịch vui vẻ, chúc người có tình sẽ về bên nhau!' },
+          { zh: '两情若是久长时，又岂在朝朝暮暮。', py: 'Liǎng qíng ruò shì jiǔcháng shí, yòu qǐ zài zhāozhāo mùmù.', vi: 'Tình cảm bền lâu thì đâu chỉ ở sớm tối kề bên.' },
+          { zh: '星河璀璨，浪漫常伴！', py: 'Xīnghé cuǐcàn, làngmàn cháng bàn!', vi: 'Ngân hà rực rỡ, lãng mạn luôn đồng hành!' }
+        ]
+      },
+      christmas: {
+        id: 'christmas',
+        name: 'Giáng Sinh (圣诞节)',
+        shortName: 'Giáng Sinh',
+        icon: '🎄',
+        emblem: '雪',
+        dateHint: 'Thông xanh & đỏ · Tuyết rơi',
+        swatch: 'from-green-900 to-red-600',
+        particleType: 'christmas',
+        wishes: [
+          { zh: '圣诞快乐，平安喜乐！', py: 'Shèngdàn kuàilè, píng\'ān xǐlè!', vi: 'Giáng sinh vui vẻ, bình an và hoan hỷ!' },
+          { zh: '祝你拥有一个温暖美好的圣诞节！', py: 'Zhù nǐ yōngyǒu yí ge wēnnuǎn měihǎo de Shèngdànjié!', vi: 'Chúc bạn có một mùa Giáng Sinh ấm áp và tươi đẹp!' },
+          { zh: '瑞雪兆丰年，梦想都实现！', py: 'Ruìxuě zhào fēngnián, mèngxiǎng dōu shíxiàn!', vi: 'Tuyết lành báo năm mới bội thu, ước mơ đều thành hiện thực!' }
+        ]
+      },
+      newyear: {
+        id: 'newyear',
+        name: 'Tết Dương Lịch (元旦)',
+        shortName: 'Năm Mới',
+        icon: '🎆',
+        emblem: '春',
+        dateHint: 'Xanh đêm pháo hoa rực rỡ',
+        swatch: 'from-slate-900 to-blue-600',
+        particleType: 'newyear',
+        wishes: [
+          { zh: '元旦快乐，前程似锦！', py: 'Yuándàn kuàilè, qiánchéng sìjǐn!', vi: 'Chúc mừng năm mới, tiền đồ rực rỡ!' },
+          { zh: '新年新气象，更上一层楼！', py: 'Xīnnián xīn qìxiàng, gèng shàng yì céng lóu!', vi: 'Năm mới khí thế mới, tiến thêm một tầng cao mới!' },
+          { zh: '心想事成，天天开心！', py: 'Xīnxiǎng shìchéng, tiāntiān kāixīn!', vi: 'Cầu được ước thấy, mỗi ngày đều vui vẻ!' }
+        ]
+      },
+      teachersday: {
+        id: 'teachersday',
+        name: 'Ngày Nhà Giáo (教师节 / 20-11)',
+        shortName: 'Nhà Giáo',
+        icon: '💐',
+        emblem: '师',
+        dateHint: 'Vàng hổ phách · Tri ân thầy cô',
+        swatch: 'from-amber-800 to-yellow-500',
+        particleType: 'teachersday',
+        wishes: [
+          { zh: '老师辛苦了，祝您教师节快乐！', py: 'Lǎoshī xīnkǔ le, zhù nín Jiàoshījié kuàilè!', vi: 'Thầy cô vất vả rồi, chúc thầy cô ngày Nhà giáo vui vẻ!' },
+          { zh: '桃李满天下，春晖遍四方！', py: 'Táolǐ mǎn tiānxià, chūnhuī biàn sìfāng!', vi: 'Học trò thành đạt khắp muôn nơi, ánh xuân rạng tỏa bốn phương!' },
+          { zh: '师恩难忘，感恩您的教导！', py: 'Shī\'ēn nánwàng, gǎn\'ēn nín de jiàodǎo!', vi: 'Ơn thầy khó quên, biết ơn sự dạy dỗ của thầy cô!' }
+        ]
+      }
+    };
+const HSK_GRAMMAR_SUMMARY = [
+      { level: 1, title: 'HSK 1 · Câu trần thuật, nghi vấn & Trạng ngữ cơ bản', points: [
+        'Cấu trúc cơ bản: Chủ ngữ + (Thời gian / Địa điểm 在...) + Động từ + Tân ngữ.',
+        'Câu hỏi với 吗 (ma), 什么 (gì), 谁 (ai), 哪儿 (đâu), 几/多少 (bao nhiêu).',
+        'Trợ từ ngữ khí 了 (le) chỉ sự việc đã xảy ra hoặc thay đổi trạng thái.'
+      ], sample: '我明天上午在北京学习汉语。' },
+      { level: 2, title: 'HSK 2 · So sánh, Liên từ & Trạng thái tiếp diễn', points: [
+        'Câu so sánh: A 比 B + Tính từ (+ một chút 一点儿 / số lượng).',
+        'Cặp liên từ: 因为...所以... (vì... nên...), 虽然...但是... (tuy... nhưng...).',
+        'Đang làm gì: 正在 + Động từ; Từng trải nghiệm: Động từ + 过 (guò).'
+      ], sample: '虽然今天很冷，但是他还是去跑步了。' },
+      { level: 3, title: 'HSK 3 · Câu chữ 把, Câu bị động 被 & Bổ ngữ kết quả', points: [
+        'Câu chữ 把 (bǎ): Chủ ngữ + 把 + Tân ngữ + Động từ + Thành phần khác.',
+        'Câu bị động 被 (bèi): Đối tượng + 被 + (Tác nhân) + Động từ + 了.',
+        'Cặp liên từ: 不但...而且... (không những... mà còn...), 除了...以外... (ngoài... ra).'
+      ], sample: '我把今天的作业都做完了。' },
+      { level: 4, title: 'HSK 4 · Câu phức điều kiện & Nhấn mạnh ngữ khí', points: [
+        'Cấu trúc điều kiện: 不管/无论...都... (bất kể... đều...), 只要...就... (chỉ cần... thì...).',
+        'Liên kết nguyên nhân/suy luận: 既然...就... (đã... thì...), 即使...也... (cho dù... cũng...).',
+        'So sánh lựa chọn: 与其 A 不如 B (thà A còn hơn B).'
+      ], sample: '不管遇到什么困难，我们都应该坚持下去。' },
+      { level: 5, title: 'HSK 5 · Thành ngữ (成语), Từ nối văn viết & Lập luận', points: [
+        'Phân biệt từ đồng nghĩa sắc thái trang trọng: 克服 (khắc phục), 评估 (đánh giá), 坦率 (thẳng thắn).',
+        'Cấu trúc văn viết: 并非...而是... (không phải là... mà là...), 在很大程度上 (ở mức độ lớn).',
+        'Sử dụng thành ngữ 4 chữ tự nhiên: 半途而废, 一举两得, 雪中送炭.'
+      ], sample: '成功并非偶然，而是长期积累的结果。' },
+      { level: 6, title: 'HSK 6 · Sửa lỗi câu (病句) & Viết tóm tắt (缩写)', points: [
+        'Nhận diện lỗi thiếu chủ ngữ (lạm dụng 通过...使...), lỗi lặp nghĩa và phủ định kép (防止...不再).',
+        'Dùng từ vựng học thuật & từ ghép cố định: 坚定不移, 结合起来, 严谨的数据.',
+        'Kỹ thuật tóm tắt bài đọc 1000 chữ xuống 400 chữ: giữ mạch chính, bỏ lời thoại phụ, giữ nguyên ngôi kể.'
+      ], sample: '只有将理论与实践紧密结合起来，才能真正发挥知识的价值。' }
+    ];
+const __payload = { "HSK_FILL_EXERCISES": HSK_FILL_EXERCISES, "LISTENING_DATA": LISTENING_DATA, "ERROR_CORRECTION_DATA": ERROR_CORRECTION_DATA, "HSK_RESOURCES_DATA": HSK_RESOURCES_DATA, "PINYIN_CHAT_SCENARIOS": PINYIN_CHAT_SCENARIOS, "EXTRA_MINI_DICT": EXTRA_MINI_DICT, "HSK_456_EXTRA_BANK": HSK_456_EXTRA_BANK, "FESTIVAL_THEMES": FESTIVAL_THEMES, "HSK_GRAMMAR_SUMMARY": HSK_GRAMMAR_SUMMARY };
+document.getElementById('out').textContent = JSON.stringify(__payload);
+</script></body></html>
