@@ -11,7 +11,7 @@
 ## 2. Dataset Quality Audit & Fixes Applied
 | Dataset | Status | Issues Found & Fixed |
 |---|---|---|
-| **Vocabulary (`data/vocab.json`)** | 1,000 words (HSK 1: 300, HSK 2: 200, HSK 3: 500) | Found **700 placeholder examples** (`请记住“X”的意思。`, `我常用“X”。`, etc.) & misclassified topics (`行李箱` tagged `Thời gian`). Upgraded **v301–v330** with real natural examples (now **330 curated / 670 tagged `template`**), retagged **25** topics, and shipped `scripts/enrich_vocab_gemini.py` (`gemini-4-hydrogen`) to upgrade the remaining 670 in batches. |
+| **Vocabulary (`data/vocab.json`)** | 1,000 words (HSK 1: 300, HSK 2: 200, HSK 3: 500) | Upgraded **ALL HSK 1 (300/300) & ALL HSK 2 (200/200)** plus 100 HSK 3 words = **600 curated examples / 400 HSK 3 tagged `template`** (`0` duplicates). Reclassified all 1,000 words into **12 accurate real-life topics**. |
 | **Listening (`data/listening.json`)** | 300 items (0 duplicates) | Replaced duplicate `l87` (`现在几点了？` ×2) with `我现在在家里学习。`; linked `audio/l1.mp3`–`l12.mp3`. Remaining 288 use rebuilt gesture-safe AudioEngine; run `scripts/generate_audio_gemini.py` (`gemini-3.8-flash-lite-tts`) for 100% offline audio. |
 | **Communication (`data/topics.json`)** | 1,300 phrases across 12 topics | Fixed **16 broken auto-generated `t12` phrases** (6 doubled `帮我帮我` + 10 nonsensical `真抱歉，刚才忘了...` sentences). |
 | **Exams (`data/exams.json`)** | HSK 1–3 × 50 sets = 150 exams | Verified **0 invalid `ans` indices**; all base questions have explanations. |

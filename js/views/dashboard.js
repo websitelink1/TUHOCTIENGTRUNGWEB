@@ -39,11 +39,31 @@ function renderDashboard() {
   const hskStats = [1, 2, 3].map(lvl => {
     const words = (window.DATA.vocab || []).filter(v => v.hsk === lvl);
     const mastered = words.filter(v => state.masteredIds.includes(v.id)).length;
+    const curated = words.filter(v => v.exampleQuality === 'curated').length;
     const pct = words.length ? Math.round((mastered / words.length) * 100) : 0;
     const lessons = units.filter(u => u.hsk === lvl);
     const doneL = lessons.filter(u => state.completedLessons.includes(u.id)).length;
-    return { lvl, total: words.length, mastered, pct, doneL, totalL: lessons.length };
+    return { lvl, total: words.length, mastered, curated, pct, doneL, totalL: lessons.length };
   });
+
+  // 7-day SRS forecast
+  const nowMs = Date.now();
+  const DAY_MS = 86400000;
+  const forecast = Array.from({ length: 7 }, (_, i) => {
+    const start = i === 0 ? 0 : nowMs + i * DAY_MS;
+    const end = nowMs + (i + 1) * DAY_MS;
+    const cnt = Object.values(state.srs || {}).filter(m => m && m.due && m.due >= start && m.due < end).length;
+    const lbl = i === 0 ? 'Nay' : i === 1 ? 'Mai' : `+${i}n`;
+    return { lbl, cnt };
+  });
+  const maxFc = Math.max(1, ...forecast.map(f => f.cnt));
+
+  // Smart next step recommendation
+  const smartNext = dueIds.length > 0
+    ? { view: 'vocab', label: `Ôn ${dueIds.length} thẻ SRS đến hạn`, sub: 'Củng cố trí nhớ đúng thời điểm vàng', cta: 'Ôn ngay →' }
+    : nextUnit
+      ? { view: 'syllabus', unit: nextUnit.id, label: `Học Bài ${nextUnit.unitNo}: ${nextUnit.title}`, sub: `HSK ${nextUnit.hsk} · Khoảng ${nextUnit.durationMin} phút`, cta: 'Bắt đầu →' }
+      : { view: 'exams', label: 'Thử sức 1 đề HSK bấm giờ', sub: 'Kiểm tra phản xạ Nghe · Đọc · Viết', cta: 'Làm đề →' };
 
   el.innerHTML = `
     <div class="hero-banner" data-bg-char="${escapeHtml(fest.emblem || fest.char || '学')}">
@@ -98,23 +118,52 @@ function renderDashboard() {
       </div>
     </div>
 
-    <!-- HSK 3.0 Level Progress Bars -->
-    <div class="card mt-3">
-      <div class="row-between mb-2">
-        <h3 style="margin:0;font-size:0.98rem">${escapeHtml(t('dash.hskProgressTitle'))}</h3>
-        <span class="badge badge-red">HSK 1–3</span>
-      </div>
-      <div class="grid grid-3" style="gap:14px">
-        ${hskStats.map(s => `
-          <div style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)">
-            <div class="row-between mb-1">
-              <strong style="font-size:0.88rem">HSK ${s.lvl}</strong>
-              <span class="badge ${s.lvl === 1 ? 'badge-green' : s.lvl === 2 ? 'badge-gold' : 'badge-red'}">${s.pct}%</span>
+    <!-- HSK 3.0 Level Progress Bars + 7-Day SRS Forecast -->
+    <div class="grid grid-2 mt-3" style="grid-template-columns: 1.35fr 1fr; align-items:stretch">
+      <div class="card">
+        <div class="row-between mb-2">
+          <h3 style="margin:0;font-size:0.98rem">${escapeHtml(t('dash.hskProgressTitle'))}</h3>
+          <span class="badge badge-red">HSK 1–3</span>
+        </div>
+        <div class="grid grid-3" style="gap:12px">
+          ${hskStats.map(s => `
+            <div style="padding:12px 13px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)">
+              <div class="row-between mb-1">
+                <strong style="font-size:0.88rem">HSK ${s.lvl}</strong>
+                <span class="badge ${s.lvl === 1 ? 'badge-green' : s.lvl === 2 ? 'badge-gold' : 'badge-red'}">${s.pct}%</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div>
+              <div class="muted mt-1" style="font-size:0.72rem">${s.mastered}/${s.total} thuộc · ${s.doneL}/${s.totalL} bài</div>
+              <div class="muted" style="font-size:0.68rem">${s.curated === s.total ? '✨ 100% ví dụ chuẩn' : `${s.curated}/${s.total} ví dụ chuẩn`}</div>
             </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%"></div></div>
-            <div class="muted mt-1" style="font-size:0.74rem">${s.mastered}/${s.total} words · ${s.doneL}/${s.totalL} lessons</div>
+          `).join('')}
+        </div>
+        <div class="mt-3" style="padding:11px 14px;border-radius:12px;background:var(--primary-soft);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <div>
+            <strong style="font-size:0.85rem;color:var(--primary)">🎯 Đề xuất 10 phút tiếp theo: ${escapeHtml(smartNext.label)}</strong>
+            <div class="muted" style="font-size:0.75rem">${escapeHtml(smartNext.sub)}</div>
           </div>
-        `).join('')}
+          <button class="btn btn-sm btn-primary" ${smartNext.unit ? `data-goto-unit="${escapeHtml(smartNext.unit)}"` : `data-goto-view="${smartNext.view}"`}>${smartNext.cta}</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <h3 style="margin:0;font-size:0.96rem">📈 Dự báo ôn tập SRS (7 ngày)</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:0.74rem">Phân bổ thẻ đến hạn để giữ trí nhớ dài hạn</p>
+          </div>
+          <span class="badge badge-gold">${Object.keys(state.srs || {}).length} đã học</span>
+        </div>
+        <div class="forecast-bars">
+          ${forecast.map(f => {
+            const h = f.cnt ? Math.max(14, Math.round((f.cnt / maxFc) * 62)) : 6;
+            return `<div class="fc-bar-col">
+              <strong>${f.cnt || ''}</strong>
+              <div class="fc-bar-fill ${f.cnt ? '' : 'zero'}" style="height:${h}px"></div>
+              <small>${f.lbl}</small>
+            </div>`;
+          }).join('')}
+        </div>
       </div>
     </div>
 

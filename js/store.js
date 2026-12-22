@@ -40,6 +40,7 @@ function defaultState() {
     mistakes: [],         // { id, source, hanzi, pinyin, note, ts }
     examBestScores: {},   // "1_1" -> { score, max, pct, ts }
     customVocab: [],      // saved external words from hover popover
+    vocabNotes: {},       // vocabId -> personal mnemonic note
     studyHistory: {},     // YYYY-MM-DD -> { activities, seconds }
     studySeconds: 0,
     dailyStudySeconds: 0,
@@ -51,6 +52,7 @@ function defaultState() {
       hanziScale: 1,
       autoPinyin: true,
       showMeaning: true,
+      toneColors: true,
       autoSpeakFc: false,
       sfx: true,
       audioMode: 'auto',
@@ -160,11 +162,13 @@ function mergeState(parsed) {
   if (!Array.isArray(s.listeningDone)) s.listeningDone = [];
   if (!Array.isArray(s.mistakes)) s.mistakes = [];
   if (!Array.isArray(s.customVocab)) s.customVocab = [];
+  if (!s.vocabNotes || typeof s.vocabNotes !== 'object') s.vocabNotes = {};
   if (!s.srs || typeof s.srs !== 'object') s.srs = {};
   if (!s.examBestScores || typeof s.examBestScores !== 'object') s.examBestScores = {};
   if (!s.studyHistory || typeof s.studyHistory !== 'object') s.studyHistory = {};
   if (!Array.isArray(s.examHistory)) s.examHistory = [];
   if (s.settings.showMeaning === undefined) s.settings.showMeaning = true;
+  if (s.settings.toneColors === undefined) s.settings.toneColors = true;
   if (!s.settings.uiLang) s.settings.uiLang = 'vi';
   return s;
 }

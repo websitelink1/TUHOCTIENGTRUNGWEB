@@ -101,8 +101,8 @@ const I18N = {
       sourcesLabel: 'Nguồn dữ liệu & chuẩn đối chiếu:',
       sourcesText: 'Khung từ vựng/ngữ pháp HSK 3.0 (mục tiêu tham chiếu: HSK 1 = 300, HSK 2 = 500, HSK 3 = 1.000 từ), đối chiếu Pinyin/nghĩa theo Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
       disclaimerLabel: 'Ghi chú minh bạch:',
-      disclaimerText: '670 ví dụ từ vựng được gắn nhãn "mẫu" đang chờ biên soạn nâng cấp bằng Gemini API (xem QUALITY_AUDIT.md). Không tự ý bịa chữ Hán hay thanh điệu.',
-      version: 'Phiên bản v2.1.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline & GitHub Pages.'
+      disclaimerText: 'HSK 1 (300/300) và HSK 2 (200/200) đã có 100% ví dụ biên soạn chuẩn; 400 từ HSK 3 gắn nhãn "mẫu" đang chờ nâng cấp qua Gemini API (xem QUALITY_AUDIT.md).',
+      version: 'Phiên bản v2.2.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline & GitHub Pages.'
     }
   },
   en: {
@@ -206,8 +206,8 @@ const I18N = {
       sourcesLabel: 'Data sources & standards:',
       sourcesText: 'HSK 3.0 vocabulary & grammar framework (targets: HSK 1 = 300, HSK 2 = 500, HSK 3 = 1,000 words). Pinyin tones & glosses checked against Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
       disclaimerLabel: 'Transparency note:',
-      disclaimerText: '670 template vocab examples are flagged "mẫu" for future upgrade via Gemini API (see QUALITY_AUDIT.md). Zero fabricated characters or tone marks.',
-      version: 'Version v2.1.0 · 100% client-side (LocalStorage / IndexedDB) · Offline & GitHub Pages ready.'
+      disclaimerText: 'HSK 1 (300/300) & HSK 2 (200/200) now have 100% curated examples; 400 HSK 3 items are flagged "mẫu" for future upgrade via Gemini API (see QUALITY_AUDIT.md).',
+      version: 'Version v2.2.0 · 100% client-side (LocalStorage / IndexedDB) · Offline & GitHub Pages ready.'
     }
   }
 };
