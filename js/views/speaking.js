@@ -12,6 +12,7 @@ let aiMessages = [
 function renderSpeaking() {
   const el = document.getElementById('view-speaking');
   if (!el) return;
+  const prevListScroll = el.querySelector('.list-scroll')?.scrollTop || 0;
 
   const tabs = `
     <div class="row-between mb-3">
@@ -217,6 +218,8 @@ function renderSpeaking() {
     });
   }
 
+  const spkScroll = el.querySelector('.list-scroll');
+  if (spkScroll) spkScroll.scrollTop = prevListScroll;
   el.querySelectorAll('[data-smode]').forEach(b => b.onclick = () => { spkMode = b.dataset.smode; renderSpeaking(); });
   if (window.lucide) lucide.createIcons();
 }

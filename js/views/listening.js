@@ -137,9 +137,10 @@ async function toggleShadowRecording(onUpdate) {
   }
 }
 
-function renderListening() {
+function renderListening(scrollActiveIntoView = false) {
   const el = document.getElementById('view-listening');
   if (!el) return;
+  const prevListScroll = el.querySelector('.list-scroll')?.scrollTop || 0;
   const lang = getLang();
 
   const studioTabs = `
@@ -438,13 +439,22 @@ function renderListening() {
     window.AudioEngine.stop();
     activeListenId = list[(idx - 1 + list.length) % list.length].id;
     showSubHanzi = false; showSubPinyin = false; showSubVi = false;
-    renderListening();
+    renderListening(true);
   };
   el.querySelector('#lst-next').onclick = () => {
     window.AudioEngine.stop();
     activeListenId = list[(idx + 1) % list.length].id;
     showSubHanzi = false; showSubPinyin = false; showSubVi = false;
-    renderListening();
+    renderListening(true);
   };
+
+  // Preserve sidebar lesson list scroll position so clicking a lower lesson never jumps back to top
+  const listScrollEl = el.querySelector('.list-scroll');
+  if (listScrollEl) {
+    listScrollEl.scrollTop = prevListScroll;
+    if (scrollActiveIntoView) {
+      listScrollEl.querySelector('.list-item.active')?.scrollIntoView({ block: 'nearest' });
+    }
+  }
   if (window.lucide) lucide.createIcons();
 }

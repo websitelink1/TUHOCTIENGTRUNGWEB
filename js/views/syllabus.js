@@ -4,6 +4,7 @@ window._activeSyllabusId = window._activeSyllabusId || 'pinyin-lab';
 function renderSyllabus() {
   const el = document.getElementById('view-syllabus');
   if (!el) return;
+  const prevListScroll = el.querySelector('.list-scroll')?.scrollTop || 0;
   const syl = window.DATA.syllabus;
   if (!syl) { el.innerHTML = `<div class="card">Chưa tải được giáo trình.</div>`; return; }
 
@@ -267,5 +268,7 @@ function renderSyllabus() {
     if (ok) { addXp(10); recordStudyActivity(1); saveState(); }
     playFxTone(ok);
   }));
+  const sylScroll = el.querySelector('.list-scroll');
+  if (sylScroll) sylScroll.scrollTop = prevListScroll;
   if (window.lucide) lucide.createIcons();
 }
