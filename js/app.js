@@ -35,6 +35,9 @@ function navigateTo(view) {
   if (window._activeView === 'videos' && view !== 'videos' && typeof stopVideoSync === 'function') {
     stopVideoSync();
   }
+  if (window._activeView !== view && window.AudioEngine && typeof window.AudioEngine.stop === 'function') {
+    window.AudioEngine.stop();
+  }
   window._activeView = view;
   document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${view}`));
   document.querySelectorAll('.nav-item, .mb-nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));

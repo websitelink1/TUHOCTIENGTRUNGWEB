@@ -1,32 +1,56 @@
-/* ==================== REBUILT MANDARIN AUDIO ENGINE ====================
- * Priority order (100% reliable, gesture-safe, zero premature aborts):
- * 1. Local MP3 file (audio/l1.mp3..l12.mp3 or any entry in audio/manifest.json)
- * 2. Gemini TTS proxy / BYOK (gemini-3.8-flash-lite-tts), cached in IndexedDB
- * 3. Native browser SpeechSynthesis (zh-CN / cmn) when a Chinese voice exists
- *    — invoked synchronously inside the user gesture so Chrome/Safari/iOS allow it!
- * 4. Hardened external TTS fallback (Google -> Baidu -> Youdao) with 4,000 ms adaptive
- *    timeout and proper clause chunking on the single unlocked <audio> element.
+/* ==================== UNIFIED MANDARIN AUDIO ENGINE (MP3 OFFLINE + WEB SPEECH ZH-CN + SAFE FALLBACK) ====================
+ * Root-cause hardened for Chrome, Edge, Safari & Mobile:
+ * 1. Dedicated local MP3 playback (never races with gesture-unlock silent WAV!)
+ * 2. Direct Web Speech API (zh-CN) with Chrome/Edge cancel()+60ms anti-deadlock & resume()
+ *    — works even before getVoices() finishes by always setting utter.lang = 'zh-CN'
+ *    — NEVER blocked by async proxy fetches in 'auto' mode (preserves user gesture!)
+ * 3. External TTS fallback + friendly Vietnamese error toast (never fails silently)
+ * 4. Structured [AUDIO] console telemetry for QA verification
  */
 (function () {
   let cachedVoices = [];
   let activeAudioEl = null;
   let queueToken = 0;
+  let speakDelayTimer = null;
+  let lastCancelAt = 0;
   let audioUnlocked = false;
   let activeBtn = null;
 
+  function logAudio(engine, text, rate, voiceName, status, extra = '') {
+    try {
+      const shortTxt = String(text || '').slice(0, 40);
+      console.log(`[AUDIO] engine=${engine}, text="${shortTxt}", rate=${rate}, voice=${voiceName || 'default'}, status=${status}${extra ? ', ' + extra : ''}`);
+    } catch (e) {}
+  }
+
+  function clampRate(r) {
+    const n = Number(r);
+    if (!Number.isFinite(n)) return 0.9;
+    return Math.max(0.5, Math.min(1.5, n));
+  }
+
   function refreshVoices() {
     if (!('speechSynthesis' in window)) return [];
-    const list = window.speechSynthesis.getVoices() || [];
-    if (list.length) cachedVoices = list;
+    try {
+      const list = window.speechSynthesis.getVoices() || [];
+      if (list.length) cachedVoices = list;
+    } catch (e) {}
     return cachedVoices;
   }
 
   if ('speechSynthesis' in window) {
     refreshVoices();
-    window.speechSynthesis.onvoiceschanged = () => {
-      refreshVoices();
-      if (typeof window.renderAudioDiagnostics === 'function') window.renderAudioDiagnostics();
-    };
+    try {
+      window.speechSynthesis.addEventListener('voiceschanged', () => {
+        refreshVoices();
+        if (typeof window.renderAudioDiagnostics === 'function') window.renderAudioDiagnostics();
+      });
+    } catch (e) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        refreshVoices();
+        if (typeof window.renderAudioDiagnostics === 'function') window.renderAudioDiagnostics();
+      };
+    }
   }
 
   function getAudioEl() {
@@ -35,20 +59,15 @@
       (window._sharedTtsAudio = Object.assign(new Audio(), { referrerPolicy: 'no-referrer', preload: 'auto' }));
   }
 
+  /* Use a SEPARATE throwaway Audio instance so unlocking NEVER pauses real playback! */
   function unlockAudioGesture() {
     if (audioUnlocked) return;
     audioUnlocked = true;
     try {
-      const a = getAudioEl();
-      a.referrerPolicy = 'no-referrer';
-      a.muted = true;
-      a.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
-      const p = a.play();
-      if (p && typeof p.then === 'function') {
-        p.then(() => { a.pause(); a.muted = false; }).catch(() => { a.muted = false; });
-      } else {
-        a.muted = false;
-      }
+      const dummy = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+      dummy.muted = true;
+      const p = dummy.play();
+      if (p && typeof p.then === 'function') p.then(() => dummy.pause()).catch(() => {});
     } catch (e) {}
   }
   document.addEventListener('pointerdown', unlockAudioGesture, { once: true, passive: true });
@@ -67,6 +86,10 @@
 
   function stopAllAudio() {
     queueToken++;
+    if (speakDelayTimer) {
+      clearTimeout(speakDelayTimer);
+      speakDelayTimer = null;
+    }
     if (activeAudioEl) {
       try {
         activeAudioEl.onplay = null;
@@ -78,11 +101,15 @@
     }
     try {
       const lp = document.getElementById('listen-audio-player');
-      if (lp) lp.pause();
+      if (lp && !lp.paused) lp.pause();
     } catch (e) {}
     try {
-      if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
-        window.speechSynthesis.cancel();
+      if ('speechSynthesis' in window) {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+          lastCancelAt = Date.now();
+        }
       }
     } catch (e) {}
     setPlayingButton(null, false);
@@ -95,7 +122,7 @@
       const name = (v.name || '').toLowerCase();
       let s = 0;
       if (lang === 'zh-cn' || lang.startsWith('cmn')) s += 50;
-      else if (lang.startsWith('zh-')) s += 30;
+      else if (lang.startsWith('zh')) s += 30;
       else if (name.includes('chinese') || name.includes('mandarin') || name.includes('普通话')) s += 20;
       else return -1;
       if (name.includes('natural') || name.includes('online')) s += 30;
@@ -113,10 +140,10 @@
   function findLocalMp3(text, explicitPath = null) {
     if (explicitPath) return explicitPath;
     const clean = String(text || '').trim();
-    if (window.DATA.audioManifest && window.DATA.audioManifest[clean]) {
+    if (window.DATA && window.DATA.audioManifest && window.DATA.audioManifest[clean]) {
       return window.DATA.audioManifest[clean];
     }
-    const match = (window.DATA.listening || []).find(it => it.audioPath && it.hanzi && it.hanzi.trim() === clean);
+    const match = ((window.DATA && window.DATA.listening) || []).find(it => it.audioPath && it.hanzi && it.hanzi.trim() === clean);
     return match ? match.audioPath : null;
   }
 
@@ -139,27 +166,33 @@
     return out;
   }
 
-  function playUrlAudio(url, rate, onDone, onFail, token, btn) {
+  function playUrlAudio(url, rate, onDone, onFail, token, btn, engineLabel, text) {
     const a = getAudioEl();
     a.muted = false;
+    a.volume = 1;
     a.referrerPolicy = 'no-referrer';
     activeAudioEl = a;
+    const safeRate = clampRate(rate);
     let settled = false;
+
     const timer = setTimeout(() => {
       if (!settled && token === queueToken) {
         settled = true;
         try { a.pause(); } catch (e) {}
+        logAudio(engineLabel, text, safeRate, url, 'error', 'reason=timeout');
         onFail();
       }
-    }, 4000); // generous timeout so slower connections finish buffering
+    }, 4500);
 
     a.onplay = () => {
       settled = true;
       clearTimeout(timer);
+      logAudio(engineLabel, text, safeRate, url, 'started');
       if (token === queueToken) setPlayingButton(btn, true);
     };
     a.onended = () => {
       clearTimeout(timer);
+      logAudio(engineLabel, text, safeRate, url, 'ended');
       if (token === queueToken) {
         setPlayingButton(btn, false);
         if (onDone) onDone();
@@ -169,82 +202,46 @@
       clearTimeout(timer);
       if (!settled && token === queueToken) {
         settled = true;
+        logAudio(engineLabel, text, safeRate, url, 'error', 'reason=media_error');
         onFail();
       }
     };
 
-    a.src = url;
-    a.playbackRate = Math.max(0.6, Math.min(1.4, rate || 0.85));
-    const p = a.play();
-    if (p && typeof p.catch === 'function') {
-      p.catch(() => {
-        clearTimeout(timer);
-        if (!settled && token === queueToken) {
-          settled = true;
-          onFail();
-        }
-      });
-    }
-  }
-
-  async function tryGeminiTts(text, rate, onDone, token, btn) {
-    const proxy = (state.settings.geminiProxyUrl || '').trim().replace(/\/+$/, '');
-    const byok = (state.settings.geminiApiKey || '').trim();
-    if (!proxy && !byok) return false;
-
-    const cacheKey = `tts_v1_${text}`;
-    const cached = await idbGet('tts_cache', cacheKey);
-    if (cached && token === queueToken) {
-      playUrlAudio(cached, rate, onDone, () => {}, token, btn);
-      return true;
-    }
-
     try {
-      let dataUri = null;
-      if (proxy) {
-        const res = await fetch(`${proxy}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'tts', text })
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.audioBase64) {
-            dataUri = `data:${json.mimeType || 'audio/wav'};base64,${json.audioBase64}`;
+      a.src = url;
+      a.load();
+      a.playbackRate = safeRate;
+      const p = a.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch((err) => {
+          clearTimeout(timer);
+          if (!settled && token === queueToken) {
+            settled = true;
+            logAudio(engineLabel, text, safeRate, url, 'error', `reason=${err?.name || 'play_rejected'}`);
+            onFail();
           }
-        }
-      } else if (byok) {
-        const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': byok },
-          body: JSON.stringify({
-            model: 'gemini-3.8-flash-lite-tts',
-            input: text,
-            response_format: { type: 'audio' },
-            generation_config: { speech_config: [{ voice: 'Kore' }] }
-          })
         });
-        if (res.ok) {
-          const json = await res.json();
-          const audioStep = (json.steps || []).flatMap(s => s.content || []).find(c => c.type === 'audio' && c.data);
-          if (audioStep) {
-            dataUri = `data:${audioStep.mime_type || 'audio/wav'};base64,${audioStep.data}`;
-          }
-        }
       }
-      if (dataUri && token === queueToken) {
-        idbPut('tts_cache', cacheKey, dataUri);
-        playUrlAudio(dataUri, rate, onDone, () => {}, token, btn);
-        return true;
+    } catch (err) {
+      clearTimeout(timer);
+      if (!settled && token === queueToken) {
+        settled = true;
+        logAudio(engineLabel, text, safeRate, url, 'error', `reason=${err?.message || 'exception'}`);
+        onFail();
       }
-    } catch (e) {}
-    return false;
+    }
   }
 
   function playExternalFallback(text, rate, onDone, token, btn) {
+    if (!navigator.onLine) {
+      setPlayingButton(btn, false);
+      showToast('⚠️ Trình duyệt chưa có giọng tiếng Trung zh-CN và đang ngoại tuyến. Hãy thử Chrome/Edge hoặc cài gói giọng nói tiếng Trung.', 5000);
+      logAudio('tts', text, clampRate(rate), 'none', 'error', 'reason=offline_no_voice');
+      if (onDone) onDone();
+      return;
+    }
     const chunks = splitChunks(text, 65);
     let idx = 0;
-
     function nextChunk() {
       if (token !== queueToken) return;
       if (idx >= chunks.length) {
@@ -254,71 +251,95 @@
       }
       const seg = chunks[idx++];
       const enc = encodeURIComponent(seg);
-      const spd = rate <= 0.7 ? 2 : rate <= 0.9 ? 3 : 5;
       const urls = [
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=zh-CN&q=${enc}`,
-        `https://fanyi.baidu.com/gettts?lan=zh&text=${enc}&spd=${spd}&source=web`,
-        `https://dict.youdao.com/dictvoice?audio=${enc}&le=zh`
+        `https://dict.youdao.com/dictvoice?audio=${enc}&le=zh`,
+        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=zh-CN&q=${enc}`
       ];
       let uIdx = 0;
       function tryUrl() {
         if (token !== queueToken) return;
         if (uIdx >= urls.length) {
           setPlayingButton(btn, false);
-          showToast('Không thể phát âm trực tuyến. Hãy mở bằng Microsoft Edge (có sẵn giọng zh-CN) hoặc chạy script tạo audio MP3 cục bộ.', 4500);
+          showToast('⚠️ Trình duyệt chưa hỗ trợ giọng tiếng Trung zh-CN — hãy mở bằng Microsoft Edge / Chrome hoặc kiểm tra cài đặt gói giọng nói.', 5000);
+          logAudio('tts', text, clampRate(rate), 'external', 'error', 'reason=all_fallbacks_failed');
           if (onDone) onDone();
           return;
         }
-        playUrlAudio(urls[uIdx++], rate, nextChunk, tryUrl, token, btn);
+        playUrlAudio(urls[uIdx++], rate, nextChunk, tryUrl, token, btn, 'external', seg);
       }
       tryUrl();
     }
     nextChunk();
   }
 
-  function speakNative(text, rate, onDone, token, btn, onFail) {
-    if (!('speechSynthesis' in window)) return onFail();
+  function speakNative(text, rate, onDone, token, btn, onFail, hadActiveSpeech) {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      logAudio('tts', text, clampRate(rate), 'unsupported', 'error', 'reason=no_speechSynthesis');
+      return onFail();
+    }
+    const safeRate = clampRate(rate);
     const zhVoice = findChineseVoice();
-    try {
-      window.speechSynthesis.resume();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = zhVoice ? zhVoice.lang : 'zh-CN';
-      if (zhVoice) u.voice = zhVoice;
-      u.rate = Math.max(0.5, Math.min(1.5, rate || 0.85));
-      u.volume = 1;
-      window._currentUtterance = u;
+    const voiceName = zhVoice ? `${zhVoice.name} (${zhVoice.lang})` : 'zh-CN (system)';
 
-      let started = false;
-      const watch = setTimeout(() => {
-        if (!started && token === queueToken) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-          onFail();
-        }
-      }, 1800);
+    const fireSpeak = () => {
+      if (token !== queueToken) return;
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = zhVoice ? zhVoice.lang : 'zh-CN';
+        if (zhVoice) u.voice = zhVoice;
+        u.rate = safeRate;
+        u.pitch = 1;
+        u.volume = 1;
+        window._currentUtterance = u; // prevent GC cutting off onend
 
-      u.onstart = () => {
-        started = true;
-        clearTimeout(watch);
-        if (token === queueToken) setPlayingButton(btn, true);
-      };
-      u.onend = () => {
-        clearTimeout(watch);
-        if (token === queueToken) {
-          setPlayingButton(btn, false);
-          if (onDone) onDone();
-        }
-      };
-      u.onerror = (ev) => {
-        clearTimeout(watch);
-        if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) {
-          setPlayingButton(btn, false);
-          return;
-        }
-        if (token === queueToken) onFail();
-      };
-      window.speechSynthesis.speak(u);
-    } catch (e) {
-      onFail();
+        let started = false;
+        const watch = setTimeout(() => {
+          if (!started && token === queueToken) {
+            try { window.speechSynthesis.cancel(); } catch (e) {}
+            logAudio('tts', text, safeRate, voiceName, 'error', 'reason=start_timeout');
+            onFail();
+          }
+        }, 2200);
+
+        u.onstart = () => {
+          started = true;
+          clearTimeout(watch);
+          logAudio('tts', text, safeRate, voiceName, 'started');
+          if (token === queueToken) setPlayingButton(btn, true);
+        };
+        u.onend = () => {
+          clearTimeout(watch);
+          logAudio('tts', text, safeRate, voiceName, 'ended');
+          if (token === queueToken) {
+            setPlayingButton(btn, false);
+            if (onDone) onDone();
+          }
+        };
+        u.onerror = (ev) => {
+          clearTimeout(watch);
+          const errCode = ev?.error || 'unknown';
+          if (errCode === 'canceled' || errCode === 'interrupted') {
+            setPlayingButton(btn, false);
+            return;
+          }
+          logAudio('tts', text, safeRate, voiceName, 'error', `reason=${errCode}`);
+          if (token === queueToken) onFail();
+        };
+
+        logAudio('tts', text, safeRate, voiceName, 'queued');
+        window.speechSynthesis.speak(u);
+      } catch (err) {
+        logAudio('tts', text, safeRate, voiceName, 'error', `reason=${err?.message || 'exception'}`);
+        onFail();
+      }
+    };
+
+    // Chrome/Edge anti-deadlock: wait 60ms after cancel() before calling speak()
+    if (hadActiveSpeech) {
+      speakDelayTimer = setTimeout(fireSpeak, 60);
+    } else {
+      fireSpeak();
     }
   }
 
@@ -327,62 +348,64 @@
     if (!clean) return;
     unlockAudioGesture();
 
-    const rate = opts.rate ?? state.listeningRate ?? 0.85;
+    const rate = clampRate(opts.rate ?? (typeof state !== 'undefined' ? state.listeningRate : 0.9) ?? 0.9);
     const onDone = opts.onDone || null;
     const btn = opts.btn || null;
     const keepQueue = !!opts.keepQueue;
     const explicitPath = opts.audioPath || null;
+    const skipMp3 = !!opts.skipMp3;
 
+    const hadActiveSpeech = (('speechSynthesis' in window) && (window.speechSynthesis.speaking || window.speechSynthesis.pending))
+      || (Date.now() - lastCancelAt < 80);
     if (!keepQueue) stopAllAudio();
     const token = queueToken;
+    const mode = (typeof state !== 'undefined' && state.settings && state.settings.audioMode) || 'auto';
 
-    // 1. Local MP3 file (instant, offline-safe, works everywhere)
-    const mp3 = findLocalMp3(clean, explicitPath);
-    if (mp3) {
+    // 1. Local Offline MP3 (if explicitly passed or matched in Listening / Manifest)
+    const mp3 = skipMp3 ? null : findLocalMp3(clean, explicitPath);
+    if (mp3 && mode !== 'native') {
       playUrlAudio(
         mp3,
         rate,
         onDone,
-        () => speakAfterLocal(clean, rate, onDone, token, btn),
+        () => {
+          // Automatic fallback to native Web Speech zh-CN if MP3 fails!
+          if (token === queueToken) {
+            speakNative(clean, rate, onDone, token, btn, () => playExternalFallback(clean, rate, onDone, token, btn), false);
+          }
+        },
         token,
-        btn
+        btn,
+        'mp3',
+        clean
       );
       return;
     }
-    speakAfterLocal(clean, rate, onDone, token, btn);
-  }
 
-  function speakAfterLocal(clean, rate, onDone, token, btn) {
-    const mode = (state.settings && state.settings.audioMode) || 'auto';
-    const hasGemini = !!((state.settings.geminiProxyUrl || '').trim() || (state.settings.geminiApiKey || '').trim());
-
-    // 2. Gemini TTS (if configured)
-    if ((mode === 'gemini' || mode === 'auto') && hasGemini) {
-      tryGeminiTts(clean, rate, onDone, token, btn).then(used => {
-        if (!used && token === queueToken) {
-          runSpeechOrFallback(clean, rate, onDone, token, btn, mode);
-        }
-      });
-      return;
-    }
-    runSpeechOrFallback(clean, rate, onDone, token, btn, mode);
-  }
-
-  function runSpeechOrFallback(clean, rate, onDone, token, btn, mode) {
-    const zhVoice = findChineseVoice();
+    // 2. Online-only override
     if (mode === 'online') {
       playExternalFallback(clean, rate, onDone, token, btn);
       return;
     }
-    // 3. Synchronous native speechSynthesis inside user gesture when Chinese voice exists (or forced native)
-    if (zhVoice || mode === 'native') {
-      speakNative(clean, rate, onDone, token, btn, () => {
-        playExternalFallback(clean, rate, onDone, token, btn);
-      });
-      return;
-    }
-    // 4. External fallback when browser lacks Chinese voice
-    playExternalFallback(clean, rate, onDone, token, btn);
+
+    // 3. Direct Web Speech API (zh-CN) — synchronous/60ms inside user gesture!
+    speakNative(
+      clean,
+      rate,
+      onDone,
+      token,
+      btn,
+      () => {
+        if (mode === 'native') {
+          setPlayingButton(btn, false);
+          showToast('⚠️ Trình duyệt chưa hỗ trợ giọng tiếng Trung zh-CN — hãy thử Chrome/Edge hoặc kiểm tra cài đặt gói giọng nói.', 5000);
+          if (onDone) onDone();
+        } else {
+          playExternalFallback(clean, rate, onDone, token, btn);
+        }
+      },
+      hadActiveSpeech
+    );
   }
 
   function speakQueue(items, opts = {}) {
@@ -400,12 +423,21 @@
       const entry = list[i++];
       const text = typeof entry === 'string' ? entry : entry.zh;
       speakChinese(text, {
-        rate: opts.rate ?? state.listeningRate,
+        rate: opts.rate ?? (typeof state !== 'undefined' ? state.listeningRate : 0.9),
         keepQueue: true,
         onDone: () => { if (token === queueToken) setTimeout(next, 280); }
       });
     }
     next();
+  }
+
+  function testAudio(btn) {
+    const zhVoice = findChineseVoice();
+    const msg = zhVoice
+      ? `🔊 Đang kiểm tra loa bằng giọng ${zhVoice.name} (${zhVoice.lang})...`
+      : '🔊 Đang kiểm tra loa (zh-CN mặc định / dự phòng)...';
+    showToast(msg, 3000);
+    speakChinese('你好，欢迎来到汉语工作室！', { rate: 0.9, btn });
   }
 
   window.AudioEngine = {
@@ -414,10 +446,12 @@
     stop: stopAllAudio,
     findChineseVoice,
     refreshVoices,
+    testAudio,
     hasLocalMp3: (text) => !!findLocalMp3(text)
   };
   window.speakChinese = (text, rateOrOpts) => {
     if (typeof rateOrOpts === 'number') speakChinese(text, { rate: rateOrOpts });
     else speakChinese(text, rateOrOpts || {});
   };
+  window.speakText = window.speakChinese; // backward-compatible alias
 })();

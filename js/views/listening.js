@@ -247,14 +247,28 @@ function renderListeningDetail(list) {
     </div>
   `;
 
+  const initAp = detailEl.querySelector('#listen-audio-player');
+  if (initAp) {
+    initAp.playbackRate = Math.max(0.5, Math.min(1.5, state.listeningRate || 1));
+    initAp.loop = listenLoop;
+  }
+
   detailEl.querySelectorAll('.lst-rate-btn').forEach(b => b.onclick = () => {
-    state.listeningRate = parseFloat(b.dataset.rate);
+    state.listeningRate = Math.max(0.5, Math.min(1.5, parseFloat(b.dataset.rate) || 1));
     const ap = detailEl.querySelector('#listen-audio-player');
     if (ap) ap.playbackRate = state.listeningRate;
+    detailEl.querySelectorAll('.lst-rate-btn').forEach(btn => {
+      btn.classList.toggle('chip-active', parseFloat(btn.dataset.rate) === state.listeningRate);
+    });
     saveState();
-    renderListeningDetail(list);
   });
-  detailEl.querySelector('#lst-loop-btn').onclick = () => { listenLoop = !listenLoop; renderListeningDetail(list); };
+  detailEl.querySelector('#lst-loop-btn').onclick = () => {
+    listenLoop = !listenLoop;
+    const ap = detailEl.querySelector('#listen-audio-player');
+    if (ap) ap.loop = listenLoop;
+    const lb = detailEl.querySelector('#lst-loop-btn');
+    if (lb) lb.classList.toggle('chip-active', listenLoop);
+  };
   detailEl.querySelector('#lst-shadow-btn').onclick = () => toggleShadowRecording(() => renderListeningDetail(list));
 
   const playCurrent = (btn) => {
@@ -265,8 +279,23 @@ function renderListeningDetail(list) {
         if (!ap.paused) { ap.pause(); return; }
         window.AudioEngine.stop();
         ap.loop = listenLoop;
-        ap.playbackRate = state.listeningRate || 1;
-        ap.play().catch(() => window.AudioEngine.speak(curr.hanzi, { rate: state.listeningRate, btn }));
+        ap.playbackRate = Math.max(0.5, Math.min(1.5, state.listeningRate || 1));
+        ap.onended = () => {
+          console.log(`[AUDIO] engine=mp3, text="${curr.hanzi.slice(0, 40)}", rate=${ap.playbackRate}, voice=${curr.audioPath}, status=ended`);
+        };
+        ap.onerror = () => {
+          console.log(`[AUDIO] engine=mp3, text="${curr.hanzi.slice(0, 40)}", rate=${ap.playbackRate}, voice=${curr.audioPath}, status=error, fallback=tts`);
+          window.AudioEngine.speak(curr.hanzi, { rate: state.listeningRate, btn, skipMp3: true });
+        };
+        ap.play()
+          .then(() => {
+            console.log(`[AUDIO] engine=mp3, text="${curr.hanzi.slice(0, 40)}", rate=${ap.playbackRate}, voice=${curr.audioPath}, status=started`);
+          })
+          .catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            console.log(`[AUDIO] engine=mp3, text="${curr.hanzi.slice(0, 40)}", rate=${ap.playbackRate}, voice=${curr.audioPath}, status=error, reason=${err?.name || 'rejected'}, fallback=tts`);
+            window.AudioEngine.speak(curr.hanzi, { rate: state.listeningRate, btn, skipMp3: true });
+          });
       } else {
         window.AudioEngine.speak(curr.hanzi, {
           rate: state.listeningRate,
@@ -355,10 +384,14 @@ function renderListening() {
   const lang = getLang();
 
   const studioTabs = `
-    <div class="row-between mb-3">
+    <div class="row-between mb-3" style="flex-wrap:wrap;gap:8px">
       <div class="subtabs">
         <button class="subtab ${listenStudioTab === 'lessons' ? 'active' : ''}" data-ltab="lessons">🎧 ${lang === 'en' ? 'Listening Lab' : 'Luyện nghe'} (${(window.DATA.listening || []).length})</button>
         <button class="subtab ${listenStudioTab === 'tones' ? 'active' : ''}" data-ltab="tones">🎯 ${lang === 'en' ? 'Tone Ear Trainer' : 'Phân biệt Thanh điệu'}</button>
+      </div>
+      <div class="row" style="gap:6px">
+        <button type="button" id="lst-test-audio-btn" class="btn btn-sm btn-ghost" title="Kiểm tra nhanh loa tiếng Trung (zh-CN)">🔊 Kiểm tra loa (Test Audio)</button>
+        <button type="button" id="lst-test-mp3-btn" class="btn btn-sm btn-ghost" title="Kiểm tra file MP3 Offline (l1.mp3)">🎵 Thử MP3</button>
       </div>
     </div>
   `;
@@ -402,6 +435,8 @@ function renderListening() {
       </div>
     `;
     el.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => { window.AudioEngine.stop(); listenStudioTab = b.dataset.ltab; renderListening(); });
+    el.querySelector('#lst-test-audio-btn')?.addEventListener('click', (e) => window.AudioEngine.testAudio(e.currentTarget));
+    el.querySelector('#lst-test-mp3-btn')?.addEventListener('click', (e) => window.AudioEngine.speak('你好，我叫大卫，我是学生。', { audioPath: 'audio/l1.mp3', rate: state.listeningRate || 1, btn: e.currentTarget }));
     el.querySelector('#tone-play-btn').onclick = (e) => {
       window.AudioEngine.stop();
       window.AudioEngine.speak(targetObj.hz, { rate: 0.85, btn: e.currentTarget });
@@ -439,6 +474,8 @@ function renderListening() {
   if (!list.length) {
     el.innerHTML = studioTabs + `<div class="card" style="text-align:center;padding:42px"><h3>Không tìm thấy bài nghe phù hợp</h3><button class="btn btn-primary mt-2" id="lst-reset-filter">Hiện tất cả</button></div>`;
     el.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => { listenStudioTab = b.dataset.ltab; renderListening(); });
+  el.querySelector('#lst-test-audio-btn')?.addEventListener('click', (e) => window.AudioEngine.testAudio(e.currentTarget));
+  el.querySelector('#lst-test-mp3-btn')?.addEventListener('click', (e) => window.AudioEngine.speak('你好，我叫大卫，我是学生。', { audioPath: 'audio/l1.mp3', rate: state.listeningRate || 1, btn: e.currentTarget }));
     el.querySelector('#lst-reset-filter').onclick = () => { listenSourceFilter = 'all'; listenTopicFilter = 'all'; renderListening(); };
     return;
   }
@@ -490,6 +527,8 @@ function renderListening() {
   `;
 
   el.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => { listenStudioTab = b.dataset.ltab; renderListening(); });
+  el.querySelector('#lst-test-audio-btn')?.addEventListener('click', (e) => window.AudioEngine.testAudio(e.currentTarget));
+  el.querySelector('#lst-test-mp3-btn')?.addEventListener('click', (e) => window.AudioEngine.speak('你好，我叫大卫，我是学生。', { audioPath: 'audio/l1.mp3', rate: state.listeningRate || 1, btn: e.currentTarget }));
   el.querySelector('#lst-topic-sel').onchange = (e) => { listenTopicFilter = e.target.value; _listenListScrollTop = 0; renderListening(); };
   el.querySelector('#lst-filter-sel').onchange = (e) => { listenSourceFilter = e.target.value; _listenListScrollTop = 0; renderListening(); };
 
