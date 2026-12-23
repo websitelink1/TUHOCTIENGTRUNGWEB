@@ -335,5 +335,261 @@
       { "q": "Cấu trúc “越是危急，越要保持冷静” có nghĩa là gì?", "options": ["Càng nguy cấp càng phải giữ bình tĩnh", "Tuy nguy cấp nhưng không cần lo", "Vì bình tĩnh nên nguy cấp", "Chỉ cần bình tĩnh một chút"], "ans": 0, "exp": "越 A 越 B = càng A càng B." },
       { "q": "Từ “反转” (fǎnzhuǎn) trong review phim nghĩa là gì?", "options": ["Cú lật kèo / plot twist bất ngờ", "Tua nhanh video", "Tăng âm lượng", "Đổi phụ đề"], "ans": 0, "exp": "反转 (fǎnzhuǎn) = đảo ngược tình tiết, plot twist." }
     ]
+  },
+  {
+    "id": "vid13",
+    "youtubeId": "re6GOiJOYvE",
+    "title": "HSK 1 · 我的朋友 (My Friends · Comprehensible Input)",
+    "channel": "Mandarin Click",
+    "category": "story",
+    "hsk": 1,
+    "duration": "03:07",
+    "summaryVi": "Bài nghe HSK 1 siêu kinh điển (từng xuất hiện trên Corodomo): giới thiệu hai người bạn thân, tuổi tác, sở thích và nơi sống.",
+    "summaryZh": "HSK 1 可理解输入故事：介绍自己的两个好朋友，练习“有、是、在、喜欢”等核心句型。",
+    "grammar": [
+      { "pattern": "A + 有 + số từ + lượng từ + B", "meaning": "A có bao nhiêu B (dùng 两 trước lượng từ)", "example": "我有两个好朋友。" },
+      { "pattern": "在 + địa điểm + Động từ", "meaning": "Làm gì ở đâu", "example": "他们在北京学习汉语。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "两个", "pinyin": "liǎng ge", "vi": "hai (người/cái)", "zhDef": "数量2，放在量词“个”前面用“两”" },
+      { "hanzi": "好朋友", "pinyin": "hǎo péngyou", "vi": "bạn thân", "zhDef": "关系特别亲密的朋友" },
+      { "hanzi": "大学生", "pinyin": "dàxuéshēng", "vi": "sinh viên đại học", "zhDef": "在大学里读书的学生" },
+      { "hanzi": "一起", "pinyin": "yìqǐ", "vi": "cùng nhau", "zhDef": "共同做某件事" },
+      { "hanzi": "聊天", "pinyin": "liáotiān", "vi": "trò chuyện, tán gẫu", "zhDef": "轻松地说话交流" }
+    ],
+    "lines": [
+      { "start": 0, "end": 12, "zh": "我有两个好朋友，一个叫大卫，一个叫玛丽。", "py": "Wǒ yǒu liǎng ge hǎo péngyou, yí ge jiào Dàwèi, yí ge jiào Mǎlì.", "vi": "Tôi có hai người bạn thân, một người tên David, một người tên Mary.", "zhMean": "“两个”= 数量2；“一个……，一个……”用来分别介绍两个人。" },
+      { "start": 12, "end": 26, "zh": "他们都是大学生，今年二十岁，非常热情。", "py": "Tāmen dōu shì dàxuéshēng, jīnnián èrshí suì, fēicháng rèqíng.", "vi": "Họ đều là sinh viên đại học, năm nay 20 tuổi, vô cùng nhiệt tình.", "zhMean": "“都是”表示两人共同的身份；“岁”用来说明年龄。" },
+      { "start": 26, "end": 42, "zh": "周末的时候，我们常常一起去咖啡店聊天、看书。", "py": "Zhōumò de shíhou, wǒmen chángcháng yìqǐ qù kāfēidiàn liáotiān, kànshū.", "vi": "Vào dịp cuối tuần, chúng tôi thường cùng nhau đến quán cà phê trò chuyện và đọc sách.", "zhMean": "“……的时候”表示时间点；“常常”表示频率很高。" },
+      { "start": 42, "end": 60, "zh": "有这样的好朋友，我觉得非常高兴。", "py": "Yǒu zhèyàng de hǎo péngyou, wǒ juéde fēicháng gāoxìng.", "vi": "Có những người bạn tốt như thế, tôi cảm thấy vô cùng vui vẻ.", "zhMean": "“这样”指前面提到的情况；“觉得”表示自己的感受。" }
+    ],
+    "quiz": [
+      { "q": "Khi nói “hai người bạn” trong tiếng Trung phải dùng từ nào trước lượng từ 个?", "options": ["二个 (èr ge)", "两个 (liǎng ge)", "双个", "俩个"], "ans": 1, "exp": "Trước lượng từ luôn dùng 两 (liǎng): 两个好朋友." },
+      { "q": "“……的时候” trong câu “周末的时候” có nghĩa là gì?", "options": ["Khi / Vào lúc cuối tuần", "Sau cuối tuần", "Không có cuối tuần", "Mỗi giờ"], "ans": 0, "exp": "…的时候 = vào lúc / khi …" }
+    ]
+  },
+  {
+    "id": "vid14",
+    "youtubeId": "rbLlUXT72C4",
+    "title": "HSK 1 · 我的家 (My Home · Comprehensible Input)",
+    "channel": "Mandarin Click",
+    "category": "story",
+    "hsk": 1,
+    "duration": "03:15",
+    "summaryVi": "Tập 1 trong bộ HSK 1 Practice Bundle của Mandarin Click: miêu tả ngôi nhà, đồ vật và phương vị từ 上/下/里.",
+    "summaryZh": "HSK 1 基础故事：介绍自己的房间、家具与方位词（上面、下面、里面）。",
+    "grammar": [
+      { "pattern": "Danh từ + 上面 / 下面 / 里面 + 有 + Vật", "meaning": "Ở trên / dưới / trong ... có cái gì", "example": "桌子上面有一台电脑。" },
+      { "pattern": "A + 在 + B + 旁边", "meaning": "A ở bên cạnh B", "example": "椅子在桌子旁边。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "房间", "pinyin": "fángjiān", "vi": "căn phòng", "zhDef": "房子里面分开的各个空间" },
+      { "hanzi": "桌子", "pinyin": "zhuōzi", "vi": "cái bàn", "zhDef": "放书、电脑或吃饭用的家具" },
+      { "hanzi": "椅子", "pinyin": "yǐzi", "vi": "cái ghế", "zhDef": "人坐着休息或学习的家具" },
+      { "hanzi": "旁边", "pinyin": "pángbiān", "vi": "bên cạnh", "zhDef": "在某样东西的左边或右边" },
+      { "hanzi": "干净", "pinyin": "gānjìng", "vi": "sạch sẽ", "zhDef": "没有灰尘和垃圾，很整洁" }
+    ],
+    "lines": [
+      { "start": 0, "end": 14, "zh": "欢迎来到我的家！我的家不大，但是很干净、很舒服。", "py": "Huānyíng láidào wǒ de jiā! Wǒ de jiā bú dà, dànshì hěn gānjìng, hěn shūfu.", "vi": "Chào mừng đến nhà tôi! Nhà tôi không lớn, nhưng rất sạch sẽ và thoải mái.", "zhMean": "“欢迎来到……”是迎接客人的礼貌表达。" },
+      { "start": 14, "end": 28, "zh": "这是我的房间，桌子上面有一台电脑和几本汉语书。", "py": "Zhè shì wǒ de fángjiān, zhuōzi shàngmiàn yǒu yì tái diànnǎo hé jǐ běn Hànyǔ shū.", "vi": "Đây là phòng tôi, trên bàn có một chiếc máy tính và vài quyển sách tiếng Hán.", "zhMean": "“台”用于电脑/电视，“本”用于书，“几”表示少量（2–9）。" },
+      { "start": 28, "end": 44, "zh": "桌子旁边有一把椅子，椅子下面躺着我的小猫。", "py": "Zhuōzi pángbiān yǒu yì bǎ yǐzi, yǐzi xiàmiàn tǎng zhe wǒ de xiǎomāo.", "vi": "Bên cạnh bàn có một chiếc ghế, dưới ghế có chú mèo nhỏ đang nằm.", "zhMean": "“躺着”表示持续的状态，用“着”描述画面。" },
+      { "start": 44, "end": 60, "zh": "每天下班以后，我最喜欢在自己的房间里听音乐。", "py": "Měitiān xiàbān yǐhòu, wǒ zuì xǐhuan zài zìjǐ de fángjiān lǐ tīng yīnyuè.", "vi": "Mỗi ngày sau khi tan làm, tôi thích nhất nghe nhạc trong phòng riêng.", "zhMean": "“下班以后”指结束工作之后。" }
+    ],
+    "quiz": [
+      { "q": "Lượng từ dùng cho 电脑 (máy tính) là gì?", "options": ["台 (tái)", "本 (běn)", "杯 (bēi)", "口 (kǒu)"], "ans": 0, "exp": "一台电脑 (yì tái diànnǎo) = một chiếc máy tính." },
+      { "q": "“干净” (gānjìng) có nghĩa là gì?", "options": ["Sạch sẽ", "Yên tĩnh", "Đắt tiền", "Bận rộn"], "ans": 0, "exp": "干净 (sạch sẽ) ≠ 安静 (yên tĩnh)." }
+    ]
+  },
+  {
+    "id": "vid15",
+    "youtubeId": "Zrj1yyjEnrQ",
+    "title": "小张的故事 (1) · Slow Chinese Stories (HSK 1–2)",
+    "channel": "Mandarin Click",
+    "category": "story",
+    "hsk": 1,
+    "duration": "06:40",
+    "summaryVi": "Series truyện chậm nhiều tập cực cuốn về nhân vật Tiểu Trương — luyện nghe liền mạch cả đoạn văn không bị ngợp.",
+    "summaryZh": "连载慢速中文故事第一集，通过小张的一天学习时间、交通与工作词汇。",
+    "grammar": [
+      { "pattern": "先 + V1，再 + V2", "meaning": "Làm V1 trước, rồi mới làm V2", "example": "他先刷牙洗脸，再吃早饭。" },
+      { "pattern": "骑自行车 / 坐公交车 + 去", "meaning": "Đi đâu bằng phương tiện gì", "example": "小张每天坐地铁去公司。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "故事", "pinyin": "gùshi", "vi": "câu chuyện", "zhDef": "讲述某人经历的事情" },
+      { "hanzi": "准时", "pinyin": "zhǔnshí", "vi": "đúng giờ", "zhDef": "按照约定时间到达，不迟到" },
+      { "hanzi": "同事", "pinyin": "tóngshì", "vi": "đồng nghiệp", "zhDef": "在同一家公司一起工作的人" },
+      { "hanzi": "努力", "pinyin": "nǔlì", "vi": "nỗ lực, chăm chỉ", "zhDef": "很认真地用力去做事" },
+      { "hanzi": "打算", "pinyin": "dǎsuàn", "vi": "dự định, kế hoạch", "zhDef": "心里计划以后要做什么" }
+    ],
+    "lines": [
+      { "start": 0, "end": 15, "zh": "小张住在一个大城市里，每天早上都很准时去上班。", "py": "Xiǎo Zhāng zhù zài yí ge dà chéngshì lǐ, měitiān zǎoshang dōu hěn zhǔnshí qù shàngbān.", "vi": "Tiểu Trương sống ở một thành phố lớn, mỗi sáng đều đi làm rất đúng giờ.", "zhMean": "“小+姓”是中文里称呼年轻人的亲切方式。" },
+      { "start": 15, "end": 30, "zh": "他工作非常努力，公司的老板和同事都很喜欢他。", "py": "Tā gōngzuò fēicháng nǔlì, gōngsī de lǎobǎn hé tóngshì dōu hěn xǐhuan tā.", "vi": "Cậu ấy làm việc vô cùng chăm chỉ, sếp và đồng nghiệp công ty đều rất quý cậu.", "zhMean": "“老板”是公司负责人，“同事”是一起工作的人。" },
+      { "start": 30, "end": 46, "zh": "中午的时候，他先和同事一起吃饭，再在公园里散一会儿步。", "py": "Zhōngwǔ de shíhou, tā xiān hé tóngshì yìqǐ chīfàn, zài zài gōngyuán lǐ sàn yíhuìr bù.", "vi": "Buổi trưa, cậu ăn cơm cùng đồng nghiệp trước, rồi đi dạo một lát trong công viên.", "zhMean": "“散步”是离合词，中间可以加时间词“一会儿”：散一会儿步。" },
+      { "start": 46, "end": 62, "zh": "今年夏天，小张打算去海边旅游，好好放松一下。", "py": "Jīnnián xiàtiān, Xiǎo Zhāng dǎsuàn qù hǎibiān lǚyóu, hǎohāo fàngsōng yíxià.", "vi": "Mùa hè năm nay, Tiểu Trương dự định đi biển du lịch để thư giãn một chuyến.", "zhMean": "“放松一下”表示让紧张的心情休息恢复。" }
+    ],
+    "quiz": [
+      { "q": "Vì sao người Trung Quốc nói “散一会儿步” thay vì “散步一会儿”?", "options": ["Vì 散步 là động từ ly hợp (tách ra chèn thời lượng vào giữa)", "Vì viết nhầm thứ tự", "Vì 步 không đi với 散", "Chỉ dùng ở văn viết"], "ans": 0, "exp": "散步 (sànbù) là động từ ly hợp → 散一会儿步 (đi dạo một lát)." },
+      { "q": "“准时” (zhǔnshí) trái nghĩa với từ nào?", "options": ["迟到 (đến muộn)", "开心 (vui vẻ)", "热情 (nhiệt tình)", "便宜 (rẻ)"], "ans": 0, "exp": "准时 (đúng giờ) ↔ 迟到 (đến muộn)." }
+    ]
+  },
+  {
+    "id": "vid16",
+    "youtubeId": "-sTyh-MykiU",
+    "title": "新大头儿子和小头爸爸 · 秘密计划 (Phim hoạt hình)",
+    "channel": "成语故事",
+    "category": "cartoon",
+    "hsk": 2,
+    "duration": "75:00",
+    "summaryVi": "Phim hoạt hình điện ảnh gia đình kinh điển của Trung Quốc — giọng thoại tự nhiên, hài hước và ấm áp tình cảm cha con.",
+    "summaryZh": "中国家喻户晓的亲子动画电影，对话充满幽默与温情，适合练习家庭口语。",
+    "grammar": [
+      { "pattern": "把 + Tân ngữ + Động từ + Kết quả", "meaning": "Đưa/làm cho đối tượng đạt kết quả gì", "example": "别把秘密说出去！" },
+      { "pattern": "为了 + Mục đích，...", "meaning": "Để / Vì mục đích gì đó...", "example": "为了实现梦想，我们一起努力。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "计划", "pinyin": "jìhuà", "vi": "kế hoạch", "zhDef": "提前想好的行动方案" },
+      { "hanzi": "梦想", "pinyin": "mèngxiǎng", "vi": "ước mơ", "zhDef": "心里非常希望实现的理想" },
+      { "hanzi": "实现", "pinyin": "shíxiàn", "vi": "thực hiện, biến thành hiện thực", "zhDef": "让想法或目标真正变成现实" },
+      { "hanzi": "鼓励", "pinyin": "gǔlì", "vi": "động viên, khích lệ", "zhDef": "支持别人，让别人更有信心" },
+      { "hanzi": "信任", "pinyin": "xìnrèn", "vi": "tin tưởng", "zhDef": "相信别人不会让自己失望" }
+    ],
+    "lines": [
+      { "start": 0, "end": 16, "zh": "小头爸爸，我们两个有一个超级棒的秘密计划！", "py": "Xiǎotóu bàba, wǒmen liǎng ge yǒu yí ge chāojí bàng de mìmì jìhuà!", "vi": "Bố Đầu Nhỏ ơi, hai bố con mình có một kế hoạch bí mật siêu tuyệt vời!", "zhMean": "“超级棒”是口语常用词，意思是非常厉害、特别好。" },
+      { "start": 16, "end": 32, "zh": "答应我，在成功以前千万别把计划告诉妈妈哦。", "py": "Dāying wǒ, zài chénggōng yǐqián qiānwàn bié bǎ jìhuà gàosu māma o.", "vi": "Hứa với con nhé, trước khi thành công tuyệt đối đừng nói kế hoạch cho mẹ biết.", "zhMean": "“答应”= 同意别人的请求；“把计划告诉妈妈”是把字句。" },
+      { "start": 32, "end": 48, "zh": "不管梦想有多远，只要家人互相鼓励，就一定能实现。", "py": "Bùguǎn mèngxiǎng yǒu duō yuǎn, zhǐyào jiārén hùxiāng gǔlì, jiù yídìng néng shíxiàn.", "vi": "Bất kể ước mơ xa xôi đến đâu, chỉ cần gia đình động viên nhau thì nhất định sẽ thành hiện thực.", "zhMean": "“互相”表示彼此之间；“实现梦想”是固定搭配。" },
+      { "start": 48, "end": 65, "zh": "谢谢爸爸一直这么信任我，你是最好的爸爸！", "py": "Xièxie bàba yìzhí zhème xìnrèn wǒ, nǐ shì zuì hǎo de bàba!", "vi": "Cảm ơn bố đã luôn tin tưởng con như vậy, bố là người bố tuyệt vời nhất!", "zhMean": "“一直”表示从来没有改变过。" }
+    ],
+    "quiz": [
+      { "q": "Cụm từ cố định “thực hiện ước mơ” trong tiếng Trung là gì?", "options": ["实现梦想 (shíxiàn mèngxiǎng)", "睡觉梦想", "吃饭梦想", "忘记梦想"], "ans": 0, "exp": "实现梦想 (shíxiàn mèngxiǎng) = biến ước mơ thành hiện thực." },
+      { "q": "“超级棒” trong khẩu ngữ mang nghĩa gì?", "options": ["Siêu tuyệt vời / cực đỉnh", "Rất tệ", "Hơi mệt", "Rất chậm"], "ans": 0, "exp": "超级 (siêu) + 棒 (tuyệt vời)." }
+    ]
+  },
+  {
+    "id": "vid17",
+    "youtubeId": "4gq15RmVNNM",
+    "title": "超级飞侠 · Super Wings Chinese (Hoạt hình vui nhộn)",
+    "channel": "超级飞侠",
+    "category": "cartoon",
+    "hsk": 1,
+    "duration": "03:30",
+    "summaryVi": "Hoạt hình Đội Bay Siêu Đẳng bản tiếng Trung — nhịp điệu sôi động, câu ngắn dễ bắt âm, cực thích hợp luyện phản xạ.",
+    "summaryZh": "充满活力的中文动画，句式简短上口，适合训练听音反应和节奏感。",
+    "grammar": [
+      { "pattern": "是时候 + Động từ + 了", "meaning": "Đã đến lúc làm gì rồi", "example": "是时候出发去帮忙了！" },
+      { "pattern": "每当 + Tình huống，就...", "meaning": "Mỗi khi ..., thì ...", "example": "每当遇到困难，我们就互相帮助。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "帮忙", "pinyin": "bāngmáng", "vi": "giúp một tay", "zhDef": "在别人需要的时候提供帮助" },
+      { "hanzi": "出发", "pinyin": "chūfā", "vi": "xuất phát", "zhDef": "离开原来的地方开始行动" },
+      { "hanzi": "世界", "pinyin": "shìjiè", "vi": "thế giới", "zhDef": "地球上所有的国家和地方" },
+      { "hanzi": "准时", "pinyin": "zhǔnshí", "vi": "đúng giờ", "zhDef": "按时到达，不晚点" },
+      { "hanzi": "任务", "pinyin": "rènwu", "vi": "nhiệm vụ", "zhDef": "需要去完成的工作或目标" }
+    ],
+    "lines": [
+      { "start": 0, "end": 12, "zh": "准备好了吗？是时候叫出超级飞侠来帮忙了！", "py": "Zhǔnbèi hǎo le ma? Shì shíhou jiào chū Chāojí Fēixiá lái bāngmáng le!", "vi": "Sẵn sàng chưa nào? Đã đến lúc gọi Đội Bay Siêu Đẳng tới giúp rồi!", "zhMean": "“准备好了吗”用来确认大家做好准备；“是时候……了”= 到时间了。" },
+      { "start": 12, "end": 26, "zh": "不管在世界的哪一个角落，我们都会准时到达！", "py": "Bùguǎn zài shìjiè de nǎ yí ge jiǎoluò, wǒmen dōu huì zhǔnshí dàodá!", "vi": "Dù ở bất kỳ góc nào trên thế giới, chúng tôi đều sẽ đến đúng giờ!", "zhMean": "“角落”指很远或很偏的地方；“到达”指来到目的地。" },
+      { "start": 26, "end": 42, "zh": "遇到问题别害怕，开动脑筋一定能完成任务。", "py": "Yùdào wèntí bié hàipà, kāidòng nǎojīn yídìng néng wánchéng rènwu.", "vi": "Gặp vấn đề đừng sợ hãi, động não suy nghĩ nhất định sẽ hoàn thành nhiệm vụ.", "zhMean": "“开动脑筋”意思是认真动脑思考。" },
+      { "start": 42, "end": 58, "zh": "超级飞侠，永远准时出发，一起去探索世界吧！", "py": "Chāojí Fēixiá, yǒngyuǎn zhǔnshí chūfā, yìqǐ qù tànsuǒ shìjiè ba!", "vi": "Đội Bay Siêu Đẳng, luôn xuất phát đúng giờ, cùng đi khám phá thế giới nào!", "zhMean": "“探索”指去发现和了解未知的新事物。" }
+    ],
+    "quiz": [
+      { "q": "“是时候……了” có nghĩa là gì?", "options": ["Đã đến lúc ... rồi", "Không còn thời gian", "Hôm qua đã làm", "Rất tốn thời gian"], "ans": 0, "exp": "是时候 + V + 了 = Đã đến lúc làm gì rồi." },
+      { "q": "“完成任务” (wánchéng rènwu) nghĩa là gì?", "options": ["Hoàn thành nhiệm vụ", "Bắt đầu giờ học", "Mua vé máy bay", "Viết bài tập"], "ans": 0, "exp": "完成 (hoàn thành) + 任务 (nhiệm vụ)." }
+    ]
+  },
+  {
+    "id": "vid18",
+    "youtubeId": "TbcpnpaUwdw",
+    "title": "Slow Chinese Vlog · 跟我一起做奶茶 (Making Bubble Tea)",
+    "channel": "jiayouchinese",
+    "category": "vlog",
+    "hsk": 2,
+    "duration": "08:10",
+    "summaryVi": "Vlog tiếng Trung chậm cực dễ thương hướng dẫn tự làm trà sữa trân châu tại nhà — học động từ bếp núc & vị giác đời sống.",
+    "summaryZh": "慢速中文生活Vlog：边看制作珍珠奶茶的过程，边学习食物味道与步骤词汇。",
+    "grammar": [
+      { "pattern": "首先……，然后……，最后……", "meaning": "Đầu tiên…, sau đó…, cuối cùng… (trình bày các bước)", "example": "首先煮珍珠，然后泡红茶，最后加牛奶。" },
+      { "pattern": "自己做的 + 比 + 外面买的 + 更健康", "meaning": "Tự làm tốt cho sức khỏe hơn mua bên ngoài", "example": "自己做的奶茶比外面买的更健康。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "奶茶", "pinyin": "nǎichá", "vi": "trà sữa", "zhDef": "牛奶和茶混合做成的热门饮料" },
+      { "hanzi": "珍珠", "pinyin": "zhēnzhū", "vi": "trân châu", "zhDef": "奶茶里圆圆的、QQ的小丸子" },
+      { "hanzi": "甜", "pinyin": "tián", "vi": "ngọt", "zhDef": "像糖一样的味道" },
+      { "hanzi": "健康", "pinyin": "jiànkāng", "vi": "lành mạnh, khỏe mạnh", "zhDef": "对身体好，不生病" },
+      { "hanzi": "步骤", "pinyin": "bùzhòu", "vi": "các bước thực hiện", "zhDef": "做一件事按顺序分的几个阶段" }
+    ],
+    "lines": [
+      { "start": 0, "end": 15, "zh": "大家好！今天天气有点儿热，我想自己在家做一杯珍珠奶茶。", "py": "Dàjiā hǎo! Jīntiān tiānqì yǒudiǎnr rè, wǒ xiǎng zìjǐ zài jiā zuò yì bēi zhēnzhū nǎichá.", "vi": "Chào mọi người! Hôm nay trời hơi nóng, mình muốn tự làm một ly trà sữa trân châu ở nhà.", "zhMean": "“有点儿+形容词”表示稍微有一点，常带一点不如意的感觉。" },
+      { "start": 15, "end": 30, "zh": "首先，我们需要把红茶泡好，让茶的香味出来。", "py": "Shǒuxiān, wǒmen xūyào bǎ hóngchá pào hǎo, ràng chá de xiāngwèi chūlái.", "vi": "Đầu tiên, chúng ta cần pha hồng trà cho thật chuẩn để hương trà tỏa ra.", "zhMean": "“泡茶”指用热水冲茶叶；“首先”用于第一步。" },
+      { "start": 30, "end": 46, "zh": "然后，加入鲜牛奶和一点儿糖，搅拌均匀就可以了。", "py": "Ránhòu, jiārù xiān niúnǎi hé yìdiǎnr táng, jiǎobàn jūnyún jiù kěyǐ le.", "vi": "Sau đó, thêm sữa tươi và một chút đường, khuấy đều lên là được rồi.", "zhMean": "“搅拌均匀”指拌匀；“……就可以了”表示很简单就能完成。" },
+      { "start": 46, "end": 62, "zh": "自己做的奶茶不会太甜，不仅省钱，而且比外面买的更健康！", "py": "Zìjǐ zuò de nǎichá bú huì tài tián, bùjǐn shěngqián, érqiě bǐ wàimiàn mǎi de gèng jiànkāng!", "vi": "Trà sữa tự làm không quá ngọt, không chỉ tiết kiệm mà còn tốt cho sức khỏe hơn mua ngoài!", "zhMean": "“省钱”= 少花钱；“不仅……而且……”递进句型。" }
+    ],
+    "quiz": [
+      { "q": "Chuỗi từ nối trình tự “Đầu tiên… sau đó… cuối cùng…” là gì?", "options": ["首先…然后…最后…", "虽然…但是…", "因为…所以…", "如果…就…"], "ans": 0, "exp": "首先 (đầu tiên) → 然后 (sau đó) → 最后 (cuối cùng)." },
+      { "q": "“省钱” (shěngqián) có nghĩa là gì?", "options": ["Tiết kiệm tiền", "Hết tiền rồi", "Trả tiền mặt", "Mất ví tiền"], "ans": 0, "exp": "省 (tiết kiệm) + 钱 (tiền)." }
+    ]
+  },
+  {
+    "id": "vid19",
+    "youtubeId": "U4h59nMjb0A",
+    "title": "My Morning Routine · 每天早上的生活 (Beginner EP01)",
+    "channel": "Zhangkai Chinese",
+    "category": "vlog",
+    "hsk": 1,
+    "duration": "05:45",
+    "summaryVi": "Vlog tiếng Trung sơ cấp HSK 1 quay chân thực buổi sáng ở Trung Quốc — giọng chuẩn, chậm rãi, cực dễ nhại theo (Shadowing).",
+    "summaryZh": "初级中文生活短片：记录早晨起床、洗漱、吃早饭到出门的全过程。",
+    "grammar": [
+      { "pattern": "每天 + Thời gian + Động từ", "meaning": "Diễn tả thói quen lặp lại hằng ngày", "example": "我每天早上七点起床。" },
+      { "pattern": "一边 + V1，一边 + V2", "meaning": "Vừa làm việc này vừa làm việc kia", "example": "我一边吃早饭，一边听中文播客。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "闹钟", "pinyin": "nàozhōng", "vi": "đồng hồ báo thức", "zhDef": "早上到点会响、叫人起床的钟" },
+      { "hanzi": "刷牙", "pinyin": "shuāyá", "vi": "đánh răng", "zhDef": "早上和睡前用牙刷清洁牙齿" },
+      { "hanzi": "洗脸", "pinyin": "xǐliǎn", "vi": "rửa mặt", "zhDef": "用水把脸洗干净" },
+      { "hanzi": "早饭", "pinyin": "zǎofàn", "vi": "bữa sáng", "zhDef": "每天早晨吃的第一顿饭" },
+      { "hanzi": "出发", "pinyin": "chūfā", "vi": "lên đường, ra khỏi nhà", "zhDef": "离开家去上班或上学" }
+    ],
+    "lines": [
+      { "start": 0, "end": 14, "zh": "早上好！每天七点闹钟一响，我就马上起床。", "py": "Zǎoshang hǎo! Měitiān qī diǎn nàozhōng yì xiǎng, wǒ jiù mǎshàng qǐchuáng.", "vi": "Chào buổi sáng! Mỗi ngày 7 giờ chuông báo thức vừa reo là tôi dậy ngay.", "zhMean": "“一……就……”表示两个动作紧接着发生。" },
+      { "start": 14, "end": 28, "zh": "起床以后，我先喝一杯温水，再去刷牙、洗脸。", "py": "Qǐchuáng yǐhòu, wǒ xiān hē yì bēi wēnshuǐ, zài qù shuāyá, xǐliǎn.", "vi": "Sau khi dậy, tôi uống một ly nước ấm trước rồi mới đi đánh răng, rửa mặt.", "zhMean": "“温水”指不冷不热的暖水，对胃很好。" },
+      { "start": 28, "end": 44, "zh": "今天早饭我吃鸡蛋和面包，一边吃，一边听中文播客。", "py": "Jīntiān zǎofàn wǒ chī jīdàn hé miànbāo, yìbiān chī, yìbiān tīng Zhōngwén bōkè.", "vi": "Sáng nay tôi ăn trứng gà và bánh mì, vừa ăn vừa nghe podcast tiếng Trung.", "zhMean": "“一边……一边……”表示同时进行两个动作；“播客”= Podcast。" },
+      { "start": 44, "end": 60, "zh": "八点整，我背上书包出门，开始新的一天！", "py": "Bā diǎn zhěng, wǒ bēishang shūbāo chūmén, kāishǐ xīn de yì tiān!", "vi": "Đúng 8 giờ, tôi đeo balo ra khỏi cửa, bắt đầu một ngày mới!", "zhMean": "“八点整”指正好8:00，不多一分也不少一分。" }
+    ],
+    "quiz": [
+      { "q": "Cấu trúc “闹钟一响，我就起床” diễn tả điều gì?", "options": ["Chuông vừa reo là tôi dậy ngay (hai hành động nối tiếp lập tức)", "Chuông reo nhưng tôi không dậy", "Nếu chuông không reo", "Tôi ngủ đến trưa"], "ans": 0, "exp": "一 + V1，就 + V2 = Vừa … là liền …" },
+      { "q": "“播客” (bōkè) là từ vay mượn của từ nào?", "options": ["Podcast", "Coffee", "Pizza", "Bus"], "ans": 0, "exp": "播客 (bōkè) = Podcast." }
+    ]
+  },
+  {
+    "id": "vid20",
+    "youtubeId": "LFmGScveiwA",
+    "title": "30 Ngày Shadowing Tiếng Trung (HSK 3) · Tự tin mở miệng nói",
+    "channel": "Mr. Chinese Channel",
+    "category": "vlog",
+    "hsk": 3,
+    "duration": "10:15",
+    "summaryVi": "Thử thách 30 ngày Shadowing tiếng Trung — rèn phản xạ nói to thành tiếng, ngữ điệu tự nhiên và tư duy trực tiếp bằng tiếng Trung.",
+    "summaryZh": "30天中文影子跟读训练：通过大声模仿母语者语调，克服开口怕错的心理障碍。",
+    "grammar": [
+      { "pattern": "只有 + Điều kiện，才 + Kết quả", "meaning": "Chỉ có ... mới có thể ...", "example": "只有多开口练习，口语才能真正提高。" },
+      { "pattern": "不要害怕 + V", "meaning": "Đừng sợ làm gì", "example": "学外语不要害怕说错。" }
+    ],
+    "keyVocab": [
+      { "hanzi": "自信", "pinyin": "zìxìn", "vi": "tự tin", "zhDef": "相信自己的能力，不紧张" },
+      { "hanzi": "开口", "pinyin": "kāikǒu", "vi": "mở miệng nói", "zhDef": "勇敢地把话说出来" },
+      { "hanzi": "语调", "pinyin": "yǔdiào", "vi": "ngữ điệu", "zhDef": "说话时声音高低快慢的变化" },
+      { "hanzi": "模仿", "pinyin": "mófǎng", "vi": "bắt chước, nhại theo", "zhDef": "照着别人的发音和样子去学" },
+      { "hanzi": "进步", "pinyin": "jìnbù", "vi": "tiến bộ", "zhDef": "比以前做得更好、水平提高" }
+    ],
+    "lines": [
+      { "start": 0, "end": 16, "zh": "很多同学背了很多单词，但是真正要开口说中文时还是会紧张。", "py": "Hěn duō tóngxué bèi le hěn duō dāncí, dànshì zhēnzhèng yào kāikǒu shuō Zhōngwén shí háishi huì jǐnzhāng.", "vi": "Nhiều bạn học thuộc rất nhiều từ vựng, nhưng khi thực sự mở miệng nói tiếng Trung vẫn còn căng thẳng.", "zhMean": "“背单词”指记忆词汇；“紧张”指心里不安、放不开。" },
+      { "start": 16, "end": 34, "zh": "其实，学语言最怕的不是说错，而是不敢开口练习。", "py": "Qíshí, xué yǔyán zuì pà de bú shì shuōcuò, ér shì bù gǎn kāikǒu liànxí.", "vi": "Thực ra, điều đáng sợ nhất khi học ngoại ngữ không phải nói sai, mà là không dám mở miệng luyện tập.", "zhMean": "“不是……而是……”用来纠正观点，强调后者。" },
+      { "start": 34, "end": 52, "zh": "每天坚持十五分钟影子跟读，模仿母语者的声调和语调。", "py": "Měitiān jiānchí shíwǔ fēnzhōng yǐngzi gēndú, mófǎng mǔyǔzhě de shēngdiào hé yǔdiào.", "vi": "Mỗi ngày kiên trì 15 phút Shadowing, bắt chước thanh điệu và ngữ điệu của người bản xứ.", "zhMean": "“影子跟读”就是 Shadowing：紧跟音频大声复述。" },
+      { "start": 52, "end": 70, "zh": "只有大声说出来，你的口语才能一天比一天更流利、更自信！", "py": "Zhǐyǒu dàshēng shuō chūlái, nǐ de kǒuyǔ cái néng yì tiān bǐ yì tiān gèng liúlì, gèng zìxìn!", "vi": "Chỉ có nói to thành tiếng thì khẩu ngữ của bạn mới ngày càng lưu loát và tự tin hơn!", "zhMean": "“只有……才……”表示唯一必要条件；“一天比一天”= 每天都在变好。" }
+    ],
+    "quiz": [
+      { "q": "“不是说错，而是不敢开口” dùng cấu trúc ngữ pháp nào?", "options": ["不是 A，而是 B (Không phải A, mà là B)", "虽然 A，但是 B", "除了 A，还 B", "一边 A，一边 B"], "ans": 0, "exp": "不是…而是… dùng để phủ định vế A và khẳng định vế B." },
+      { "q": "Phương pháp “影子跟读” (yǐngzi gēndú) nghĩa là gì?", "options": ["Shadowing — nghe và nhại lại theo tốc độ người bản xứ", "Chỉ đọc thầm bằng mắt", "Chỉ chép từ vựng", "Dịch từng chữ sang tiếng Việt"], "ans": 0, "exp": "影子 (cái bóng) + 跟读 (đọc theo) = Shadowing." }
+    ]
   }
 ]

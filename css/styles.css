@@ -1345,3 +1345,11 @@ body[data-theme="dark"] .toast { background: #f1f5f9; color: #0c1018; }
   padding-right: 4px;
   position: relative;
 }
+
+/* Video Focus Mode (Theater Layout) */
+.split-layout.video-focus-mode {
+  grid-template-columns: 1fr !important;
+}
+.split-layout.video-focus-mode .vid-sidebar-card {
+  display: none;
+}
