@@ -677,37 +677,21 @@ function mountMediaPlayer(curr, lines) {
     return;
   }
 
-  host.innerHTML = `<div id="yt-player-inner"></div>${overlayHtml}`;
-
-  _ytFallbackTimer = setTimeout(() => {
-    if (_ytPlayer || !document.getElementById('yt-player-inner')) return;
-    const originParam = (location.protocol === 'http:' || location.protocol === 'https:')
-      ? `&origin=${encodeURIComponent(location.origin)}` : '';
-    const inner = document.getElementById('yt-player-inner');
-    if (inner) {
-      inner.outerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(curr.youtubeId)}?enablejsapi=1&rel=0&modestbranding=1&hl=zh-CN&cc_load_policy=1&cc_lang_pref=zh-Hans${originParam}"
-        title="Chinese Immersion Video" referrerpolicy="strict-origin-when-cross-origin"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-    }
-  }, 3500);
+  const originParam = (location.protocol === 'http:' || location.protocol === 'https:')
+    ? `&origin=${encodeURIComponent(location.origin)}` : '';
+  const ccInit = (lines && lines.length) ? 0 : 1;
+  host.innerHTML = `<iframe id="yt-player-inner" src="https://www.youtube.com/embed/${encodeURIComponent(curr.youtubeId)}?enablejsapi=1&rel=0&modestbranding=1&playsinline=1&hl=zh-CN&cc_load_policy=${ccInit}&cc_lang_pref=zh-Hans${originParam}"
+    title="Chinese Immersion Video" referrerpolicy="strict-origin-when-cross-origin"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>${overlayHtml}`;
 
   ensureYtApi(() => {
     const inner = document.getElementById('yt-player-inner');
     if (!inner || window._activeView !== 'videos' || videoPageMode !== 'player') return;
-    if (_ytFallbackTimer) { clearTimeout(_ytFallbackTimer); _ytFallbackTimer = null; }
     try {
-      const playerVars = {
-        enablejsapi: 1, rel: 0, modestbranding: 1,
-        hl: 'zh-CN', cc_load_policy: (lines && lines.length) ? 0 : 1, cc_lang_pref: 'zh-Hans', playsinline: 1
-      };
-      if (location.protocol === 'http:' || location.protocol === 'https:') playerVars.origin = location.origin;
       _ytPlayer = new window.YT.Player('yt-player-inner', {
-        videoId: curr.youtubeId, width: '100%', height: '100%', playerVars,
         events: {
           onReady: (ev) => {
             try {
-              const ifr = ev.target.getIframe();
-              if (ifr) ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
               ev.target.setPlaybackRate(videoSpeed || 1);
             } catch (e) {}
             startRealtimeSyncLoop();
