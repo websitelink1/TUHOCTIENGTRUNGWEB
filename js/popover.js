@@ -17,8 +17,9 @@
       dictIndex.set(v.hanzi, {
         hanzi: v.hanzi,
         pinyin: v.pinyin,
-        pos: v.pos || ('HSK ' + v.hsk),
+        pos: v.pos ? `${v.pos} · HSK ${v.hsk}` : `HSK ${v.hsk}`,
         meaning: v.meaning,
+        hsk: v.hsk,
         known: true
       });
       if (v.hanzi.length > maxLen) maxLen = Math.min(6, v.hanzi.length);
@@ -188,13 +189,15 @@
 
     pop.classList.remove('hidden');
     const r = target.getBoundingClientRect();
-    const pw = 284, ph = pop.offsetHeight || 180;
+    const pw = Math.min(pop.offsetWidth || 284, window.innerWidth - 20);
+    const ph = pop.offsetHeight || 180;
     let left = r.left + r.width / 2 - pw / 2;
-    left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+    left = Math.max(10, Math.min(window.innerWidth - pw - 10, left));
     let top = r.top - ph - 10;
-    if (top < 12) top = r.bottom + 10;
-    pop.style.left = `${left}px`;
-    pop.style.top = `${top}px`;
+    if (top < 10) top = r.bottom + 10;
+    top = Math.max(10, Math.min(window.innerHeight - ph - 10, top));
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
 
     // Speak the single word immediately when picked/clicked
     if (autoSpeak && window.AudioEngine) {
@@ -236,6 +239,9 @@
     clearTimeout(hideTimer);
     hideTimer = setTimeout(() => {
       document.getElementById('word-popover')?.classList.add('hidden');
+      if (activeCtx && typeof activeCtx.onHide === 'function') {
+        try { activeCtx.onHide(); } catch (e) {}
+      }
     }, 260);
   }
 
@@ -303,15 +309,25 @@
       if (activeCtx?.onToggle) activeCtx.onToggle();
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#word-popover') && !e.target.closest('.hanzi-token') && !e.target.closest('.vt-word-chip')) {
+      if (!e.target.closest('#word-popover') && !e.target.closest('.hanzi-token') && !e.target.closest('.vt-word-chip') && !e.target.closest('.vt-sb-word')) {
         pop.classList.add('hidden');
+        if (activeCtx && typeof activeCtx.onHide === 'function') {
+          try { activeCtx.onHide(); } catch (err) {}
+        }
       }
     });
   });
 
   function showForWord(anchorEl, word, ctx = {}, autoSpeak = false) {
     const dict = buildIndex();
-    const entry = dict.get(word) || { hanzi: word, pinyin: ctx.pinyin || '…', pos: 'Từ trong video', meaning: '', known: false };
+    const fallback = {
+      hanzi: word,
+      pinyin: ctx.pinyin || '…',
+      pos: ctx.pos || (ctx.hsk ? `HSK ${ctx.hsk}` : 'Từ trong video'),
+      meaning: ctx.meaning || '',
+      known: !!ctx.meaning
+    };
+    const entry = dict.get(word) || fallback;
     showPopover(anchorEl, entry, ctx, autoSpeak);
   }
 
