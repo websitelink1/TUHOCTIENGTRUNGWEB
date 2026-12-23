@@ -151,7 +151,7 @@ function renderSpeaking() {
 
     const sendReply = (zh, py, vi) => {
       chatMessages.push({ _sc: sc.id, role: 'user', zh, py, vi });
-      recordStudyActivity(1); addXp(5); saveState();
+      recordStudyActivity(1); addXp(5); if (window.Engagement) window.Engagement.trackQuest('listen', 1); saveState();
       chatTurnIdx++;
       if (sc.turns[chatTurnIdx]) {
         const nxt = sc.turns[chatTurnIdx];
@@ -210,7 +210,7 @@ function renderSpeaking() {
       try {
         const reply = await window.GeminiTutor.ask(prompt);
         aiMessages[aiMessages.length - 1] = { role: 'bot', text: reply };
-        recordStudyActivity(1); addXp(8); saveState();
+        recordStudyActivity(1); addXp(8); if (window.Engagement) window.Engagement.trackQuest('listen', 1); saveState();
       } catch (err) {
         aiMessages[aiMessages.length - 1] = { role: 'bot', text: '⚠️ Lỗi gọi Gemini: ' + err.message };
       }

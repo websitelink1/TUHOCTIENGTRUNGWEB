@@ -300,6 +300,7 @@ function renderListeningDetail(list) {
         state.listeningDone.push(curr.id);
         addXp(12);
       }
+      if (window.Engagement) window.Engagement.trackQuest('listen', 1);
       const btn = document.querySelector(`#lst-sidebar-list [data-lid="${curr.id}"] .lst-done-mark`);
       if (btn) btn.textContent = '✅';
     } else {
@@ -416,7 +417,7 @@ function renderListening() {
       const idx = parseInt(b.dataset.idx, 10);
       const ok = idx === toneTargetIdx;
       toneScore.total++;
-      if (ok) { toneScore.ok++; toneScore.streak++; addXp(8); }
+      if (ok) { toneScore.ok++; toneScore.streak++; addXp(8); if (window.Engagement) window.Engagement.trackQuest('listen', 1); }
       else { toneScore.streak = 0; addMistake({ source: 'Thanh điệu', hanzi: targetObj.hz, pinyin: targetObj.py, note: targetObj.vi }); }
       recordStudyActivity(1); playFxTone(ok); saveState();
       el.querySelectorAll('.tone-opt').forEach((ob, i) => {

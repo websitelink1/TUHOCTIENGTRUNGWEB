@@ -10,8 +10,13 @@ function renderDashboard() {
   const units = (window.DATA.syllabus && window.DATA.syllabus.units) || [];
   const nextUnit = units.find(u => !state.completedLessons.includes(u.id)) || units[0];
   const mp3Count = (window.DATA.listening || []).filter(x => x.audioPath).length;
+  const totalListening = (window.DATA.listening || []).length;
   const curatedVocab = (window.DATA.vocab || []).filter(x => x.exampleQuality === 'curated').length;
   const tplVocab = (window.DATA.vocab || []).length - curatedVocab;
+  const rankInfo = window.Engagement ? window.Engagement.getRankInfo(state.xp || 0) : null;
+  const dailyQuests = window.Engagement ? window.Engagement.getDailyQuestsStatus() : [];
+  const badgesList = window.Engagement ? window.Engagement.getBadgesStatus() : [];
+  const unlockedCount = badgesList.filter(b => b.unlocked).length;
 
   // Build current month calendar
   const now = new Date();
@@ -68,10 +73,16 @@ function renderDashboard() {
   el.innerHTML = `
     <div class="hero-banner" data-bg-char="${escapeHtml(fest.emblem || fest.char || '学')}">
       <div>
-        <div class="hero-eyebrow">${escapeHtml(fest.icon || '🎓')} ${escapeHtml(fest.name || 'Hán Ngữ Studio')} · HSK 3.0</div>
+        <div class="hero-eyebrow">
+          ${escapeHtml(fest.icon || '🎓')} ${escapeHtml(fest.name || 'Hán Ngữ Studio')} · HSK 3.0
+          ${rankInfo ? `<span style="margin-left:6px;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.2);font-weight:700">${rankInfo.cur.icon} ${escapeHtml(rankInfo.cur.name)} (${escapeHtml(rankInfo.cur.zh)}) · Lv.${rankInfo.cur.level}</span>` : ''}
+        </div>
         <h2 class="hero-title">${escapeHtml(t('dash.heroTitle'))}</h2>
         <p class="hero-desc">${escapeHtml(t('dash.heroDesc'))}</p>
         <div class="hero-actions">
+          <button id="dash-sprint-btn" class="btn btn-lg" style="background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:none;box-shadow:0 6px 18px rgba(217,119,6,0.35)">
+            ⚡ Học nhanh 5 phút (+40 XP)
+          </button>
           ${nextUnit ? `<button class="btn btn-primary btn-lg" data-goto-unit="${escapeHtml(nextUnit.id)}">
             <i data-lucide="play-circle"></i> ${escapeHtml(t('dash.nextLessonBtn'))}: ${escapeHtml(nextUnit.unitNo)}
           </button>` : ''}
@@ -117,6 +128,67 @@ function renderDashboard() {
         <div class="kpi-sub">${formatDuration(state.studySeconds)} · Goal: ${xpPct}%</div>
       </div>
     </div>
+
+    <!-- Daily Quests + Rank Progress -->
+    ${dailyQuests.length ? `
+    <div class="grid grid-2 mt-3" style="grid-template-columns: 1.35fr 1fr; align-items:stretch">
+      <div class="card">
+        <div class="row-between mb-2">
+          <div>
+            <h3 style="margin:0;font-size:0.98rem">🎯 Nhiệm vụ hôm nay</h3>
+            <p class="muted" style="margin:2px 0 0;font-size:0.74rem">Hoàn thành đều đặn mỗi ngày để nhận thưởng XP &amp; giữ phong độ</p>
+          </div>
+          <span class="badge badge-gold">${dailyQuests.filter(q => q.done).length}/${dailyQuests.length} xong</span>
+        </div>
+        <div class="stack" style="gap:8px">
+          ${dailyQuests.map(q => {
+            const pct = Math.min(100, Math.round((q.cur / q.target) * 100));
+            return `
+              <div style="padding:10px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px">
+                <div style="flex:1;min-width:0">
+                  <div class="row-between" style="font-size:0.84rem;font-weight:600;margin-bottom:5px">
+                    <span>${q.icon} ${escapeHtml(q.title)}</span>
+                    <span class="muted" style="font-size:0.74rem">${q.cur}/${q.target}</span>
+                  </div>
+                  <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+                </div>
+                ${q.claimed
+                  ? `<span class="badge badge-green">✓ Đã nhận</span>`
+                  : q.done
+                    ? `<button class="btn btn-sm btn-primary dash-claim-quest" data-qid="${escapeHtml(q.id)}">Nhận +${q.reward} XP</button>`
+                    : `<span class="badge">+${q.reward} XP</span>`}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+
+      ${rankInfo ? `
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="row-between mb-2">
+            <h3 style="margin:0;font-size:0.96rem">🎖️ Cấp bậc học viên</h3>
+            <span class="badge badge-red">Lv.${rankInfo.cur.level} / 7</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)">
+            <div style="font-size:2.1rem;line-height:1">${rankInfo.cur.icon}</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:1rem;font-weight:800">${escapeHtml(rankInfo.cur.name)} <span class="font-hanzi" style="color:var(--primary)">${escapeHtml(rankInfo.cur.zh)}</span></div>
+              <div class="muted" style="font-size:0.76rem">${rankInfo.next ? `Còn ${rankInfo.toNext} XP để lên ${rankInfo.next.icon} ${rankInfo.next.name}` : 'Bạn đã đạt danh hiệu cao nhất!'}</div>
+            </div>
+          </div>
+          <div class="progress-track mt-2"><div class="progress-fill" style="width:${rankInfo.pct}%"></div></div>
+          <div class="row-between mt-1 muted" style="font-size:0.72rem">
+            <span>Hiện tại: ${state.xp || 0} XP</span>
+            <span>${rankInfo.next ? `${rankInfo.next.minXp} XP` : 'MAX'}</span>
+          </div>
+        </div>
+        <div class="mt-2 pt-2" style="border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;font-size:0.76rem">
+          <span class="muted">⚡ Phiên học nhanh đã hoàn thành: <strong style="color:var(--text)">${state.sprintCount || 0}</strong></span>
+          <button class="chip-btn" id="dash-sprint-mini">Chạy ngay →</button>
+        </div>
+      </div>` : ''}
+    </div>` : ''}
 
     <!-- HSK 3.0 Level Progress Bars + 7-Day SRS Forecast -->
     <div class="grid grid-2 mt-3" style="grid-template-columns: 1.35fr 1fr; align-items:stretch">
@@ -194,8 +266,8 @@ function renderDashboard() {
             </button>
             <button class="list-item" data-goto-view="listening">
               <div>
-                <strong>3. Luyện nghe phản xạ (${state.listeningDone.length}/300)</strong>
-                <div class="muted">${mp3Count} bài MP3 Offline + ${300 - mp3Count} bài TTS đa giọng</div>
+                <strong>3. Luyện nghe phản xạ (${state.listeningDone.length}/${totalListening})</strong>
+                <div class="muted">${mp3Count} bài MP3 Offline + ${Math.max(0, totalListening - mp3Count)} bài TTS đa giọng</div>
               </div>
               <span class="badge">5–10p</span>
             </button>
@@ -222,7 +294,7 @@ function renderDashboard() {
             </div>
             <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
               <strong style="font-size:0.84rem">Bài nghe & Audio</strong>
-              <div class="muted">300 bài · 0 trùng lặp · ${mp3Count} MP3 Offline (chạy <code>generate_audio_gemini.py</code> để đủ 300 MP3)</div>
+              <div class="muted">${totalListening} bài · 0 trùng lặp · ${mp3Count} MP3 Offline + TTS đa giọng &amp; Tone Trainer</div>
             </div>
             <div style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
               <strong style="font-size:0.84rem">Giao tiếp & Ngữ pháp</strong>
@@ -252,7 +324,35 @@ function renderDashboard() {
         <div class="progress-track mt-1"><div class="progress-fill" style="width:${xpPct}%"></div></div>
       </div>
     </div>
+
+    ${badgesList.length ? `
+    <div class="card mt-3">
+      <div class="row-between mb-2">
+        <div>
+          <h3 style="margin:0;font-size:0.98rem">🏅 Huy hiệu thành tựu</h3>
+          <p class="muted" style="margin:2px 0 0;font-size:0.74rem">Mở khóa từng cột mốc trên hành trình chinh phục HSK 1–3</p>
+        </div>
+        <span class="badge badge-green">${unlockedCount}/${badgesList.length} đã mở</span>
+      </div>
+      <div class="badge-grid">
+        ${badgesList.map(b => `
+          <div class="ach-card ${b.unlocked ? 'unlocked' : 'locked'}">
+            <div style="font-size:1.75rem;line-height:1">${b.icon}</div>
+            <div style="font-size:0.82rem;font-weight:700;margin-top:6px">${escapeHtml(b.title)}</div>
+            <div class="muted" style="font-size:0.72rem;margin-top:2px">${escapeHtml(b.desc)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>` : ''}
   `;
+
+  el.querySelector('#dash-sprint-btn')?.addEventListener('click', () => window.Engagement?.openDailySprint());
+  el.querySelector('#dash-sprint-mini')?.addEventListener('click', () => window.Engagement?.openDailySprint());
+  el.querySelectorAll('.dash-claim-quest').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (window.Engagement?.claimQuestReward(btn.dataset.qid)) renderDashboard();
+    });
+  });
 
   el.querySelector('#dash-wish-speak')?.addEventListener('click', (e) => {
     window.AudioEngine.speak(wish.zh, { btn: e.currentTarget });

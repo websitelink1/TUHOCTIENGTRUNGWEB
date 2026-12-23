@@ -98,9 +98,15 @@ function bindShellEvents() {
   });
 
   document.getElementById('theme-toggle-btn')?.addEventListener('click', () => {
-    state.settings.theme = state.settings.theme === 'dark' ? 'light' : 'dark';
+    const order = ['light', 'sepia', 'jade', 'dark'];
+    const names = { light: 'Paper Studio', sepia: 'Warm Parchment', jade: 'Jade Tea House', dark: 'Obsidian Night' };
+    const idx = order.indexOf(state.settings.theme || 'light');
+    const next = order[(idx + 1) % order.length];
+    state.settings.theme = next;
     applyPreferences();
     saveState();
+    showToast(`🎨 Giao diện: ${names[next]}`);
+    if (window._activeView === 'settings' && typeof renderSettings === 'function') renderSettings();
   });
   document.getElementById('toggle-pinyin-btn')?.addEventListener('click', () => {
     state.settings.autoPinyin = !state.settings.autoPinyin;

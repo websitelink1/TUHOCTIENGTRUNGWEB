@@ -63,7 +63,10 @@ function defaultState() {
       geminiProxyUrl: DEFAULT_GEMINI_PROXY_URL,
       geminiApiKey: ''
     },
-    examHistory: [] // { ts, level, examNo, score, max, passed }
+    examHistory: [], // { ts, level, examNo, score, max, passed }
+    dailyQuests: null,
+    unlockedBadges: [],
+    sprintCount: 0
   };
 }
 
@@ -243,6 +246,7 @@ function srsGradeWord(id, grade) {
   state.srs[id] = { interval, ease: +ease.toFixed(2), reps, due: cur.due, lastGrade: grade };
   addXp(grade === 0 ? 2 : 6);
   recordStudyActivity(1);
+  if (window.Engagement) window.Engagement.trackQuest('vocab', 1);
   saveState();
 }
 
@@ -400,7 +404,8 @@ function playFxTone(ok = true) {
 
 /* ---- Apply Preferences & Update Shell ---- */
 function applyPreferences() {
-  const theme = state.settings.theme === 'dark' ? 'dark' : 'light';
+  const allowed = ['light', 'dark', 'jade', 'sepia'];
+  const theme = allowed.includes(state.settings.theme) ? state.settings.theme : 'light';
   document.body.setAttribute('data-theme', theme);
   const scale = Number(state.settings.hanziScale) || 1;
   document.documentElement.style.setProperty('--hanzi-scale', String(scale));

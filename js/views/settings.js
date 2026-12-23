@@ -15,12 +15,26 @@ function renderSettings() {
         <div class="card">
           <h3 style="margin:0 0 12px;font-size:1rem">⚙️ Tùy chọn học tập & Giao diện</h3>
           <div class="stack">
-            <div class="row-between">
-              <label for="st-theme" style="font-size:0.86rem">Chế độ màu</label>
-              <select id="st-theme" class="select" style="width:160px">
-                <option value="light" ${state.settings.theme === 'light' ? 'selected' : ''}>Sáng (Paper)</option>
-                <option value="dark" ${state.settings.theme === 'dark' ? 'selected' : ''}>Tối (Obsidian)</option>
-              </select>
+            <div>
+              <div style="font-size:0.86rem;font-weight:600;margin-bottom:8px">🎨 Bộ giao diện học tập (4 phong cách)</div>
+              <div class="grid grid-2" style="gap:8px">
+                ${[
+                  { id: 'light', name: 'Paper Studio',  sub: 'Sáng sắc nét',      swatches: ['#f8f9fb', '#c81e1e', '#0f766e'] },
+                  { id: 'dark',  name: 'Obsidian Night',sub: 'Tối dịu mắt đêm',   swatches: ['#0b0f17', '#ef4444', '#14b8a6'] },
+                  { id: 'jade',  name: 'Jade Tea House',sub: 'Trà đạo ngọc bích', swatches: ['#edf4f1', '#0f766e', '#b45309'] },
+                  { id: 'sepia', name: 'Warm Parchment',sub: 'Giấy sách cổ điển', swatches: ['#f6f0e4', '#9a3412', '#15803d'] }
+                ].map(th => `
+                  <button type="button" class="list-item st-theme-card ${state.settings.theme === th.id ? 'active' : ''}" data-theme-pick="${th.id}" style="padding:10px 12px">
+                    <div style="text-align:left">
+                      <div style="font-size:0.84rem;font-weight:700">${th.name}</div>
+                      <div class="muted" style="font-size:0.72rem">${th.sub}</div>
+                    </div>
+                    <div style="display:flex;gap:4px">
+                      ${th.swatches.map(c => `<span style="width:14px;height:14px;border-radius:999px;background:${c};border:1px solid rgba(0,0,0,0.18)"></span>`).join('')}
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
             </div>
             <div class="row-between">
               <label for="st-goal" style="font-size:0.86rem">Mục tiêu XP mỗi ngày</label>
@@ -114,7 +128,13 @@ function renderSettings() {
     </div>
   `;
 
-  el.querySelector('#st-theme').onchange = (e) => { state.settings.theme = e.target.value; applyPreferences(); saveState(); };
+  el.querySelectorAll('.st-theme-card').forEach(btn => btn.onclick = () => {
+    state.settings.theme = btn.dataset.themePick;
+    applyPreferences();
+    saveState();
+    renderSettings();
+    showToast('Đã đổi giao diện: ' + btn.querySelector('div > div').textContent);
+  });
   el.querySelector('#st-goal').onchange = (e) => { state.settings.dailyGoal = parseInt(e.target.value, 10) || 100; saveState(); };
   el.querySelector('#st-scale').onchange = (e) => { state.settings.hanziScale = parseFloat(e.target.value) || 1; applyPreferences(); saveState(); };
   el.querySelector('#st-lang').onchange = (e) => { state.settings.uiLang = e.target.value; applyPreferences(); saveState(); renderSettings(); };
