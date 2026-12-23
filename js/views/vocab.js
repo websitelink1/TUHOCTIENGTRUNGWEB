@@ -185,7 +185,7 @@ function renderVocab() {
       bodyHtml = `
         <div class="fc-stage">
           <div class="row-between mb-1">
-            <span class="muted" style="font-size:0.78rem">Thẻ <strong>${fcIndex + 1} / ${fcQueue.length}</strong> · <code>Space</code> lật · <code>R</code> nghe · <code>W</code> viết · <code>1–4</code> chấm SRS</span>
+            <span class="muted" style="font-size:0.78rem">Thẻ <strong>${fcIndex + 1} / ${fcQueue.length}</strong> · <code>Space</code> lật · <code>R</code> nghe từ · <code>E</code> nghe ví dụ · <code>W</code> viết · <code>1–4</code> SRS</span>
             <span class="badge ${card.hsk === 1 ? 'badge-green' : card.hsk === 2 ? 'badge-gold' : 'badge-red'}">HSK ${card.hsk} · ${escapeHtml(card.topic || '')}</span>
           </div>
           <div class="progress-track mb-2" style="height:5px"><div class="progress-fill" style="width:${pctDone}%"></div></div>
@@ -214,14 +214,17 @@ function renderVocab() {
               <div class="fc-face fc-back">
                 <div class="row-between">
                   <span class="badge badge-green">${hzHtml} · ${pyHtml}</span>
-                  <button type="button" id="fc-speak-ex" class="btn btn-sm btn-ghost">🔊 Nghe ví dụ</button>
+                  <div class="row" style="gap:6px">
+                    <button type="button" id="fc-speak-word-back" class="btn btn-sm btn-ghost" title="Nghe từ đơn (R)">🔊 Từ</button>
+                    <button type="button" id="fc-speak-ex" class="btn btn-sm btn-primary" title="Nghe câu ví dụ (E)">🔊 Nghe ví dụ</button>
+                  </div>
                 </div>
                 <div style="margin:8px 0">
                   <div class="fc-meaning">${escapeHtml(card.meaning)}</div>
                 </div>
                 <div class="fc-example-box">
                   <div class="row-between mb-1">
-                    <span class="muted" style="font-size:0.7rem;font-weight:700">VÍ DỤ (Rê chuột/chạm từng chữ để tra & lưu ⭐)</span>
+                    <span class="muted" style="font-size:0.7rem;font-weight:700">VÍ DỤ (Rê chuột dịch VI/EN · Bấm từng chữ để nghe 🔊 & lưu ⭐)</span>
                     ${isTpl ? '<span class="badge badge-gold">mẫu</span>' : '<span class="badge badge-green">chuẩn</span>'}
                   </div>
                   <div id="fc-ex-hanzi" class="fc-ex-hanzi"></div>
@@ -310,18 +313,23 @@ function renderVocab() {
                     <td>${state.settings.showMeaning !== false ? escapeHtml(v.meaning) : '<span class="muted">•••</span>'} ${v.exampleQuality === 'template' ? '<span class="badge badge-gold">mẫu</span>' : ''}</td>
                     <td><span class="badge">HSK ${v.hsk}</span> <span class="muted" style="font-size:0.74rem">${escapeHtml(v.topic || '')}</span></td>
                     <td>${st}</td>
-                    <td><button class="icon-btn-sm vc-speak-row" data-speak="${escapeHtml(v.hanzi)}" title="Nghe">🔊</button></td>
+                    <td>
+                      <div class="row" style="gap:4px;flex-wrap:nowrap">
+                        <button class="icon-btn-sm vc-speak-row" data-speak="${escapeHtml(v.hanzi)}" title="Nghe từ đơn">🔊</button>
+                        <button class="btn btn-sm btn-ghost vc-speak-row" data-speak="${escapeHtml(v.exHanzi || v.hanzi)}" title="Nghe câu ví dụ" style="padding:4px 8px;font-size:0.72rem">▶ Ví dụ</button>
+                      </div>
+                    </td>
                   </tr>
                   ${exp ? `
                     <tr style="background:var(--surface-2)">
                       <td colspan="6" style="padding:12px 16px">
                         <div class="row-between">
                           <div>
-                            <div class="font-hanzi" style="font-size:1.08rem;font-weight:600">${escapeHtml(v.exHanzi || v.hanzi)}</div>
-                            <div style="font-size:0.82rem;color:var(--primary)">${escapeHtml(v.exPinyin || '')}</div>
+                            <div class="font-hanzi vc-list-ex-tokens" data-vid="${escapeHtml(v.id)}" style="font-size:1.12rem;font-weight:600"></div>
+                            <div style="font-size:0.82rem;color:var(--primary);margin-top:3px">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(v.exPinyin || '') : escapeHtml(v.exPinyin || '')}</div>
                             <div class="muted">${escapeHtml(v.exVi || '')}</div>
                           </div>
-                          <button class="btn btn-sm btn-ghost vc-speak-row" data-speak="${escapeHtml(v.exHanzi || v.hanzi)}">🔊 Nghe ví dụ</button>
+                          <button class="btn btn-sm btn-primary vc-speak-row" data-speak="${escapeHtml(v.exHanzi || v.hanzi)}">🔊 Nghe ví dụ</button>
                         </div>
                       </td>
                     </tr>` : ''}
@@ -501,6 +509,7 @@ function renderVocab() {
     };
     el.querySelector('#fc-flip-btn').onclick = () => { fcFlipped = !fcFlipped; fcEl.classList.toggle('flipped', fcFlipped); };
     el.querySelector('#fc-speak-front').onclick = (e) => { e.stopPropagation(); window.AudioEngine.speak(card.hanzi, { btn: e.currentTarget }); };
+    el.querySelector('#fc-speak-word-back')?.addEventListener('click', (e) => { e.stopPropagation(); window.AudioEngine.speak(card.hanzi, { btn: e.currentTarget }); });
     el.querySelector('#fc-speak-ex').onclick = (e) => { e.stopPropagation(); window.AudioEngine.speak(card.exHanzi || card.hanzi, { btn: e.currentTarget }); };
     el.querySelector('#fc-toggle-pad').onclick = (e) => { e.stopPropagation(); fcShowPad = !fcShowPad; renderVocab(); };
     el.querySelector('#fc-note-toggle').onclick = () => { fcShowNote = !fcShowNote; renderVocab(); };
@@ -543,6 +552,13 @@ function renderVocab() {
     renderVocab();
   });
   el.querySelectorAll('.vc-speak-row').forEach(b => b.onclick = (e) => { e.stopPropagation(); window.AudioEngine.speak(b.dataset.speak, { btn: e.currentTarget }); });
+  // Tokenize expanded Word List examples for bilingual hover + click-to-pronounce!
+  el.querySelectorAll('.vc-list-ex-tokens').forEach(box => {
+    const vObj = (window.DATA.vocab || []).find(x => x.id === box.dataset.vid) || (state.customVocab || []).find(x => x.id === box.dataset.vid);
+    if (vObj && window.WordPopover) {
+      window.WordPopover.renderTokenized(box, vObj.exHanzi || vObj.hanzi, { hsk: vObj.hsk, exHanzi: vObj.exHanzi, exPinyin: vObj.exPinyin, exVi: vObj.exVi });
+    }
+  });
 
   // Matching pairs handlers
   el.querySelector('#mp-restart')?.addEventListener('click', () => { startMatchRound(); renderVocab(); });
@@ -659,6 +675,7 @@ document.addEventListener('keydown', (e) => {
   if (!card) return;
   if (e.code === 'Space') { e.preventDefault(); fcFlipped = !fcFlipped; document.getElementById('fc-card-el')?.classList.toggle('flipped', fcFlipped); }
   else if (e.key.toLowerCase() === 'r') { window.AudioEngine.speak(card.hanzi); }
+  else if (e.key.toLowerCase() === 'e') { window.AudioEngine.speak(card.exHanzi || card.hanzi); }
   else if (e.key.toLowerCase() === 'w') { fcShowPad = !fcShowPad; renderVocab(); }
   else if (e.key === 'ArrowRight') { fcIndex = (fcIndex + 1) % fcQueue.length; fcFlipped = false; fcPadCharIdx = 0; renderVocab(); }
   else if (e.key === 'ArrowLeft') { fcIndex = (fcIndex - 1 + fcQueue.length) % fcQueue.length; fcFlipped = false; fcPadCharIdx = 0; renderVocab(); }

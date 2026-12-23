@@ -1010,7 +1010,8 @@ body[data-theme="dark"] .tone-5 { color: #94a3b8; }
 .wp-hanzi { font-size: 1.65rem; font-weight: 700; }
 .wp-pinyin { font-size: 0.8rem; font-weight: 700; color: var(--primary); }
 .wp-pos { display: inline-block; margin-top: 2px; font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 6px; background: var(--bg-soft); color: var(--text-2); }
-.wp-meaning { font-size: 0.84rem; color: var(--text); margin: 10px 0 12px; font-weight: 500; }
+.wp-meaning { font-size: 0.84rem; color: var(--text); margin: 10px 0 4px; font-weight: 600; }
+.wp-meaning-en { font-size: 0.78rem; color: var(--text-2); margin: 0 0 12px; font-weight: 500; }
 
 .modal { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 18px; }
 .modal-backdrop { position: absolute; inset: 0; background: rgba(12, 16, 24, 0.58); backdrop-filter: blur(4px); }
