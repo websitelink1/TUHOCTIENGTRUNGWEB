@@ -210,6 +210,13 @@
   <!-- Single Shared Audio Element (gesture unlocked, no-referrer) -->
   <audio id="tts-audio-el" referrerpolicy="no-referrer" preload="auto" class="hidden"></audio>
 
+  <!-- Standalone Floating Gemini AI Tutor (Ask Anytime) -->
+  <button id="ai-fab" class="ai-fab" title="Hỏi Gia sư AI Hán Ngữ bất cứ lúc nào" aria-label="Mở Gia sư AI">
+    <span>✨</span>
+    <span class="ai-fab-label">Hỏi AI</span>
+  </button>
+  <aside id="ai-drawer" class="ai-drawer hidden" aria-label="Gia sư AI Hán Ngữ"></aside>
+
   <!-- Toast -->
   <div id="toast" class="toast hidden" role="status" aria-live="polite">
     <span id="toast-msg"></span>
@@ -223,6 +230,7 @@
   <script src="js/cloud.js"></script>
   <script src="js/themes.js"></script>
   <script src="js/popover.js"></script>
+  <script src="js/ai.js"></script>
   <script src="js/views/dashboard.js"></script>
   <script src="js/views/syllabus.js"></script>
   <script src="js/views/vocab.js"></script>

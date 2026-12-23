@@ -174,35 +174,29 @@ function renderSpeaking() {
       else sendReply(val, val, 'Tin nhắn Pinyin tự soạn');
     };
   } else {
-    const hasGemini = !!((state.settings.geminiProxyUrl || '').trim() || (state.settings.geminiApiKey || '').trim());
+    const hasGemini = window.GeminiTutor ? window.GeminiTutor.isConnected() : false;
     el.innerHTML = tabs + `
       <div class="card" style="max-width:780px;margin:0 auto">
         <div class="row-between mb-2">
           <div>
             <h2 style="margin:0;font-size:1.2rem">✨ AI Gia sư tiếng Trung (Gemini)</h2>
-            <p class="muted" style="margin:2px 0 0">Hỏi đáp, luyện chat Pinyin, sửa lỗi ngữ pháp tiếng Trung tự động bằng <code>gemini-4-hydrogen</code></p>
+            <p class="muted" style="margin:2px 0 0">Hỏi đáp, luyện chat Pinyin, sửa lỗi ngữ pháp tiếng Trung bất cứ lúc nào</p>
           </div>
-          <span class="badge ${hasGemini ? 'badge-green' : 'badge-gold'}">${hasGemini ? 'Đã kết nối Gemini' : 'Chưa cấu hình khóa'}</span>
+          <span class="badge ${hasGemini ? 'badge-green' : 'badge-gold'}">${hasGemini ? 'Đã kết nối Gemini' : 'Tra cứu thông minh'}</span>
         </div>
-        ${!hasGemini ? `
-          <div class="feedback-box" style="background:var(--gold-soft);border-color:color-mix(in srgb,var(--gold) 30%,transparent);margin-bottom:12px">
-            Để đảm bảo bảo mật trên GitHub Pages, khóa API không được gắn cứng vào trang web. Hãy mở <strong>Cài đặt → Cấu hình Gemini AI</strong> để nhập URL Supabase Edge Function (khuyên dùng) hoặc khóa Gemini cá nhân.
-            <button class="btn btn-sm btn-primary mt-2" id="ai-goto-settings">Mở Cài đặt ngay</button>
-          </div>` : ''}
         <div id="ai-chat-box" class="chat-box">
           ${aiMessages.map(m => `
             <div class="chat-bubble ${m.role}" style="white-space:pre-wrap">${escapeHtml(m.text)}</div>
           `).join('')}
         </div>
         <form id="ai-form" class="row mt-2">
-          <input id="ai-input" class="input" style="flex:1" placeholder="Nhắn tiếng Trung, Pinyin hoặc hỏi ngữ pháp..." ${!hasGemini ? 'disabled' : ''} />
-          <button class="btn btn-primary" type="submit" ${!hasGemini ? 'disabled' : ''}>Gửi</button>
+          <input id="ai-input" class="input" style="flex:1" placeholder="Nhắn tiếng Trung, Pinyin hoặc hỏi ngữ pháp..." />
+          <button class="btn btn-primary" type="submit">Gửi</button>
         </form>
       </div>
     `;
     const box = el.querySelector('#ai-chat-box');
     if (box) box.scrollTop = box.scrollHeight;
-    el.querySelector('#ai-goto-settings')?.addEventListener('click', () => navigateTo('settings'));
     el.querySelector('#ai-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const inp = el.querySelector('#ai-input');
@@ -213,7 +207,7 @@ function renderSpeaking() {
       aiMessages.push({ role: 'bot', text: 'Đang suy nghĩ...' });
       renderSpeaking();
       try {
-        const reply = await callGeminiTutor(prompt);
+        const reply = await window.GeminiTutor.ask(prompt);
         aiMessages[aiMessages.length - 1] = { role: 'bot', text: reply };
         recordStudyActivity(1); addXp(8); saveState();
       } catch (err) {
@@ -225,36 +219,4 @@ function renderSpeaking() {
 
   el.querySelectorAll('[data-smode]').forEach(b => b.onclick = () => { spkMode = b.dataset.smode; renderSpeaking(); });
   if (window.lucide) lucide.createIcons();
-}
-
-async function callGeminiTutor(userMessage) {
-  const sysPrompt = 'Bạn là giáo viên tiếng Trung chuyên dạy người Việt (mục tiêu HSK 1-3, giao tiếp & gõ Pinyin). Luôn trả lời ngắn gọn, thân thiện theo cấu trúc: 1) Phản hồi tiếng Trung + Pinyin + Nghĩa Việt. 2) Nếu người học sai ngữ pháp/từ vựng, sửa nhẹ nhàng và giải thích ngắn gọn bằng tiếng Việt.';
-  const proxy = (state.settings.geminiProxyUrl || '').trim().replace(/\/+$/, '');
-  const byok = (state.settings.geminiApiKey || '').trim();
-  if (proxy) {
-    const res = await fetch(proxy, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'tutor', message: userMessage, systemInstruction: sysPrompt })
-    });
-    if (!res.ok) throw new Error(`Proxy HTTP ${res.status}`);
-    const data = await res.json();
-    return data.text || 'Không có phản hồi.';
-  }
-  if (byok) {
-    const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': byok },
-      body: JSON.stringify({
-        model: 'gemini-4-hydrogen',
-        system_instruction: sysPrompt,
-        input: userMessage
-      })
-    });
-    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
-    const data = await res.json();
-    const txt = (data.steps || []).filter(s => s.type === 'model_output').flatMap(s => s.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
-    return txt || 'Không nhận được nội dung.';
-  }
-  throw new Error('Chưa cấu hình Gemini.');
 }

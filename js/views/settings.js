@@ -81,22 +81,6 @@ function renderSettings() {
             <button id="st-test-mp3" class="btn btn-sm btn-accent">🎵 Nghe thử MP3 (l1.mp3)</button>
           </div>
         </div>
-
-        <div class="card">
-          <h3 style="margin:0 0 8px;font-size:1rem">✨ Cấu hình Gemini AI Tutor & TTS (Tùy chọn)</h3>
-          <p class="muted" style="margin:0 0 10px">Khóa API không được gắn cứng vào mã nguồn GitHub Pages. Dùng Supabase Edge Function URL (bảo mật tuyệt đối — xem <code>supabase/functions/gemini-tutor/index.ts</code>) hoặc khóa cá nhân lưu cục bộ trên trình duyệt này.</p>
-          <div class="stack">
-            <div>
-              <label class="muted">Edge Function Proxy URL (Khuyên dùng)</label>
-              <input id="st-gemini-proxy" class="input mt-1" placeholder="https://xxxx.supabase.co/functions/v1/gemini-tutor" value="${escapeHtml(state.settings.geminiProxyUrl || '')}" />
-            </div>
-            <div>
-              <label class="muted">Hoặc Gemini API Key cá nhân (chỉ lưu localStorage máy bạn)</label>
-              <input id="st-gemini-key" type="password" class="input mt-1" placeholder="AIza..." value="${escapeHtml(state.settings.geminiApiKey || '')}" />
-            </div>
-            <button id="st-save-gemini" class="btn btn-sm btn-primary">Lưu cấu hình Gemini</button>
-          </div>
-        </div>
       </div>
 
       <div class="stack">
@@ -141,12 +125,6 @@ function renderSettings() {
   el.querySelector('#st-audio-mode').onchange = (e) => { state.settings.audioMode = e.target.value; saveState(); showToast('Đã cập nhật chế độ phát âm.'); };
   el.querySelector('#st-test-tts').onclick = (e) => window.AudioEngine.speak('你好，欢迎来到汉语音工作室！', { btn: e.currentTarget });
   el.querySelector('#st-test-mp3').onclick = (e) => window.AudioEngine.speak('你好，我叫大卫，我是学生。', { audioPath: 'audio/l1.mp3', btn: e.currentTarget });
-  el.querySelector('#st-save-gemini').onclick = () => {
-    state.settings.geminiProxyUrl = el.querySelector('#st-gemini-proxy').value.trim();
-    state.settings.geminiApiKey = el.querySelector('#st-gemini-key').value.trim();
-    saveState();
-    showToast('Đã lưu cấu hình Gemini AI!');
-  };
   el.querySelectorAll('[data-fest]').forEach(b => b.onclick = () => {
     state.settings.festivalTheme = b.dataset.fest;
     applyPreferences();
