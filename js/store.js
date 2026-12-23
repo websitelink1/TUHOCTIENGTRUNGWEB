@@ -42,6 +42,7 @@ function defaultState() {
     listeningDone: [],
     videosDone: [],
     customVideos: [],
+    customSubtitles: {}, // videoId -> parsed timed lines from .srt/.vtt
     mistakes: [],         // { id, source, hanzi, pinyin, note, ts }
     examBestScores: {},   // "1_1" -> { score, max, pct, ts }
     customVocab: [],      // saved external words from hover popover

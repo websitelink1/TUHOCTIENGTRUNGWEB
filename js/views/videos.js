@@ -1,4 +1,4 @@
-/* ==================== VIDEO IMMERSION STUDIO (CARTOONS, STORIES & MOVIE RECAPS) ==================== */
+/* ==================== VIDEO IMMERSION STUDIO (REAL-TIME SYNCED SUBTITLES + SRT/VTT) ==================== */
 let activeVideoId = 'vid1';
 let videoCatFilter = 'all'; // all | cartoon | story | movie_recap | custom
 let videoShowHanzi = true;
@@ -6,24 +6,39 @@ let videoShowPinyin = true;
 let videoShowVi = true;
 let videoShowZhMean = true;
 let videoSpeed = 1;
+let videoAutoScroll = true;
+let videoSyncOffset = 0; // seconds (-5 .. +5)
 let videoLoopLineIdx = -1;
 let videoActiveLineIdx = -1;
+let videoIsPlaying = false;
 let videoListScrollTop = 0;
 let videoQuizAnswers = {}; // videoId -> { qIdx: optIdx }
 let videoShowAddForm = false;
+let videoShowSrtBox = false;
 
 let _ytPlayer = null;
 let _ytApiLoading = false;
 let _ytReadyCbs = [];
 let _videoSyncTimer = null;
+let _ytFallbackTimer = null;
+let _activeLinesRef = [];
 
 function stopVideoSync() {
   if (_videoSyncTimer) { clearInterval(_videoSyncTimer); _videoSyncTimer = null; }
+  if (_ytFallbackTimer) { clearTimeout(_ytFallbackTimer); _ytFallbackTimer = null; }
+  videoIsPlaying = false;
   try {
     if (_ytPlayer && typeof _ytPlayer.pauseVideo === 'function') _ytPlayer.pauseVideo();
   } catch (e) {}
 }
 window.stopVideoSync = stopVideoSync;
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(sec || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
 
 function extractYoutubeId(input) {
   const s = String(input || '').trim();
@@ -40,6 +55,59 @@ function extractYoutubeId(input) {
     if (m) return m[1];
   }
   return '';
+}
+
+function parseTimecodeToSec(tc) {
+  const clean = String(tc || '').trim().replace(',', '.');
+  const parts = clean.split(':').map(Number);
+  if (parts.some(isNaN)) return 0;
+  if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  if (parts.length === 2) return parts[0] * 60 + parts[1];
+  return parts[0] || 0;
+}
+
+function parseSrtOrVtt(rawText) {
+  const text = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();
+  if (!text) return [];
+  const blocks = text.split(/\n{2,}/);
+  const out = [];
+  const tcRe = /(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)\s*-->\s*(\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?)/;
+
+  for (const blk of blocks) {
+    const rows = blk.split('\n').map(r => r.trim()).filter(Boolean);
+    const tcIdx = rows.findIndex(r => tcRe.test(r));
+    if (tcIdx !== -1) {
+      const m = rows[tcIdx].match(tcRe);
+      const start = parseTimecodeToSec(m[1]);
+      const end = Math.max(start + 1, parseTimecodeToSec(m[2]));
+      const body = rows.slice(tcIdx + 1).map(r => r.replace(/<[^>]+>/g, '').trim()).filter(Boolean);
+      if (!body.length) continue;
+      out.push({
+        start: Math.round(start * 10) / 10,
+        end: Math.round(end * 10) / 10,
+        zh: body[0],
+        py: body[1] && /[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(body[1]) ? body[1] : '',
+        vi: body[2] || (body[1] && !/[a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(body[1]) ? body[1] : ''),
+        zhMean: body[3] || ''
+      });
+    }
+  }
+  if (out.length) return out;
+
+  // Fallback: simple timestamped lines "00:12 你好" or "1:05 你好 | Nǐ hǎo | Xin chào"
+  const simpleRe = /^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s+(.+)$/;
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  for (const line of lines) {
+    const m = line.match(simpleRe);
+    if (!m) continue;
+    const start = parseTimecodeToSec(m[1]);
+    const parts = m[2].split('|').map(p => p.trim());
+    out.push({ start, end: start + 6, zh: parts[0] || '', py: parts[1] || '', vi: parts[2] || '', zhMean: parts[3] || '' });
+  }
+  for (let i = 0; i < out.length - 1; i++) {
+    if (out[i + 1].start > out[i].start) out[i].end = out[i + 1].start;
+  }
+  return out;
 }
 
 function ensureYtApi(cb) {
@@ -74,68 +142,191 @@ function getFilteredVideos() {
   return list;
 }
 
+function getEffectiveLines(video) {
+  const customSubs = (state.customSubtitles && state.customSubtitles[video.id]) || null;
+  return (Array.isArray(customSubs) && customSubs.length) ? customSubs : (video.lines || []);
+}
+
+function updateLiveCaptionDock(curTime, totalDur) {
+  const dock = document.getElementById('vid-live-caption');
+  if (!dock) return;
+  const lines = _activeLinesRef || [];
+  const adjTime = Math.max(0, (curTime || 0) + (videoSyncOffset || 0));
+
+  // Find active line
+  let idx = lines.findIndex(l => adjTime >= l.start && adjTime < (l.end || l.start + 10));
+  if (idx === -1 && lines.length && adjTime < lines[0].start) idx = -1;
+
+  // Update clock & play indicator smoothly every tick
+  const clockEl = document.getElementById('vid-live-clock');
+  if (clockEl) clockEl.textContent = `${formatClock(curTime)} / ${formatClock(totalDur || (lines.length ? lines[lines.length - 1].end : 0))}`;
+
+  const statusEl = document.getElementById('vid-live-status');
+  if (statusEl) {
+    statusEl.innerHTML = videoIsPlaying
+      ? '<span class="live-dot"></span> ĐANG CHẠY ĐỒNG BỘ'
+      : '⏸ Tạm dừng · Bấm Play để phụ đề tự chạy';
+  }
+
+  // Update live progress bar within current line
+  const progEl = document.getElementById('vid-live-prog');
+  if (progEl) {
+    if (idx >= 0 && lines[idx]) {
+      const ln = lines[idx];
+      const dur = Math.max(0.5, (ln.end || ln.start + 8) - ln.start);
+      const pct = Math.min(100, Math.max(0, Math.round(((adjTime - ln.start) / dur) * 100)));
+      progEl.style.width = `${pct}%`;
+    } else {
+      progEl.style.width = '0%';
+    }
+  }
+
+  // Only re-render caption text & auto-scroll when the active line actually changes
+  if (idx !== videoActiveLineIdx) {
+    videoActiveLineIdx = idx;
+    renderLiveCaptionContent();
+
+    const trBox = document.getElementById('vid-transcript');
+    if (trBox) {
+      const rows = trBox.querySelectorAll('.sub-line');
+      rows.forEach((row, ri) => row.classList.toggle('active', ri === idx));
+      if (videoAutoScroll && idx >= 0 && rows[idx]) {
+        const target = rows[idx];
+        const boxTop = trBox.scrollTop;
+        const boxH = trBox.clientHeight;
+        const elTop = target.offsetTop - trBox.offsetTop;
+        const desired = Math.max(0, elTop - Math.floor(boxH / 3));
+        if (Math.abs(desired - boxTop) > 12) {
+          trBox.scrollTo({ top: desired, behavior: 'smooth' });
+        }
+      }
+    }
+  }
+}
+
+function renderLiveCaptionContent() {
+  const body = document.getElementById('vid-live-body');
+  if (!body) return;
+  const lines = _activeLinesRef || [];
+  if (!lines.length) {
+    body.innerHTML = `<div class="muted" style="text-align:center;padding:8px">Chưa có phụ đề theo mốc thời gian. Bấm <strong>📄 Nạp .SRT / .VTT</strong> để phụ đề chạy theo lời thoại!</div>`;
+    return;
+  }
+  const ln = videoActiveLineIdx >= 0 ? lines[videoActiveLineIdx] : lines[0];
+  const nextLn = videoActiveLineIdx >= 0 ? lines[videoActiveLineIdx + 1] : lines[1];
+  const waiting = videoActiveLineIdx === -1;
+
+  body.innerHTML = `
+    ${waiting ? `<div class="muted" style="font-size:0.72rem;margin-bottom:4px">▶ Câu mở đầu (${formatClock(ln.start)}):</div>` : ''}
+    ${videoShowHanzi ? `<div class="font-hanzi live-cap-zh">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(ln.zh, ln.py || '') : escapeHtml(ln.zh)}</div>` : ''}
+    ${videoShowPinyin && ln.py ? `<div class="live-cap-py">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(ln.py) : escapeHtml(ln.py)}</div>` : ''}
+    ${videoShowVi && ln.vi ? `<div class="live-cap-vi">🇻🇳 ${escapeHtml(ln.vi)}</div>` : ''}
+    ${videoShowZhMean && ln.zhMean ? `<div class="live-cap-zhmean font-hanzi">🇨🇳 ${escapeHtml(ln.zhMean)}</div>` : ''}
+    ${nextLn ? `<div class="live-cap-next font-hanzi">⏭ Tiếp theo (${formatClock(nextLn.start)}): ${escapeHtml(nextLn.zh)}</div>` : ''}
+  `;
+}
+
 function mountYoutubePlayer(youtubeId, lines) {
   stopVideoSync();
+  _activeLinesRef = lines || [];
+  videoActiveLineIdx = -1;
   const host = document.getElementById('yt-player-host');
   if (!host) return;
   try { if (_ytPlayer && typeof _ytPlayer.destroy === 'function') _ytPlayer.destroy(); } catch (e) {}
   _ytPlayer = null;
 
-  // Immediate clean fallback iframe so video is visible right away even before YT API finishes
-  const originParam = (location.protocol === 'http:' || location.protocol === 'https:')
-    ? `&origin=${encodeURIComponent(location.origin)}`
-    : '';
-  host.innerHTML = `<iframe id="yt-iframe-el"
-    src="https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}?enablejsapi=1&rel=0&modestbranding=1&hl=zh-CN${originParam}"
-    title="Chinese Immersion Video"
-    referrerpolicy="strict-origin-when-cross-origin"
-    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-    allowfullscreen></iframe>`;
+  host.innerHTML = `<div id="yt-player-inner"></div>`;
+
+  // Offline / blocked YT API fallback after 3.5s
+  _ytFallbackTimer = setTimeout(() => {
+    if (_ytPlayer || !document.getElementById('yt-player-inner')) return;
+    const originParam = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? `&origin=${encodeURIComponent(location.origin)}` : '';
+    host.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(youtubeId)}?enablejsapi=1&rel=0&modestbranding=1&hl=zh-CN&cc_load_policy=1&cc_lang_pref=zh-Hans${originParam}"
+      title="Chinese Immersion Video"
+      referrerpolicy="strict-origin-when-cross-origin"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+      allowfullscreen></iframe>`;
+  }, 3500);
 
   ensureYtApi(() => {
-    const iframeEl = document.getElementById('yt-iframe-el');
-    if (!iframeEl || window._activeView !== 'videos') return;
+    const inner = document.getElementById('yt-player-inner');
+    if (!inner || window._activeView !== 'videos') return;
+    if (_ytFallbackTimer) { clearTimeout(_ytFallbackTimer); _ytFallbackTimer = null; }
     try {
-      _ytPlayer = new window.YT.Player('yt-iframe-el', {
+      const playerVars = {
+        enablejsapi: 1,
+        rel: 0,
+        modestbranding: 1,
+        hl: 'zh-CN',
+        cc_load_policy: 1,
+        cc_lang_pref: 'zh-Hans',
+        playsinline: 1
+      };
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        playerVars.origin = location.origin;
+      }
+      _ytPlayer = new window.YT.Player('yt-player-inner', {
+        videoId: youtubeId,
+        width: '100%',
+        height: '100%',
+        playerVars,
         events: {
           onReady: (ev) => {
-            try { ev.target.setPlaybackRate(videoSpeed || 1); } catch (e) {}
+            try {
+              const ifr = ev.target.getIframe();
+              if (ifr) ifr.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+              ev.target.setPlaybackRate(videoSpeed || 1);
+            } catch (e) {}
+            startRealtimeSyncLoop();
+          },
+          onStateChange: (ev) => {
+            videoIsPlaying = ev.data === window.YT.PlayerState.PLAYING;
+            const playBtn = document.getElementById('vid-live-play');
+            if (playBtn) playBtn.textContent = videoIsPlaying ? '⏸' : '▶';
+            try {
+              updateLiveCaptionDock(ev.target.getCurrentTime(), ev.target.getDuration());
+            } catch (e) {}
           }
         }
       });
-      _videoSyncTimer = setInterval(() => {
-        if (window._activeView !== 'videos' || !_ytPlayer || typeof _ytPlayer.getCurrentTime !== 'function') return;
-        let cur = 0;
-        try { cur = _ytPlayer.getCurrentTime() || 0; } catch (e) { return; }
-        // A-B Line Loop
-        if (videoLoopLineIdx >= 0 && lines[videoLoopLineIdx]) {
-          const ln = lines[videoLoopLineIdx];
-          if (cur >= (ln.end || ln.start + 10) || cur < Math.max(0, ln.start - 0.5)) {
-            try { _ytPlayer.seekTo(ln.start, true); } catch (e) {}
-          }
-        }
-        // Highlight active transcript line
-        const idx = lines.findIndex(l => cur >= l.start && cur < (l.end || l.start + 12));
-        if (idx !== videoActiveLineIdx) {
-          videoActiveLineIdx = idx;
-          document.querySelectorAll('#vid-transcript .sub-line').forEach((row, ri) => {
-            row.classList.toggle('active', ri === idx);
-          });
-        }
-      }, 250);
     } catch (e) {}
   });
 }
 
+function startRealtimeSyncLoop() {
+  if (_videoSyncTimer) clearInterval(_videoSyncTimer);
+  _videoSyncTimer = setInterval(() => {
+    if (window._activeView !== 'videos' || !_ytPlayer || typeof _ytPlayer.getCurrentTime !== 'function') return;
+    let cur = 0, dur = 0;
+    try {
+      cur = _ytPlayer.getCurrentTime() || 0;
+      dur = _ytPlayer.getDuration() || 0;
+    } catch (e) { return; }
+
+    // A-B Line Loop
+    if (videoLoopLineIdx >= 0 && _activeLinesRef[videoLoopLineIdx]) {
+      const ln = _activeLinesRef[videoLoopLineIdx];
+      const endT = (ln.end || ln.start + 10) - (videoSyncOffset || 0);
+      const startT = Math.max(0, ln.start - (videoSyncOffset || 0));
+      if (cur >= endT || cur < Math.max(0, startT - 0.6)) {
+        try { _ytPlayer.seekTo(startT, true); } catch (e) {}
+      }
+    }
+    updateLiveCaptionDock(cur, dur);
+  }, 120);
+}
+
 function seekVideoTo(sec) {
+  const target = Math.max(0, (sec || 0) - (videoSyncOffset || 0));
   try {
     if (_ytPlayer && typeof _ytPlayer.seekTo === 'function') {
-      _ytPlayer.seekTo(sec, true);
+      _ytPlayer.seekTo(target, true);
       if (typeof _ytPlayer.playVideo === 'function') _ytPlayer.playVideo();
       return;
     }
   } catch (e) {}
-  showToast('Bấm nút Play trên video YouTube trước để đồng bộ tua theo câu.');
+  showToast('Đang kết nối trình phát YouTube — hãy bấm Play trên video trước.');
 }
 
 function renderVideoDetail(list) {
@@ -145,8 +336,9 @@ function renderVideoDetail(list) {
   activeVideoId = curr.id;
   videoLoopLineIdx = -1;
   videoActiveLineIdx = -1;
+  videoSyncOffset = 0;
+  videoShowSrtBox = false;
 
-  // Sync sidebar active highlight without touching scrollTop
   const sb = document.getElementById('vid-sidebar-list');
   if (sb) {
     sb.querySelectorAll('[data-vid]').forEach(btn => {
@@ -159,7 +351,8 @@ function renderVideoDetail(list) {
   const catLabels = { cartoon: '🎬 Hoạt hình', story: '📖 Truyện chậm', movie_recap: '🍿 Review phim' };
   const isWatched = (state.videosDone || []).includes(curr.id);
   const qAnsMap = videoQuizAnswers[curr.id] || {};
-  const lines = curr.lines || [];
+  const lines = getEffectiveLines(curr);
+  const hasCustomSubs = !!(state.customSubtitles && state.customSubtitles[curr.id]?.length);
   const keyVocab = curr.keyVocab || [];
   const quiz = curr.quiz || [];
 
@@ -169,21 +362,61 @@ function renderVideoDetail(list) {
         <span class="badge badge-red">HSK ${curr.hsk}</span>
         <span class="badge badge-gold">${catLabels[curr.category] || '🎬 Video'}</span>
         ${isWatched ? '<span class="badge badge-green">✅ Đã hoàn thành</span>' : ''}
+        ${hasCustomSubs ? '<span class="badge badge-green">📄 Phụ đề SRT tùy chỉnh</span>' : ''}
       </div>
       <div class="row" style="gap:6px">
+        <button id="vid-srt-toggle" class="btn btn-sm btn-ghost" title="Nạp file .SRT / .VTT để đồng bộ chính xác từng giây">📄 Nạp .SRT / .VTT</button>
         <a class="btn btn-sm btn-ghost" href="https://www.youtube.com/watch?v=${encodeURIComponent(curr.youtubeId)}" target="_blank" rel="noopener">Mở YouTube ↗</a>
         ${curr._custom ? `<button id="vid-del-custom" class="btn btn-sm btn-ghost" style="color:var(--danger)">🗑 Xóa</button>` : ''}
       </div>
     </div>
 
     <h2 style="margin:0 0 4px;font-size:1.18rem">${escapeHtml(curr.title)}</h2>
-    <div class="muted" style="font-size:0.78rem;margin-bottom:12px">📺 ${escapeHtml(curr.channel || 'YouTube')} · 🔊 Âm thanh tiếng Trung gốc</div>
+    <div class="muted" style="font-size:0.78rem;margin-bottom:10px">📺 ${escapeHtml(curr.channel || 'YouTube')} · 🔊 Âm thanh tiếng Trung gốc</div>
+
+    <!-- Optional SRT/VTT Importer Box -->
+    <div id="vid-srt-panel" class="hidden mb-3" style="padding:12px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border)">
+      <div class="row-between mb-2">
+        <strong style="font-size:0.86rem">📄 Nạp phụ đề .SRT / .VTT chạy theo lời thoại thực tế</strong>
+        <label class="btn btn-sm btn-primary" style="cursor:pointer">
+          ⬆ Chọn file .SRT / .VTT
+          <input id="vid-srt-file" type="file" accept=".srt,.vtt,.txt" class="hidden" />
+        </label>
+      </div>
+      <textarea id="vid-srt-text" class="input" rows="4" placeholder="Hoặc dán trực tiếp nội dung .SRT / .VTT hoặc dạng:&#10;00:05 你好，欢迎来到这里 | Nǐ hǎo... | Xin chào...&#10;00:12 今天天气真好 | Jīntiān tiānqì zhēn hǎo | Thời tiết hôm nay thật đẹp"></textarea>
+      <div class="row mt-2" style="gap:8px">
+        <button id="vid-srt-apply" class="btn btn-sm btn-primary">✓ Áp dụng phụ đề này</button>
+        ${hasCustomSubs ? `<button id="vid-srt-reset" class="btn btn-sm btn-ghost">↺ Quay về phụ đề mặc định</button>` : ''}
+      </div>
+    </div>
 
     <!-- 16:9 YouTube Player Stage -->
     <div id="yt-player-host" class="video-stage"></div>
 
-    <!-- Immersion Controls Bar -->
-    <div class="mt-3" style="padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)">
+    <!-- LIVE REAL-TIME CINEMA SUBTITLE DOCK -->
+    <div id="vid-live-caption" class="live-caption-dock mt-2">
+      <div class="live-cap-head">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <span id="vid-live-status" class="live-status-pill">⏸ Tạm dừng · Bấm Play để phụ đề tự chạy</span>
+          <span id="vid-live-clock" class="muted" style="font-size:0.74rem;font-weight:700">00:00 / 00:00</span>
+        </div>
+        <div class="row" style="gap:4px;flex-wrap:wrap">
+          <button type="button" id="vid-live-prev" class="icon-btn-sm" title="Câu trước">⏮</button>
+          <button type="button" id="vid-live-play" class="icon-btn-sm" title="Phát / Tạm dừng">▶</button>
+          <button type="button" id="vid-live-next" class="icon-btn-sm" title="Câu tiếp">⏭</button>
+          <button type="button" id="vid-live-loop" class="chip-btn" style="padding:3px 8px;font-size:0.72rem" title="Lặp lại câu đang chạy">🔁 Lặp câu</button>
+          <button type="button" id="vid-live-autoscroll" class="chip-btn ${videoAutoScroll ? 'chip-active' : ''}" style="padding:3px 8px;font-size:0.72rem" title="Tự cuộn danh sách lời thoại theo video">🧲 Tự cuộn</button>
+          <button type="button" id="vid-off-minus" class="chip-btn" style="padding:3px 7px;font-size:0.7rem" title="Lùi phụ đề 0.5 giây">-0.5s</button>
+          <span id="vid-off-val" class="muted" style="font-size:0.7rem;min-width:34px;text-align:center">0.0s</span>
+          <button type="button" id="vid-off-plus" class="chip-btn" style="padding:3px 7px;font-size:0.7rem" title="Tiến phụ đề 0.5 giây">+0.5s</button>
+        </div>
+      </div>
+      <div class="progress-track" style="height:3px;margin:6px 0 10px"><div id="vid-live-prog" class="progress-fill" style="width:0%"></div></div>
+      <div id="vid-live-body"></div>
+    </div>
+
+    <!-- Immersion Layer & Speed Controls -->
+    <div class="mt-2" style="padding:11px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)">
       <div class="row-between" style="flex-wrap:wrap;gap:8px">
         <div class="row" style="gap:6px;flex-wrap:wrap">
           <button id="vt-hz" class="chip-btn ${videoShowHanzi ? 'chip-active' : ''}">${videoShowHanzi ? '👁 ' : ''}Chữ Hán</button>
@@ -195,44 +428,18 @@ function renderVideoDetail(list) {
           ${[0.75, 1, 1.25].map(r => `<button class="chip-btn vid-speed-btn ${videoSpeed === r ? 'chip-active' : ''}" data-rate="${r}">${r}x</button>`).join('')}
         </div>
       </div>
-      ${curr.summaryVi || curr.summaryZh ? `
-        <div class="mt-2 pt-2" style="border-top:1px dashed var(--border);font-size:0.8rem">
-          ${curr.summaryVi ? `<div><strong>🇻🇳 Tóm tắt:</strong> <span class="muted">${escapeHtml(curr.summaryVi)}</span></div>` : ''}
-          ${curr.summaryZh ? `<div class="font-hanzi mt-1"><strong>🇨🇳 内容简介：</strong><span class="muted">${escapeHtml(curr.summaryZh)}</span></div>` : ''}
-        </div>` : ''}
     </div>
 
-    <!-- 4-Layer Synchronized Interactive Transcript -->
+    <!-- Scrollable Synchronized Transcript -->
     <div class="mt-3">
       <div class="row-between mb-2" style="flex-wrap:wrap;gap:6px">
         <div>
-          <h3 style="margin:0;font-size:0.98rem">📝 Phụ đề 4 lớp (Hán tự · Pinyin · Nghĩa Việt · Giải thích tiếng Trung)</h3>
-          <span class="muted" style="font-size:0.75rem">Bấm vào từng câu để tua video · Di chuột/chạm vào bất kỳ chữ Hán nào để tra từ Việt-Anh &amp; nghe phát âm</span>
+          <h3 style="margin:0;font-size:0.96rem">📝 Danh sách lời thoại đồng bộ (${lines.length} câu)</h3>
+          <span class="muted" style="font-size:0.74rem">Bấm vào câu bất kỳ để tua ngay · Di chuột lên chữ Hán để tra nghĩa Việt–Anh &amp; nghe phát âm</span>
         </div>
         <button id="vid-mark-done" class="btn btn-sm ${isWatched ? 'btn-accent' : 'btn-primary'}">${isWatched ? '✅ Đã học xong' : '✓ Đánh dấu đã xem (+20 XP)'}</button>
       </div>
-      <div id="vid-transcript" class="stack" style="gap:8px">
-        ${lines.length ? lines.map((ln, idx) => `
-          <div class="sub-line ${idx === videoActiveLineIdx ? 'active' : ''}" data-lidx="${idx}">
-            <div class="row-between" style="gap:8px;align-items:flex-start">
-              <div class="sub-line-body" data-seek="${ln.start || 0}" style="flex:1;min-width:0;cursor:pointer">
-                <div class="row" style="gap:6px;margin-bottom:3px">
-                  <span class="badge" style="font-size:0.68rem">${String(Math.floor((ln.start || 0) / 60)).padStart(2, '0')}:${String((ln.start || 0) % 60).padStart(2, '0')}</span>
-                  ${videoLoopLineIdx === idx ? '<span class="badge badge-gold">🔁 Đang lặp câu này</span>' : ''}
-                </div>
-                ${videoShowHanzi ? `<div class="font-hanzi" style="font-size:calc(1.12rem * var(--hanzi-scale));font-weight:700;line-height:1.55">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(ln.zh, ln.py || '') : escapeHtml(ln.zh)}</div>` : ''}
-                ${videoShowPinyin && ln.py ? `<div style="color:var(--primary);font-size:0.84rem;font-weight:600;margin-top:2px">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(ln.py) : escapeHtml(ln.py)}</div>` : ''}
-                ${videoShowVi && ln.vi ? `<div style="font-size:0.84rem;color:var(--text-2);margin-top:3px">🇻🇳 ${escapeHtml(ln.vi)}</div>` : ''}
-                ${videoShowZhMean && ln.zhMean ? `<div class="sub-zh-mean font-hanzi">🇨🇳 ${escapeHtml(ln.zhMean)}</div>` : ''}
-              </div>
-              <div class="row" style="gap:4px;flex-shrink:0">
-                <button type="button" class="icon-btn-sm vid-line-speak" data-speak="${escapeHtml(ln.zh)}" title="Nghe đọc chậm từng câu">🔊</button>
-                <button type="button" class="icon-btn-sm vid-line-loop ${videoLoopLineIdx === idx ? 'chip-active' : ''}" data-lidx="${idx}" title="Lặp lại đoạn câu này">🔁</button>
-              </div>
-            </div>
-          </div>
-        `).join('') : `<div class="muted" style="padding:14px;border-radius:10px;background:var(--surface-2)">Video tự thêm chưa có phụ đề — bạn có thể xem trực tiếp hoặc bấm nút <strong>✨ Hỏi AI</strong> ở góc phải để nhờ Gia sư AI dịch câu bất kỳ!</div>`}
-      </div>
+      <div id="vid-transcript" class="stack vid-transcript-scroll" style="gap:8px"></div>
     </div>
 
     <!-- Key Vocabulary Strip -->
@@ -292,10 +499,7 @@ function renderVideoDetail(list) {
       </div>` : ''}
   `;
 
-  mountYoutubePlayer(curr.youtubeId, lines);
-
-  // Bind controls (re-render transcript section cleanly without reloading YouTube iframe!)
-  const refreshTranscriptDisplay = () => {
+  const renderTranscriptRows = () => {
     const trEl = document.getElementById('vid-transcript');
     if (!trEl) return;
     trEl.innerHTML = lines.length ? lines.map((ln, idx) => `
@@ -303,65 +507,139 @@ function renderVideoDetail(list) {
         <div class="row-between" style="gap:8px;align-items:flex-start">
           <div class="sub-line-body" data-seek="${ln.start || 0}" style="flex:1;min-width:0;cursor:pointer">
             <div class="row" style="gap:6px;margin-bottom:3px">
-              <span class="badge" style="font-size:0.68rem">${String(Math.floor((ln.start || 0) / 60)).padStart(2, '0')}:${String((ln.start || 0) % 60).padStart(2, '0')}</span>
-              ${videoLoopLineIdx === idx ? '<span class="badge badge-gold">🔁 Đang lặp câu này</span>' : ''}
+              <span class="badge" style="font-size:0.68rem">${formatClock(ln.start)}</span>
+              ${videoLoopLineIdx === idx ? '<span class="badge badge-gold">🔁 Đang lặp</span>' : ''}
             </div>
-            ${videoShowHanzi ? `<div class="font-hanzi" style="font-size:calc(1.12rem * var(--hanzi-scale));font-weight:700;line-height:1.55">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(ln.zh, ln.py || '') : escapeHtml(ln.zh)}</div>` : ''}
-            ${videoShowPinyin && ln.py ? `<div style="color:var(--primary);font-size:0.84rem;font-weight:600;margin-top:2px">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(ln.py) : escapeHtml(ln.py)}</div>` : ''}
-            ${videoShowVi && ln.vi ? `<div style="font-size:0.84rem;color:var(--text-2);margin-top:3px">🇻🇳 ${escapeHtml(ln.vi)}</div>` : ''}
+            ${videoShowHanzi ? `<div class="font-hanzi" style="font-size:calc(1.08rem * var(--hanzi-scale));font-weight:700;line-height:1.5">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(ln.zh, ln.py || '') : escapeHtml(ln.zh)}</div>` : ''}
+            ${videoShowPinyin && ln.py ? `<div style="color:var(--primary);font-size:0.82rem;font-weight:600;margin-top:2px">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(ln.py) : escapeHtml(ln.py)}</div>` : ''}
+            ${videoShowVi && ln.vi ? `<div style="font-size:0.82rem;color:var(--text-2);margin-top:2px">🇻🇳 ${escapeHtml(ln.vi)}</div>` : ''}
             ${videoShowZhMean && ln.zhMean ? `<div class="sub-zh-mean font-hanzi">🇨🇳 ${escapeHtml(ln.zhMean)}</div>` : ''}
           </div>
           <div class="row" style="gap:4px;flex-shrink:0">
-            <button type="button" class="icon-btn-sm vid-line-speak" data-speak="${escapeHtml(ln.zh)}" title="Nghe đọc chậm từng câu">🔊</button>
-            <button type="button" class="icon-btn-sm vid-line-loop ${videoLoopLineIdx === idx ? 'chip-active' : ''}" data-lidx="${idx}" title="Lặp lại đoạn câu này">🔁</button>
+            <button type="button" class="icon-btn-sm vid-line-speak" data-speak="${escapeHtml(ln.zh)}" title="Nghe đọc chậm">🔊</button>
+            <button type="button" class="icon-btn-sm vid-line-loop ${videoLoopLineIdx === idx ? 'chip-active' : ''}" data-lidx="${idx}" title="Lặp đoạn này">🔁</button>
           </div>
         </div>
       </div>
-    `).join('') : '';
-    bindTranscriptEvents();
-  };
+    `).join('') : `<div class="muted" style="padding:14px;border-radius:10px;background:var(--surface-2)">Chưa có phụ đề. Bấm <strong>📄 Nạp .SRT / .VTT</strong> ở góc trên để thêm phụ đề chạy theo thời gian thực!</div>`;
 
-  const bindTranscriptEvents = () => {
-    detailEl.querySelectorAll('.sub-line-body').forEach(b => b.onclick = () => seekVideoTo(parseFloat(b.dataset.seek) || 0));
-    detailEl.querySelectorAll('.vid-line-speak').forEach(b => b.onclick = (e) => {
+    trEl.querySelectorAll('.sub-line-body').forEach(b => b.onclick = () => seekVideoTo(parseFloat(b.dataset.seek) || 0));
+    trEl.querySelectorAll('.vid-line-speak').forEach(b => b.onclick = (e) => {
       e.stopPropagation();
       window.AudioEngine.speak(b.dataset.speak, { rate: 0.85, btn: e.currentTarget });
     });
-    detailEl.querySelectorAll('.vid-line-loop').forEach(b => b.onclick = (e) => {
+    trEl.querySelectorAll('.vid-line-loop').forEach(b => b.onclick = (e) => {
       e.stopPropagation();
       const idx = parseInt(b.dataset.lidx, 10);
       videoLoopLineIdx = videoLoopLineIdx === idx ? -1 : idx;
+      const dockLoop = document.getElementById('vid-live-loop');
+      if (dockLoop) dockLoop.classList.toggle('chip-active', videoLoopLineIdx >= 0);
       if (videoLoopLineIdx >= 0 && lines[videoLoopLineIdx]) {
         seekVideoTo(lines[videoLoopLineIdx].start || 0);
         showToast('🔁 Đang lặp lại câu đã chọn');
-      } else {
-        showToast('Đã tắt lặp câu');
-      }
-      refreshTranscriptDisplay();
+      } else showToast('Đã tắt lặp câu');
+      renderTranscriptRows();
     });
   };
-  bindTranscriptEvents();
 
-  const toggleBtn = (id, getFn, setFn, label) => {
+  mountYoutubePlayer(curr.youtubeId, lines);
+  renderLiveCaptionContent();
+  renderTranscriptRows();
+
+  // Live Dock Controls
+  detailEl.querySelector('#vid-live-play').onclick = () => {
+    try {
+      if (!_ytPlayer) return showToast('Bấm Play trực tiếp trên video YouTube.');
+      if (videoIsPlaying) _ytPlayer.pauseVideo();
+      else _ytPlayer.playVideo();
+    } catch (e) {}
+  };
+  detailEl.querySelector('#vid-live-prev').onclick = () => {
+    if (!lines.length) return;
+    const targetIdx = Math.max(0, (videoActiveLineIdx > 0 ? videoActiveLineIdx - 1 : 0));
+    seekVideoTo(lines[targetIdx].start || 0);
+  };
+  detailEl.querySelector('#vid-live-next').onclick = () => {
+    if (!lines.length) return;
+    const targetIdx = Math.min(lines.length - 1, Math.max(0, videoActiveLineIdx + 1));
+    seekVideoTo(lines[targetIdx].start || 0);
+  };
+  detailEl.querySelector('#vid-live-loop').onclick = (e) => {
+    if (!lines.length) return;
+    const cur = videoActiveLineIdx >= 0 ? videoActiveLineIdx : 0;
+    videoLoopLineIdx = videoLoopLineIdx >= 0 ? -1 : cur;
+    e.currentTarget.classList.toggle('chip-active', videoLoopLineIdx >= 0);
+    if (videoLoopLineIdx >= 0) {
+      seekVideoTo(lines[videoLoopLineIdx].start || 0);
+      showToast(`🔁 Đang lặp câu #${videoLoopLineIdx + 1}`);
+    } else showToast('Đã tắt lặp câu');
+    renderTranscriptRows();
+  };
+  detailEl.querySelector('#vid-live-autoscroll').onclick = (e) => {
+    videoAutoScroll = !videoAutoScroll;
+    e.currentTarget.classList.toggle('chip-active', videoAutoScroll);
+  };
+  const updateOffset = (delta) => {
+    videoSyncOffset = Math.round((videoSyncOffset + delta) * 10) / 10;
+    const ov = document.getElementById('vid-off-val');
+    if (ov) ov.textContent = `${videoSyncOffset > 0 ? '+' : ''}${videoSyncOffset.toFixed(1)}s`;
+  };
+  detailEl.querySelector('#vid-off-minus').onclick = () => updateOffset(-0.5);
+  detailEl.querySelector('#vid-off-plus').onclick = () => updateOffset(0.5);
+
+  // Subtitle layer toggles (update BOTH Live Dock and Transcript without reloading YouTube!)
+  const bindLayerToggle = (id, getFn, setFn, label) => {
     const btn = detailEl.querySelector(id);
     if (!btn) return;
     btn.onclick = () => {
       setFn(!getFn());
       btn.classList.toggle('chip-active', getFn());
       btn.textContent = (getFn() ? '👁 ' : '') + label;
-      refreshTranscriptDisplay();
+      renderLiveCaptionContent();
+      renderTranscriptRows();
     };
   };
-  toggleBtn('#vt-hz', () => videoShowHanzi, v => { videoShowHanzi = v; }, 'Chữ Hán');
-  toggleBtn('#vt-py', () => videoShowPinyin, v => { videoShowPinyin = v; }, 'Pinyin');
-  toggleBtn('#vt-vi', () => videoShowVi, v => { videoShowVi = v; }, 'Nghĩa Việt');
-  toggleBtn('#vt-zh', () => videoShowZhMean, v => { videoShowZhMean = v; }, 'Giải thích tiếng Trung');
+  bindLayerToggle('#vt-hz', () => videoShowHanzi, v => { videoShowHanzi = v; }, 'Chữ Hán');
+  bindLayerToggle('#vt-py', () => videoShowPinyin, v => { videoShowPinyin = v; }, 'Pinyin');
+  bindLayerToggle('#vt-vi', () => videoShowVi, v => { videoShowVi = v; }, 'Nghĩa Việt');
+  bindLayerToggle('#vt-zh', () => videoShowZhMean, v => { videoShowZhMean = v; }, 'Giải thích tiếng Trung');
 
   detailEl.querySelectorAll('.vid-speed-btn').forEach(b => b.onclick = () => {
     videoSpeed = parseFloat(b.dataset.rate) || 1;
     detailEl.querySelectorAll('.vid-speed-btn').forEach(x => x.classList.toggle('chip-active', parseFloat(x.dataset.rate) === videoSpeed));
     try { if (_ytPlayer && typeof _ytPlayer.setPlaybackRate === 'function') _ytPlayer.setPlaybackRate(videoSpeed); } catch (e) {}
     showToast(`Tốc độ phát: ${videoSpeed}x`);
+  });
+
+  // SRT/VTT Loader
+  detailEl.querySelector('#vid-srt-toggle')?.addEventListener('click', () => {
+    videoShowSrtBox = !videoShowSrtBox;
+    detailEl.querySelector('#vid-srt-panel')?.classList.toggle('hidden', !videoShowSrtBox);
+  });
+  detailEl.querySelector('#vid-srt-file')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      detailEl.querySelector('#vid-srt-text').value = reader.result || '';
+      showToast(`Đã đọc file ${file.name} — bấm "Áp dụng phụ đề này"!`);
+    };
+    reader.readAsText(file, 'UTF-8');
+  });
+  detailEl.querySelector('#vid-srt-apply')?.addEventListener('click', () => {
+    const parsed = parseSrtOrVtt(detailEl.querySelector('#vid-srt-text').value);
+    if (!parsed.length) return showToast('Không đọc được mốc thời gian! Hãy dùng định dạng .SRT, .VTT hoặc "00:05 Câu tiếng Trung".');
+    if (!state.customSubtitles) state.customSubtitles = {};
+    state.customSubtitles[curr.id] = parsed;
+    saveState();
+    showToast(`✅ Đã nạp ${parsed.length} dòng phụ đề chạy theo thời gian thực!`);
+    renderVideoDetail(list);
+  });
+  detailEl.querySelector('#vid-srt-reset')?.addEventListener('click', () => {
+    if (state.customSubtitles) delete state.customSubtitles[curr.id];
+    saveState();
+    showToast('Đã khôi phục phụ đề mặc định.');
+    renderVideoDetail(list);
   });
 
   detailEl.querySelector('#vid-mark-done')?.addEventListener('click', () => {
@@ -417,7 +695,6 @@ function renderVideoDetail(list) {
       }
       saveState();
     }
-    // Update just the quiz card state cleanly without destroying YouTube iframe
     const qBox = b.closest('div').parentElement;
     qBox.querySelectorAll('.vid-q-opt').forEach((ob, idx) => {
       ob.disabled = true;
@@ -484,7 +761,7 @@ function renderVideos() {
               <option value="3">HSK 3</option>
             </select>
           </div>
-          <textarea id="va-lines" class="input" rows="3" placeholder="(Tùy chọn) Dán các câu tiếng Trung trong video (mỗi câu 1 dòng) để tra từ nhanh & nghe chậm..."></textarea>
+          <textarea id="va-lines" class="input" rows="3" placeholder="(Tùy chọn) Dán phụ đề .SRT / .VTT hoặc dạng '00:05 你好 | Nǐ hǎo | Xin chào'..."></textarea>
           <button type="submit" class="btn btn-primary">💾 Lưu vào thư viện của tôi</button>
         </form>
       </div>` : ''}
@@ -553,10 +830,13 @@ function renderVideos() {
     const title = el.querySelector('#va-title').value.trim();
     const category = el.querySelector('#va-cat').value;
     const hsk = parseInt(el.querySelector('#va-hsk').value, 10) || 1;
-    const rawLines = el.querySelector('#va-lines').value.split('\n').map(s => s.trim()).filter(Boolean);
-    const parsedLines = rawLines.map((zh, i) => ({
-      start: i * 10, end: (i + 1) * 10, zh, py: '', vi: 'Di chuột lên từng chữ Hán để tra nghĩa Việt-Anh', zhMean: ''
-    }));
+    const rawText = el.querySelector('#va-lines').value.trim();
+    let parsedLines = parseSrtOrVtt(rawText);
+    if (!parsedLines.length && rawText) {
+      parsedLines = rawText.split('\n').map(s => s.trim()).filter(Boolean).map((zh, i) => ({
+        start: i * 8, end: (i + 1) * 8, zh, py: '', vi: 'Di chuột lên từng chữ Hán để tra nghĩa Việt–Anh', zhMean: ''
+      }));
+    }
     const newVid = {
       id: 'cvid_' + Date.now(),
       youtubeId: ytId,

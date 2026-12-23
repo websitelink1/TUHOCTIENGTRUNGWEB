@@ -1267,3 +1267,81 @@ body[data-theme="dark"] .toast { background: #f1f5f9; color: #0c1018; }
 @media (max-width: 520px) {
   .video-mini-thumb { width: 68px; height: 40px; }
 }
+
+/* Live Real-Time Cinema Subtitle Dock */
+.live-caption-dock {
+  padding: 12px 15px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  box-shadow: var(--shadow-sm);
+}
+.live-cap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.live-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  display: inline-block;
+}
+.live-cap-zh {
+  font-size: calc(1.32rem * var(--hanzi-scale));
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+.live-cap-py {
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 2px;
+}
+.live-cap-vi {
+  font-size: 0.88rem;
+  color: var(--text);
+  text-align: center;
+  margin-top: 4px;
+}
+.live-cap-zhmean {
+  margin-top: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  font-size: 0.78rem;
+  color: var(--text-2);
+  text-align: center;
+}
+.live-cap-next {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vid-transcript-scroll {
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 4px;
+  position: relative;
+}
