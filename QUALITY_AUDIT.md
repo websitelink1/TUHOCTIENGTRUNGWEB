@@ -11,7 +11,7 @@
 ## 2. Dataset Quality Audit & Fixes Applied
 | Dataset | Status | Issues Found & Fixed |
 |---|---|---|
-| **Vocabulary (`data/vocab.json`)** | 1,000 words (HSK 1: 300, HSK 2: 200, HSK 3: 500) | Upgraded **ALL HSK 1 (300/300) & ALL HSK 2 (200/200)** plus 100 HSK 3 words = **600 curated examples / 400 HSK 3 tagged `template`** (`0` duplicates). Reclassified all 1,000 words into **12 accurate real-life topics**. |
+| **Vocabulary (`data/vocab.json`)** | **2,195 words** (SHZ HSK 3.0: HSK 1 = 497, HSK 2 = 746, HSK 3 = 952) | Rebuilt directly from `shz.edu.vn` official HSK 1–3 (3.0) lists (HTML tables + 25-page HSK 3 PDF). **100% (`2,195 / 2,195`) curated examples**, `0` templates, `0` duplicate IDs/Hanzi, classified into 12 real-life topics. |
 | **Listening (`data/listening.json`)** | 300 items (0 duplicates) | Replaced duplicate `l87` (`现在几点了？` ×2) with `我现在在家里学习。`; linked `audio/l1.mp3`–`l12.mp3`. Remaining 288 use rebuilt gesture-safe AudioEngine; run `scripts/generate_audio_gemini.py` (`gemini-3.8-flash-lite-tts`) for 100% offline audio. |
 | **Communication (`data/topics.json`)** | 1,300 phrases across 12 topics | Fixed **16 broken auto-generated `t12` phrases** (6 doubled `帮我帮我` + 10 nonsensical `真抱歉，刚才忘了...` sentences). |
 | **Exams (`data/exams.json`)** | HSK 1–3 × 50 sets = 150 exams | Verified **0 invalid `ans` indices**; all base questions have explanations. |

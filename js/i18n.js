@@ -26,7 +26,7 @@ const I18N = {
     viewMeta: {
       dashboard: { title: 'Tổng quan', sub: 'Lộ trình học tập, chuỗi ngày & tiến độ HSK 1–3' },
       syllabus:  { title: 'Lộ trình & Bài giảng', sub: 'Pinyin Lab + 18 bài giảng HSK 1–3 có cấu trúc & hội thoại' },
-      vocab:     { title: 'Từ vựng & SRS', sub: '1.000 từ HSK 3.0 với thuật toán lặp lại ngắt quãng SM-2' },
+      vocab:     { title: 'Từ vựng & SRS', sub: '2.195 từ HSK 1–3 chuẩn 3.0 (SHZ) với thuật toán lặp lại ngắt quãng SM-2' },
       listening: { title: 'Luyện nghe', sub: '300 bài nghe hiểu & chép Pinyin theo chủ đề giao tiếp' },
       speaking:  { title: 'Giao tiếp & Chat', sub: '1.300 mẫu câu thực tiễn, Chat Pinyin & AI Gia sư Gemini' },
       exams:     { title: 'Luyện đề HSK', sub: '150 bộ đề HSK 1–3 không trùng câu, sắp xếp câu & lịch sử điểm' },
@@ -35,7 +35,7 @@ const I18N = {
     },
     dash: {
       heroTitle: 'Học bài bản từ con số 0 đến giao tiếp HSK 3',
-      heroDesc: 'Giáo trình 18 bài giảng có cấu trúc, 1.000 từ vựng SRS thông minh, 300 bài nghe, 1.300 mẫu câu giao tiếp và 150 đề thi HSK.',
+      heroDesc: 'Giáo trình 18 bài giảng có cấu trúc, 2.195 từ vựng HSK 3.0 chuẩn (SHZ) với SRS thông minh, 300 bài nghe, 1.300 mẫu câu giao tiếp và 150 đề thi HSK.',
       nextLessonBtn: 'Học bài tiếp theo',
       srsBtn: 'Ôn từ SRS',
       kpiMastered: 'Từ đã thuộc',
@@ -99,10 +99,10 @@ const I18N = {
     },
     footer: {
       sourcesLabel: 'Nguồn dữ liệu & chuẩn đối chiếu:',
-      sourcesText: 'Khung từ vựng/ngữ pháp HSK 3.0 (mục tiêu tham chiếu: HSK 1 = 300, HSK 2 = 500, HSK 3 = 1.000 từ), đối chiếu Pinyin/nghĩa theo Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
+      sourcesText: 'Trọn bộ từ vựng HSK 1–3 chuẩn 3.0 từ SHZ (shz.edu.vn: HSK 1 = 497, HSK 2 = 746, HSK 3 = 952 · tổng 2.195 từ), đối chiếu Pinyin/nghĩa theo Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
       disclaimerLabel: 'Ghi chú minh bạch:',
-      disclaimerText: 'HSK 1 (300/300) và HSK 2 (200/200) đã có 100% ví dụ biên soạn chuẩn; 400 từ HSK 3 gắn nhãn "mẫu" đang chờ nâng cấp qua Gemini API (xem QUALITY_AUDIT.md).',
-      version: 'Phiên bản v2.2.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline & GitHub Pages.'
+      disclaimerText: '100% (2.195/2.195) từ vựng đều có Pinyin chuẩn thanh điệu, từ loại, nghĩa Việt và câu ví dụ biên soạn đầy đủ (0 câu mẫu tự động).',
+      version: 'Phiên bản v2.3.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline & GitHub Pages.'
     }
   },
   en: {
@@ -131,7 +131,7 @@ const I18N = {
     viewMeta: {
       dashboard: { title: 'Overview', sub: 'Daily goals, streak & HSK 1–3 progress' },
       syllabus:  { title: 'Syllabus & Lessons', sub: 'Pinyin Lab + 18 structured HSK 1–3 lectures & dialogues' },
-      vocab:     { title: 'Vocabulary & SRS', sub: '1,000 HSK 3.0 words with SM-2 spaced repetition' },
+      vocab:     { title: 'Vocabulary & SRS', sub: '2,195 official HSK 1–3 (3.0) words from SHZ with SM-2 spaced repetition' },
       listening: { title: 'Listening Lab', sub: '300 comprehension & Pinyin dictation items by topic' },
       speaking:  { title: 'Speaking & Chat', sub: '1,300 practical phrases, Pinyin Chat & Gemini AI Tutor' },
       exams:     { title: 'HSK Mock Exams', sub: '150 deduplicated HSK 1–3 exams, reordering & score history' },
@@ -140,7 +140,7 @@ const I18N = {
     },
     dash: {
       heroTitle: 'Learn systematically from scratch to HSK 3 conversation',
-      heroDesc: '18 structured lectures, 1,000 smart SRS flashcards, 300 listening items, 1,300 everyday phrases, and 150 HSK mock exams.',
+      heroDesc: '18 structured lectures, 2,195 official HSK 3.0 words (SHZ) with smart SRS, 300 listening items, 1,300 everyday phrases, and 150 HSK mock exams.',
       nextLessonBtn: 'Continue lesson',
       srsBtn: 'Review SRS',
       kpiMastered: 'Mastered words',
@@ -204,10 +204,10 @@ const I18N = {
     },
     footer: {
       sourcesLabel: 'Data sources & standards:',
-      sourcesText: 'HSK 3.0 vocabulary & grammar framework (targets: HSK 1 = 300, HSK 2 = 500, HSK 3 = 1,000 words). Pinyin tones & glosses checked against Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
+      sourcesText: 'Complete HSK 1–3 (3.0) vocabulary lists from SHZ (shz.edu.vn: HSK 1 = 497, HSK 2 = 746, HSK 3 = 952 · total 2,195 words). Pinyin & glosses checked against Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
       disclaimerLabel: 'Transparency note:',
-      disclaimerText: 'HSK 1 (300/300) & HSK 2 (200/200) now have 100% curated examples; 400 HSK 3 items are flagged "mẫu" for future upgrade via Gemini API (see QUALITY_AUDIT.md).',
-      version: 'Version v2.2.0 · 100% client-side (LocalStorage / IndexedDB) · Offline & GitHub Pages ready.'
+      disclaimerText: '100% (2,195/2,195) vocabulary entries include tone-marked Pinyin, POS, Vietnamese meaning, and authentic curated example sentences (0 placeholder templates).',
+      version: 'Version v2.3.0 · 100% client-side (LocalStorage / IndexedDB) · Offline & GitHub Pages ready.'
     }
   }
 };
