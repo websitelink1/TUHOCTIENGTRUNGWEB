@@ -15,73 +15,73 @@ let _shadowChunks = [];
 let _shadowRecording = false;
 let _shadowAudioUrl = null;
 
-// Tone Ear Trainer state
+// Tone Ear Trainer state (uses unambiguous 2-syllable words so TTS always hits exact tones cleanly)
 let toneDrillIdx = 0;
+let toneTargetIdx = 0;
+let toneAnswered = false;
 let toneScore = { ok: 0, total: 0, streak: 0 };
 const TONE_TRAINER_DRILLS = [
-  { group: 'Thanh 1–4 (ma)', target: 0, options: [
-    { hz: '妈', py: 'mā', vi: 'Mẹ (Thanh 1)' },
-    { hz: '麻', py: 'má', vi: 'Tê / cây gai (Thanh 2)' },
-    { hz: '马', py: 'mǎ', vi: 'Con ngựa (Thanh 3)' },
-    { hz: '骂', py: 'mà', vi: 'Mắng (Thanh 4)' }
+  { group: 'Thanh 1–4 (ma · m)', options: [
+    { hz: '妈妈', py: 'māma',    vi: 'Mẹ (Thanh 1 – nhẹ)' },
+    { hz: '麻烦', py: 'máfan',   vi: 'Phiền phức (Thanh 2 – nhẹ)' },
+    { hz: '马上', py: 'mǎshàng', vi: 'Ngay lập tức (Thanh 3 – 4)' },
+    { hz: '骂人', py: 'màrén',   vi: 'Mắng người (Thanh 4 – 2)' }
   ]},
-  { group: 'Thanh 1–4 (ma)', target: 2, options: [
-    { hz: '妈', py: 'mā', vi: 'Mẹ (Thanh 1)' },
-    { hz: '麻', py: 'má', vi: 'Tê / cây gai (Thanh 2)' },
-    { hz: '马', py: 'mǎ', vi: 'Con ngựa (Thanh 3)' },
-    { hz: '骂', py: 'mà', vi: 'Mắng (Thanh 4)' }
+  { group: 'Thanh 3 vs 4 (mǎi / mài)', options: [
+    { hz: '买菜', py: 'mǎicài',  vi: 'Mua rau / đi chợ (3 – 4)' },
+    { hz: '卖菜', py: 'màicài',  vi: 'Bán rau (4 – 4)' }
   ]},
-  { group: 'Thanh 3 vs 4 (mai)', target: 0, options: [
-    { hz: '买', py: 'mǎi', vi: 'Mua (Thanh 3)' },
-    { hz: '卖', py: 'mài', vi: 'Bán (Thanh 4)' }
+  { group: 'Thanh 1 vs 4 (shū / shù)', options: [
+    { hz: '看书', py: 'kànshū',  vi: 'Đọc sách (4 – 1)' },
+    { hz: '大树', py: 'dàshù',   vi: 'Cây to (4 – 4)' }
   ]},
-  { group: 'Thanh 3 vs 4 (mai)', target: 1, options: [
-    { hz: '买', py: 'mǎi', vi: 'Mua (Thanh 3)' },
-    { hz: '卖', py: 'mài', vi: 'Bán (Thanh 4)' }
+  { group: 'Thanh 1 vs 2 (tīng / tíng)', options: [
+    { hz: '听歌', py: 'tīnggē',  vi: 'Nghe nhạc (1 – 1)' },
+    { hz: '停车', py: 'tíngchē', vi: 'Đỗ xe (2 – 1)' }
   ]},
-  { group: 'Thanh 1 vs 4 (shu)', target: 0, options: [
-    { hz: '书', py: 'shū', vi: 'Sách (Thanh 1)' },
-    { hz: '树', py: 'shù', vi: 'Cây (Thanh 4)' }
+  { group: 'Thanh 2 vs 3 (xué / xuě)', options: [
+    { hz: '学习', py: 'xuéxí',   vi: 'Học tập (2 – 2)' },
+    { hz: '下雪', py: 'xiàxuě',  vi: 'Tuyết rơi (4 – 3)' }
   ]},
-  { group: 'Thanh 1 vs 2 (ting)', target: 1, options: [
-    { hz: '听', py: 'tīng', vi: 'Nghe (Thanh 1)' },
-    { hz: '停', py: 'tíng', vi: 'Dừng lại (Thanh 2)' }
+  { group: 'Thanh 1 vs 2 (chuāng / chuáng)', options: [
+    { hz: '窗户', py: 'chuānghu', vi: 'Cửa sổ (1 – nhẹ)' },
+    { hz: '起床', py: 'qǐchuáng', vi: 'Thức dậy (3 – 2)' }
   ]},
-  { group: 'Thanh 2 vs 3 (xue)', target: 0, options: [
-    { hz: '学', py: 'xué', vi: 'Học (Thanh 2)' },
-    { hz: '雪', py: 'xuě', vi: 'Tuyết (Thanh 3)' }
+  { group: 'Thanh 3 vs 4 (wěn / wèn)', options: [
+    { hz: '稳定', py: 'wěndìng', vi: 'Ổn định (3 – 4)' },
+    { hz: '请问', py: 'qǐngwèn', vi: 'Xin hỏi (3 – 4, 问 thanh 4)' }
   ]},
-  { group: 'Thanh 1 vs 2 (chuang)', target: 1, options: [
-    { hz: '窗', py: 'chuāng', vi: 'Cửa sổ (Thanh 1)' },
-    { hz: '床', py: 'chuáng', vi: 'Cái giường (Thanh 2)' }
+  { group: 'Thanh 1–4 (shī / shí / shǐ / shì)', options: [
+    { hz: '老师', py: 'lǎoshī',   vi: 'Giáo viên (师 thanh 1)' },
+    { hz: '时间', py: 'shíjiān',  vi: 'Thời gian (时 thanh 2)' },
+    { hz: '开始', py: 'kāishǐ',   vi: 'Bắt đầu (始 thanh 3)' },
+    { hz: '事情', py: 'shìqing',  vi: 'Sự việc (事 thanh 4)' }
   ]},
-  { group: 'Thanh 3 vs 4 (wen)', target: 1, options: [
-    { hz: '吻', py: 'wěn', vi: 'Hôn (Thanh 3)' },
-    { hz: '问', py: 'wèn', vi: 'Hỏi (Thanh 4)' }
+  { group: 'Cặp số dễ nhầm (sìshí / shísì)', options: [
+    { hz: '四十', py: 'sìshí',   vi: 'Số 40 (4 – 2)' },
+    { hz: '十四', py: 'shísì',   vi: 'Số 14 (2 – 4)' }
   ]},
-  { group: 'Thanh 1–4 (shi)', target: 3, options: [
-    { hz: '师', py: 'shī', vi: 'Thầy (Thanh 1)' },
-    { hz: '十', py: 'shí', vi: 'Số 10 (Thanh 2)' },
-    { hz: '使', py: 'shǐ', vi: 'Khiến cho (Thanh 3)' },
-    { hz: '是', py: 'shì', vi: 'Là (Thanh 4)' }
+  { group: 'Cặp dễ nhầm (shuìjiào / shuǐjiǎo)', options: [
+    { hz: '睡觉', py: 'shuìjiào', vi: 'Đi ngủ (4 – 4)' },
+    { hz: '水饺', py: 'shuǐjiǎo', vi: 'Sủi cảo (3 – 3, biến điệu 2–3)' }
   ]},
-  { group: 'Cặp dễ nhầm (số 4 vs 10)', target: 0, options: [
-    { hz: '四', py: 'sì', vi: 'Số 4 (Thanh 4)' },
-    { hz: '十', py: 'shí', vi: 'Số 10 (Thanh 2)' }
+  { group: 'Cặp dễ nhầm (yǎnjing / yǎnjìng)', options: [
+    { hz: '眼睛', py: 'yǎnjing', vi: 'Đôi mắt (3 – nhẹ)' },
+    { hz: '眼镜', py: 'yǎnjìng', vi: 'Mắt kính (3 – 4)' }
   ]},
-  { group: 'Cặp dễ nhầm (ngủ vs sủi cảo)', target: 0, options: [
-    { hz: '睡觉', py: 'shuìjiào', vi: 'Ngủ (4–4)' },
-    { hz: '水饺', py: 'shuǐjiǎo', vi: 'Sủi cảo (3–3)' }
-  ]},
-  { group: 'Cặp dễ nhầm (đôi mắt vs mắt kính)', target: 1, options: [
-    { hz: '眼睛', py: 'yǎnjing', vi: 'Đôi mắt (3–nhẹ)' },
-    { hz: '眼镜', py: 'yǎnjìng', vi: 'Mắt kính (3–4)' }
-  ]},
-  { group: 'Cặp dễ nhầm (luyện tập vs liên hệ)', target: 0, options: [
-    { hz: '练习', py: 'liànxí', vi: 'Luyện tập (4–2)' },
-    { hz: '联系', py: 'liánxì', vi: 'Liên hệ (2–4)' }
+  { group: 'Cặp dễ nhầm (liànxí / liánxì)', options: [
+    { hz: '练习', py: 'liànxí',  vi: 'Luyện tập (4 – 2)' },
+    { hz: '联系', py: 'liánxì',  vi: 'Liên hệ (2 – 4)' }
   ]}
 ];
+
+function selectToneDrill(idx) {
+  window.AudioEngine.stop();
+  toneDrillIdx = ((idx % TONE_TRAINER_DRILLS.length) + TONE_TRAINER_DRILLS.length) % TONE_TRAINER_DRILLS.length;
+  const opts = TONE_TRAINER_DRILLS[toneDrillIdx].options;
+  toneTargetIdx = Math.floor(Math.random() * opts.length);
+  toneAnswered = false;
+}
 
 const LISTEN_TOPICS = {
   greetings:  { labelVi: 'Chào hỏi & Giới thiệu', labelEn: 'Greetings', re: /你好|再见|谢谢|叫|名字|认识|朋友|学生|老师|家|爸爸|妈妈|姐姐|哥哥|弟弟|妹妹|岁|人/ },
@@ -364,24 +364,33 @@ function renderListening() {
 
   if (listenStudioTab === 'tones') {
     const drill = TONE_TRAINER_DRILLS[toneDrillIdx % TONE_TRAINER_DRILLS.length];
-    const targetObj = drill.options[drill.target];
+    if (toneTargetIdx < 0 || toneTargetIdx >= drill.options.length) {
+      toneTargetIdx = Math.floor(Math.random() * drill.options.length);
+    }
+    const targetObj = drill.options[toneTargetIdx];
     el.innerHTML = studioTabs + `
-      <div class="card" style="max-width:660px;margin:0 auto">
+      <div class="card" style="max-width:680px;margin:0 auto">
         <div class="row-between mb-2">
-          <span class="badge badge-red">${escapeHtml(drill.group)}</span>
+          <div class="row" style="gap:6px">
+            <span class="badge badge-red">${escapeHtml(drill.group)}</span>
+            <span class="muted" style="font-size:0.78rem">Bài ${(toneDrillIdx % TONE_TRAINER_DRILLS.length) + 1}/${TONE_TRAINER_DRILLS.length}</span>
+          </div>
           <span class="muted">Đúng: <strong>${toneScore.ok}/${toneScore.total}</strong> · Chuỗi: 🔥 ${toneScore.streak}</span>
         </div>
         <div style="text-align:center;padding:22px 12px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border)">
           <div style="font-size:2.4rem">👂</div>
-          <p class="muted" style="margin:6px 0 12px">Bấm nghe rồi chọn đúng chữ & thanh điệu bạn vừa nghe được:</p>
+          <p class="muted" style="margin:6px 0 12px">Bấm nghe rồi chọn đúng từ & thanh điệu bạn vừa nghe được:</p>
           <button id="tone-play-btn" class="btn btn-primary btn-lg">🔊 Nghe phát âm</button>
         </div>
         <div class="grid grid-2 mt-3" style="gap:10px">
           ${drill.options.map((o, i) => `
-            <button class="opt-btn tone-opt" data-idx="${i}">
-              <div class="font-hanzi" style="font-size:1.35rem;font-weight:700">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(o.hz, o.py) : escapeHtml(o.hz)} <span style="font-size:0.9rem;font-family:inherit">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(o.py) : escapeHtml(o.py)}</span></div>
-              <div class="muted" style="font-size:0.78rem">${escapeHtml(o.vi)}</div>
-            </button>
+            <div style="position:relative">
+              <button class="opt-btn tone-opt w-full" data-idx="${i}" style="padding-right:46px">
+                <div class="font-hanzi" style="font-size:1.35rem;font-weight:700">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(o.hz, o.py) : escapeHtml(o.hz)} <span style="font-size:0.9rem;font-family:inherit">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(o.py) : escapeHtml(o.py)}</span></div>
+                <div class="muted" style="font-size:0.78rem">${escapeHtml(o.vi)}</div>
+              </button>
+              <button type="button" class="icon-btn-sm tone-cmp-speak hidden" data-speak="${escapeHtml(o.hz)}" title="Nghe so sánh từ này" style="position:absolute;top:50%;right:10px;transform:translateY(-50%)">🔊</button>
+            </div>
           `).join('')}
         </div>
         <div id="tone-fb" class="feedback-box hidden"></div>
@@ -391,26 +400,37 @@ function renderListening() {
         </div>
       </div>
     `;
-    el.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => { listenStudioTab = b.dataset.ltab; renderListening(); });
-    el.querySelector('#tone-play-btn').onclick = (e) => window.AudioEngine.speak(targetObj.hz, { rate: 0.85, btn: e.currentTarget });
+    el.querySelectorAll('[data-ltab]').forEach(b => b.onclick = () => { window.AudioEngine.stop(); listenStudioTab = b.dataset.ltab; renderListening(); });
+    el.querySelector('#tone-play-btn').onclick = (e) => {
+      window.AudioEngine.stop();
+      window.AudioEngine.speak(targetObj.hz, { rate: 0.85, btn: e.currentTarget });
+    };
+    el.querySelectorAll('.tone-cmp-speak').forEach(sb => sb.onclick = (e) => {
+      e.stopPropagation();
+      window.AudioEngine.stop();
+      window.AudioEngine.speak(sb.dataset.speak, { rate: 0.85, btn: e.currentTarget });
+    });
     el.querySelectorAll('.tone-opt').forEach(b => b.onclick = () => {
+      if (toneAnswered) return;
+      toneAnswered = true;
       const idx = parseInt(b.dataset.idx, 10);
-      const ok = idx === drill.target;
+      const ok = idx === toneTargetIdx;
       toneScore.total++;
       if (ok) { toneScore.ok++; toneScore.streak++; addXp(8); }
       else { toneScore.streak = 0; addMistake({ source: 'Thanh điệu', hanzi: targetObj.hz, pinyin: targetObj.py, note: targetObj.vi }); }
       recordStudyActivity(1); playFxTone(ok); saveState();
       el.querySelectorAll('.tone-opt').forEach((ob, i) => {
         ob.disabled = true;
-        if (i === drill.target) ob.classList.add('correct');
+        if (i === toneTargetIdx) ob.classList.add('correct');
         else if (i === idx && !ok) ob.classList.add('wrong');
       });
+      el.querySelectorAll('.tone-cmp-speak').forEach(sb => sb.classList.remove('hidden'));
       const fb = el.querySelector('#tone-fb');
       fb.className = `feedback-box ${ok ? 'ok' : 'err'}`;
-      fb.textContent = `${ok ? 'Chuẩn xác! (+8 XP)' : 'Chưa đúng.'} Đáp án: ${targetObj.hz} (${targetObj.py}) — ${targetObj.vi}`;
+      fb.textContent = `${ok ? 'Chuẩn xác! (+8 XP)' : 'Chưa đúng.'} Đáp án: ${targetObj.hz} (${targetObj.py}) — ${targetObj.vi}. Bấm 🔊 trên từng đáp án để nghe so sánh!`;
     });
-    el.querySelector('#tone-prev').onclick = () => { toneDrillIdx = (toneDrillIdx - 1 + TONE_TRAINER_DRILLS.length) % TONE_TRAINER_DRILLS.length; renderListening(); };
-    el.querySelector('#tone-next').onclick = () => { toneDrillIdx++; renderListening(); };
+    el.querySelector('#tone-prev').onclick = () => { selectToneDrill(toneDrillIdx - 1); renderListening(); };
+    el.querySelector('#tone-next').onclick = () => { selectToneDrill(toneDrillIdx + 1); renderListening(); };
     return;
   }
 
