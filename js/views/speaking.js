@@ -68,10 +68,10 @@ function renderSpeaking() {
                 <div>
                   <div class="row" style="gap:6px;margin-bottom:2px">
                     <span class="badge badge-green">HSK ${p.hsk}</span>
-                    <span class="font-hanzi" style="font-size:1.12rem;font-weight:700">${escapeHtml(p.zh)}</span>
+                    <span class="font-hanzi" style="font-size:1.12rem;font-weight:700">${window.ToneHelper ? window.ToneHelper.renderColoredHanzi(p.zh, p.py) : escapeHtml(p.zh)}</span>
                   </div>
-                  <div style="font-size:0.84rem;color:var(--primary);font-weight:600">${escapeHtml(p.py)}</div>
-                  <div class="muted">${escapeHtml(p.vi)}</div>
+                  ${state.settings.autoPinyin ? `<div style="font-size:0.84rem;color:var(--primary);font-weight:600">${window.ToneHelper ? window.ToneHelper.renderColoredPinyin(p.py) : escapeHtml(p.py)}</div>` : ''}
+                  ${state.settings.showMeaning !== false ? `<div class="muted">${escapeHtml(p.vi)}</div>` : ''}
                 </div>
                 <button class="icon-btn-sm spk-one-btn" data-speak="${escapeHtml(p.zh)}" title="Nghe">🔊</button>
               </div>
