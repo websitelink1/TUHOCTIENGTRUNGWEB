@@ -303,11 +303,17 @@
       if (activeCtx?.onToggle) activeCtx.onToggle();
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#word-popover') && !e.target.closest('.hanzi-token')) {
+      if (!e.target.closest('#word-popover') && !e.target.closest('.hanzi-token') && !e.target.closest('.vt-word-chip')) {
         pop.classList.add('hidden');
       }
     });
   });
 
-  window.WordPopover = { renderTokenized, resetIndex: () => { dictIndex = null; } };
+  function showForWord(anchorEl, word, ctx = {}, autoSpeak = false) {
+    const dict = buildIndex();
+    const entry = dict.get(word) || { hanzi: word, pinyin: ctx.pinyin || '…', pos: 'Từ trong video', meaning: '', known: false };
+    showPopover(anchorEl, entry, ctx, autoSpeak);
+  }
+
+  window.WordPopover = { renderTokenized, showForWord, scheduleHide, resetIndex: () => { dictIndex = null; } };
 })();
