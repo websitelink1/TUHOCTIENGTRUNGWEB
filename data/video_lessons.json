@@ -1,0 +1,89 @@
+{
+  "meta": {
+    "auditedSource": "https://corodomo.com/videos",
+    "policy": "Public catalog structure & embeddable public YouTube references only; zero paywalled or copyrighted transcripts copied.",
+    "lockedReferenceSections": [
+      { "section": "AI Coaching & Coro AI Quick Lookup", "access": "locked", "note": "Yêu cầu đăng nhập (HTTP 401); Hán Ngữ Studio dùng Gia sư AI Gemini và Từ điển Việt–Anh miễn phí riêng." },
+      { "section": "Corodomo Plus Courses & Private Assessments", "access": "locked", "note": "Nội dung trả phí — không thu thập; thay bằng lộ trình HSK 3.0 tự biên soạn cho người Việt." }
+    ]
+  },
+  "lessons": [
+    {
+      "id": "vl1",
+      "level": "HSK 1",
+      "hsk": 1,
+      "topic": "Gia đình, Bạn bè & Sinh hoạt (Comprehensible Input)",
+      "title": "Bài 1 · Giới thiệu bản thân, Gia đình & Thói quen hằng ngày",
+      "summary": "Làm quen nhịp nói chậm chuẩn Bắc Kinh qua các câu chuyện ngắn (我的朋友, 我的家, 一周的生活, Morning Routine).",
+      "sourceUrl": "https://corodomo.com/en/videos",
+      "videoIds": ["vid13", "vid14", "vid6", "vid15", "vid19"],
+      "access": "public"
+    },
+    {
+      "id": "vl2",
+      "level": "HSK 1",
+      "hsk": 1,
+      "topic": "Hoạt hình nhập môn (Beginner Cartoons)",
+      "title": "Bài 2 · Luyện tai tự nhiên qua Hoạt hình thiếu nhi Trung Quốc",
+      "summary": "Nghe câu thoại ngắn lặp lại tự nhiên qua Peppa Pig Chinese, Little Fox, Đại Nhĩ Đóa Đồ Đồ và Đội Bay Siêu Đẳng.",
+      "sourceUrl": "https://corodomo.com/en/videos",
+      "videoIds": ["vid1", "vid2", "vid3", "vid17"],
+      "access": "public"
+    },
+    {
+      "id": "vl3",
+      "level": "HSK 2",
+      "hsk": 2,
+      "topic": "Đời sống, Sức khỏe & Vlog văn hóa",
+      "title": "Bài 3 · Giao tiếp đời sống: Pha cà phê, Trà sữa & Khám bệnh",
+      "summary": "Mở rộng từ vựng thực tiễn HSK 2 (tính từ cảm giác, trình tự 首先…然后…最后…, câu so sánh 比) qua vlog thực tế.",
+      "sourceUrl": "https://corodomo.com/en/videos",
+      "videoIds": ["vid7", "vid8", "vid18"],
+      "access": "public"
+    },
+    {
+      "id": "vl4",
+      "level": "HSK 2",
+      "hsk": 2,
+      "topic": "Hoạt hình phiêu lưu & Gia đình (HSK 2)",
+      "title": "Bài 4 · Bắt tốc độ thoại tự nhiên qua Phim hoạt hình dài tập",
+      "summary": "Nâng phản xạ nghe câu ghép 虽然…但是…, 把字句 qua Gấu Bự Gấu Hai, Cừu Vui Vẻ và Đại Đầu Nhi Tử.",
+      "sourceUrl": "https://corodomo.com/en/videos",
+      "videoIds": ["vid4", "vid5", "vid16"],
+      "access": "public"
+    },
+    {
+      "id": "vl5",
+      "level": "HSK 3",
+      "hsk": 3,
+      "topic": "Du học, Shadowing & Review phim (电影解说)",
+      "title": "Bài 5 · Nghe hiểu đoạn dài, Shadowing & Tóm tắt phim tiếng Trung",
+      "summary": "Chinh phục tốc độ bản xứ HSK 3 với cấu trúc 除了…以外, 越…越…, 不是…而是… qua du học, 30 ngày Shadowing và review phim.",
+      "sourceUrl": "https://corodomo.com/en/videos",
+      "videoIds": ["vid9", "vid20", "vid10", "vid11", "vid12"],
+      "access": "public"
+    }
+  ],
+  "videos": [
+    { "id": "vid1",  "title": "小猪佩奇 · 经典中文合集 (Peppa Pig Chinese)", "level": "HSK 1", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/qgpFNSgoMJk", "duration": "60:00", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid2",  "title": "魔法师和猫咪 (Wizard and Cat · Little Fox Chinese)", "level": "HSK 1", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/CscfytORxe8", "duration": "12:30", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid3",  "title": "大耳朵图图 · 第1集：出生的秘密", "level": "HSK 1", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/E3fs9Q4ppfk", "duration": "12:00", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid4",  "title": "熊出没 · 冬季篇：熊熊陪你过冬天 (Boonie Bears)", "level": "HSK 2", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/vct356HEaNI", "duration": "48:00", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid5",  "title": "喜羊羊与灰太狼 · 跨时空救兵 第01集", "level": "HSK 2", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/fms-1Buv6eo", "duration": "15:00", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid6",  "title": "一周的生活 · Slow Chinese Stories (HSK 1–2)", "level": "HSK 1", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/PcergOJuC1M", "duration": "08:45", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid7",  "title": "做咖啡和运动 · Making Coffee & Exercise (HSK 1–2)", "level": "HSK 2", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/NDRf-OGW15A", "duration": "07:20", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid8",  "title": "我感冒了 · Slow Chinese Stories (HSK 2–3)", "level": "HSK 2", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/iamQclBCfoY", "duration": "09:15", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid9",  "title": "麦克在中国 · Slow Chinese Stories (HSK 3–4)", "level": "HSK 3", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/WzP128eXnZU", "duration": "11:30", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid10", "title": "一口气看完吉卜力工作室！宫崎骏的动画王国", "level": "HSK 3", "topic": "Review phim", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/hLC2bNA485s", "duration": "24:00", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid11", "title": "电影解说 · 迪士尼《星光继承者：暗黑仙境》", "level": "HSK 3", "topic": "Review phim", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/oAvTiZGzVl0", "duration": "15:20", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid12", "title": "一口气看完悬疑剧《书虫侦探：命运之冠》解说", "level": "HSK 3", "topic": "Review phim", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/raaotbeBMRk", "duration": "19:30", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid13", "title": "HSK 1 · 我的朋友 (My Friends · Comprehensible Input)", "level": "HSK 1", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/re6GOiJOYvE", "duration": "03:07", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid14", "title": "HSK 1 · 我的家 (My Home · Comprehensible Input)", "level": "HSK 1", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/rbLlUXT72C4", "duration": "03:15", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid15", "title": "小张的故事 (1) · Slow Chinese Stories (HSK 1–2)", "level": "HSK 1", "topic": "Truyện chậm HSK", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/Zrj1yyjEnrQ", "duration": "06:40", "hasPublicTranscript": true,  "status": "ok" },
+    { "id": "vid16", "title": "新大头儿子和小头爸爸 · 秘密计划 (Phim hoạt hình)", "level": "HSK 2", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/-sTyh-MykiU", "duration": "75:00", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid17", "title": "超级飞侠 · Super Wings Chinese (Hoạt hình vui nhộn)", "level": "HSK 1", "topic": "Hoạt hình", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/4gq15RmVNNM", "duration": "03:30", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid18", "title": "Slow Chinese Vlog · 跟我一起做奶茶 (Making Bubble Tea)", "level": "HSK 2", "topic": "Vlog & Shadowing", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/TbcpnpaUwdw", "duration": "08:10", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid19", "title": "My Morning Routine · 每天早上的生活 (Beginner EP01)", "level": "HSK 1", "topic": "Vlog & Shadowing", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/U4h59nMjb0A", "duration": "05:45", "hasPublicTranscript": false, "status": "ok" },
+    { "id": "vid20", "title": "30 Ngày Shadowing Tiếng Trung (HSK 3) · Tự tin mở miệng nói", "level": "HSK 3", "topic": "Vlog & Shadowing", "provider": "YouTube", "embedUrl": "https://www.youtube.com/embed/LFmGScveiwA", "duration": "10:15", "hasPublicTranscript": false, "status": "ok" }
+  ]
+}

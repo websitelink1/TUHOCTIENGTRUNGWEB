@@ -289,9 +289,10 @@
         const combinedMeaning = activeEntry.meaning
           ? (activeEntry.meaningEn ? `${activeEntry.meaning} (${activeEntry.meaningEn})` : activeEntry.meaning)
           : (activeEntry.meaningEn || 'Từ tự lưu từ ví dụ');
+        const newId = `cv_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
         state.customVocab.unshift({
-          id: `cv_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
-          hsk: activeCtx?.hsk || 1,
+          id: newId,
+          hsk: Number(activeCtx?.hsk) || 1,
           topic: 'Từ lưu ngoài',
           pos: activeEntry.pos || 'Từ vựng ngoài',
           hanzi: hz,
@@ -302,9 +303,14 @@
           exVi: activeCtx?.exVi || '',
           exampleQuality: 'curated'
         });
-        showToast(`⭐ Đã lưu "${hz}" vào mục Từ lưu ngoài!`);
+        if (!state.srs) state.srs = {};
+        if (!state.srs[newId]) {
+          state.srs[newId] = { interval: 0, ease: 2.5, reps: 0, due: Date.now(), lastGrade: 'new' };
+        }
+        showToast(`⭐ Đã lưu "${hz}" vào Từ lưu ngoài & Flashcard SRS!`);
       }
       saveState();
+      if (typeof updateShellMetrics === 'function') updateShellMetrics();
       updateSaveBtn(hz);
       if (activeCtx?.onToggle) activeCtx.onToggle();
     });

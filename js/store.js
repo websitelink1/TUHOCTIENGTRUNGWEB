@@ -14,6 +14,7 @@ window.DATA = {
   festivals: {},
   syllabus: null,
   videos: [],
+  videoLessons: null,
   audioManifest: {}
 };
 

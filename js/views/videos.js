@@ -1,6 +1,7 @@
 /* ==================== VIDEO IMMERSION THEATER (YOUTUBE + HTML5 · OVERLAY · RUBY HOVER · 简/繁 · 4 MODES) ==================== */
 let videoPageMode = 'library'; // library | player
 let activeVideoId = 'vid6';
+let activeVideoLessonId = 'all'; // all | vl1..vl5
 let videoCatFilter = 'all';    // all | cartoon | story | vlog | movie_recap | fav | custom
 let videoSearchQuery = '';
 let videoStudyTab = 'shadowing'; // shadowing | pronunciation | listening | exercises
@@ -425,6 +426,14 @@ function getAllVideos() {
 function getFilteredVideos() {
   let list = getAllVideos();
   if (state.hskFilter !== 'all') list = list.filter(v => String(v.hsk) === state.hskFilter);
+  if (activeVideoLessonId !== 'all') {
+    const lessons = (window.DATA.videoLessons && window.DATA.videoLessons.lessons) || [];
+    const lObj = lessons.find(l => l.id === activeVideoLessonId);
+    if (lObj && Array.isArray(lObj.videoIds)) {
+      const idSet = new Set(lObj.videoIds);
+      list = list.filter(v => idSet.has(v.id));
+    }
+  }
   if (videoCatFilter === 'custom') list = list.filter(v => v._custom);
   else if (videoCatFilter === 'fav') list = list.filter(v => (state.favoriteVideos || []).includes(v.id));
   else if (videoCatFilter !== 'all') list = list.filter(v => v.category === videoCatFilter);
@@ -1470,30 +1479,58 @@ function renderVideos() {
   }
 
   stopVideoSync();
+  const lang = typeof getLang === 'function' ? getLang() : 'vi';
+  const lessonsAll = (window.DATA.videoLessons && window.DATA.videoLessons.lessons) || [];
+  const lessonsShown = state.hskFilter === 'all' ? lessonsAll : lessonsAll.filter(l => String(l.hsk) === state.hskFilter);
   const list = getFilteredVideos();
-  const catLabels = { cartoon: '🎬 Hoạt hình', story: '📖 Truyện chậm', vlog: '☕ Vlog', movie_recap: '🍿 Review phim' };
+  const catLabels = lang === 'en'
+    ? { cartoon: '🎬 Cartoon', story: '📖 Slow Story', vlog: '☕ Vlog', movie_recap: '🍿 Movie Recap' }
+    : { cartoon: '🎬 Hoạt hình', story: '📖 Truyện chậm', vlog: '☕ Vlog', movie_recap: '🍿 Review phim' };
 
   el.innerHTML = `
     <div class="card mb-3" style="padding:16px 18px">
       <div class="row-between" style="flex-wrap:wrap;gap:10px">
         <div>
-          <h2 style="margin:0;font-size:1.18rem">🎬 Thư viện Học Tiếng Trung Qua Video &amp; Phim</h2>
-          <p class="muted" style="margin:3px 0 0;font-size:0.8rem">Âm thanh tiếng Trung gốc · Phụ đề đồng bộ thời gian thực + Hộp tách từ di chuột tra nghĩa + 简/繁 + Nạp .SRT/.VTT/MP4</p>
+          <h2 style="margin:0;font-size:1.18rem">🎬 ${lang === 'en' ? 'Hán Ngữ Studio · Video Immersion Library' : 'Hán Ngữ Studio · Học Tiếng Trung Qua Video & Phim'}</h2>
+          <p class="muted" style="margin:3px 0 0;font-size:0.8rem">${lang === 'en' ? 'Original Chinese audio · Real-time synced subtitles + Hover dictionary to SRS + 简/繁 + .SRT/.VTT/MP4' : 'Âm thanh tiếng Trung gốc · Phụ đề đồng bộ thời gian thực + Tra nghĩa lưu thẳng vào Flashcard SRS + 简/繁'}</p>
         </div>
         <div class="row" style="gap:8px;flex-wrap:wrap">
-          <input id="vid-lib-search" class="input" style="width:220px;padding:7px 11px;font-size:0.82rem" placeholder="🔍 Tìm phim, hoạt hình, kênh..." value="${escapeHtml(videoSearchQuery)}" />
-          <button id="vid-toggle-add" class="btn btn-sm btn-primary">+ Thêm video / MP4</button>
+          <input id="vid-lib-search" class="input" style="width:220px;padding:7px 11px;font-size:0.82rem" placeholder="${lang === 'en' ? '🔍 Search videos, topics...' : '🔍 Tìm phim, hoạt hình, kênh...'}" value="${escapeHtml(videoSearchQuery)}" />
+          <button id="vid-toggle-add" class="btn btn-sm btn-primary">${lang === 'en' ? '+ Add Video / MP4' : '+ Thêm video / MP4'}</button>
         </div>
       </div>
 
+      ${lessonsShown.length ? `
+        <div class="mt-3">
+          <div class="row-between mb-2">
+            <strong style="font-size:0.84rem">📚 ${lang === 'en' ? 'Structured HSK 1–3 Video Lessons' : 'Lộ trình bài học Video chuẩn HSK 3.0 (1–3)'}</strong>
+            ${activeVideoLessonId !== 'all' ? `<button type="button" id="vid-clear-lesson" class="chip-btn" style="font-size:0.72rem">✕ ${lang === 'en' ? 'Show all lessons' : 'Xem tất cả lộ trình'}</button>` : ''}
+          </div>
+          <div class="vt-lesson-strip">
+            ${lessonsShown.map(ls => {
+              const doneCnt = (ls.videoIds || []).filter(id => (state.videosDone || []).includes(id)).length;
+              return `
+                <button type="button" class="vt-lesson-card ${activeVideoLessonId === ls.id ? 'active' : ''}" data-vlesson="${escapeHtml(ls.id)}">
+                  <div class="row-between" style="margin-bottom:4px">
+                    <span class="badge badge-red">${escapeHtml(ls.level)}</span>
+                    <span class="muted" style="font-size:0.72rem">${doneCnt}/${(ls.videoIds || []).length} video</span>
+                  </div>
+                  <div style="font-size:0.82rem;font-weight:700;line-height:1.35">${escapeHtml(ls.title)}</div>
+                  <div class="muted" style="font-size:0.72rem;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${escapeHtml(ls.summary)}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>` : ''}
+
       <div class="subtabs mt-3">
-        <button class="subtab ${videoCatFilter === 'all' ? 'active' : ''}" data-vcat="all">Tất cả (${allVids.length})</button>
-        <button class="subtab ${videoCatFilter === 'cartoon' ? 'active' : ''}" data-vcat="cartoon">🎬 Hoạt hình</button>
-        <button class="subtab ${videoCatFilter === 'story' ? 'active' : ''}" data-vcat="story">📖 Truyện chậm HSK</button>
+        <button class="subtab ${videoCatFilter === 'all' ? 'active' : ''}" data-vcat="all">${lang === 'en' ? 'All' : 'Tất cả'} (${allVids.length})</button>
+        <button class="subtab ${videoCatFilter === 'cartoon' ? 'active' : ''}" data-vcat="cartoon">${lang === 'en' ? '🎬 Cartoons' : '🎬 Hoạt hình'}</button>
+        <button class="subtab ${videoCatFilter === 'story' ? 'active' : ''}" data-vcat="story">${lang === 'en' ? '📖 Slow Stories' : '📖 Truyện chậm HSK'}</button>
         <button class="subtab ${videoCatFilter === 'vlog' ? 'active' : ''}" data-vcat="vlog">☕ Vlog &amp; Shadowing</button>
-        <button class="subtab ${videoCatFilter === 'movie_recap' ? 'active' : ''}" data-vcat="movie_recap">🍿 Review phim</button>
-        <button class="subtab ${videoCatFilter === 'fav' ? 'active' : ''}" data-vcat="fav">❤️ Yêu thích (${(state.favoriteVideos || []).length})</button>
-        <button class="subtab ${videoCatFilter === 'custom' ? 'active' : ''}" data-vcat="custom">📂 Của tôi (${(state.customVideos || []).length})</button>
+        <button class="subtab ${videoCatFilter === 'movie_recap' ? 'active' : ''}" data-vcat="movie_recap">${lang === 'en' ? '🍿 Movie Recaps' : '🍿 Review phim'}</button>
+        <button class="subtab ${videoCatFilter === 'fav' ? 'active' : ''}" data-vcat="fav">❤️ ${lang === 'en' ? 'Favorites' : 'Yêu thích'} (${(state.favoriteVideos || []).length})</button>
+        <button class="subtab ${videoCatFilter === 'custom' ? 'active' : ''}" data-vcat="custom">📂 ${lang === 'en' ? 'My Videos' : 'Của tôi'} (${(state.customVideos || []).length})</button>
       </div>
     </div>
 
@@ -1568,11 +1605,16 @@ function renderVideos() {
     `}
   `;
 
+  el.querySelectorAll('[data-vlesson]').forEach(b => b.onclick = () => {
+    activeVideoLessonId = activeVideoLessonId === b.dataset.vlesson ? 'all' : b.dataset.vlesson;
+    renderVideos();
+  });
+  el.querySelector('#vid-clear-lesson')?.addEventListener('click', () => { activeVideoLessonId = 'all'; renderVideos(); });
   el.querySelectorAll('[data-vcat]').forEach(b => b.onclick = () => { videoCatFilter = b.dataset.vcat; renderVideos(); });
   el.querySelector('#vid-lib-search')?.addEventListener('input', (e) => { videoSearchQuery = e.target.value; renderVideos(); });
   el.querySelector('#vid-toggle-add')?.addEventListener('click', () => { videoShowAddForm = !videoShowAddForm; renderVideos(); });
   el.querySelector('#vid-close-add')?.addEventListener('click', () => { videoShowAddForm = false; renderVideos(); });
-  el.querySelector('#vid-reset-cat')?.addEventListener('click', () => { videoCatFilter = 'all'; videoSearchQuery = ''; state.hskFilter = 'all'; renderVideos(); });
+  el.querySelector('#vid-reset-cat')?.addEventListener('click', () => { activeVideoLessonId = 'all'; videoCatFilter = 'all'; videoSearchQuery = ''; state.hskFilter = 'all'; renderVideos(); });
   el.querySelectorAll('[data-open-vid]').forEach(card => card.onclick = () => {
     activeVideoId = card.dataset.openVid;
     videoPageMode = 'player';

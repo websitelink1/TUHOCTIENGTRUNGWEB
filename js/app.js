@@ -64,7 +64,8 @@ async function loadAllData() {
     festivals: 'data/festivals.json',
     syllabus: 'data/syllabus.json',
     examBank: 'data/exam_bank.json',
-    videos: 'data/videos.json'
+    videos: 'data/videos.json',
+    videoLessons: 'data/video_lessons.json'
   };
   const entries = await Promise.all(
     Object.entries(files).map(async ([key, url]) => {
