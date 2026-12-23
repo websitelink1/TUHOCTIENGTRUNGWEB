@@ -27,6 +27,8 @@ function todayKey(d = new Date()) {
   return `${y}-${m}-${day}`;
 }
 
+const DEFAULT_GEMINI_PROXY_URL = 'https://owfxtdmikhvebevadkoo.supabase.co/functions/v1/gemini---tutor';
+
 function defaultState() {
   return {
     xp: 0,
@@ -58,7 +60,7 @@ function defaultState() {
       audioMode: 'auto',
       festivalTheme: 'auto',
       uiLang: 'vi',
-      geminiProxyUrl: '',
+      geminiProxyUrl: DEFAULT_GEMINI_PROXY_URL,
       geminiApiKey: ''
     },
     examHistory: [] // { ts, level, examNo, score, max, passed }
@@ -170,6 +172,9 @@ function mergeState(parsed) {
   if (s.settings.showMeaning === undefined) s.settings.showMeaning = true;
   if (s.settings.toneColors === undefined) s.settings.toneColors = true;
   if (!s.settings.uiLang) s.settings.uiLang = 'vi';
+  if (!s.settings.geminiProxyUrl || !String(s.settings.geminiProxyUrl).trim()) {
+    s.settings.geminiProxyUrl = DEFAULT_GEMINI_PROXY_URL;
+  }
   return s;
 }
 
