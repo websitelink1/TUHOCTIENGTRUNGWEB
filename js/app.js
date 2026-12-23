@@ -5,7 +5,8 @@ const VIEW_META = {
   dashboard: { title: 'Tổng quan', sub: 'Lộ trình học tập, chuỗi ngày & báo cáo chất lượng học liệu', render: renderDashboard },
   syllabus:  { title: 'Lộ trình & Bài giảng', sub: 'Pinyin Lab + 18 bài giảng HSK 1–3 có cấu trúc & hội thoại', render: renderSyllabus },
   vocab:     { title: 'Từ vựng & SRS', sub: '1.000 từ HSK 3.0 với thuật toán lặp lại ngắt quãng SM-2', render: renderVocab },
-  listening: { title: 'Luyện nghe', sub: '300 bài nghe hiểu & chép Pinyin (12 MP3 Offline + TTS)', render: renderListening },
+  listening: { title: 'Luyện nghe', sub: '450 bài nghe hiểu, luyện thanh điệu & ghi âm Shadowing', render: renderListening },
+  videos:    { title: 'Xem Video & Phim', sub: 'Học qua hoạt hình, truyện chậm & review phim tiếng Trung gốc kèm phụ đề 4 lớp', render: renderVideos },
   speaking:  { title: 'Giao tiếp & Chat', sub: '1.300 mẫu câu thực tiễn, Chat Pinyin & AI Gia sư Gemini', render: renderSpeaking },
   exams:     { title: 'Luyện đề HSK', sub: '150 bộ đề HSK 1–3 không trùng câu, sắp xếp câu & lịch sử điểm', render: renderExams },
   errors:    { title: 'Sửa lỗi & Ngữ pháp', sub: '24 bài sửa lỗi người Việt, sổ tay cá nhân & 18 cấu trúc ngữ pháp', render: renderErrors },
@@ -30,6 +31,9 @@ function navigateTo(view) {
   }
   if (window._activeView === 'vocab' && view !== 'vocab' && typeof stopMatchTimer === 'function') {
     stopMatchTimer();
+  }
+  if (window._activeView === 'videos' && view !== 'videos' && typeof stopVideoSync === 'function') {
+    stopVideoSync();
   }
   window._activeView = view;
   document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${view}`));
@@ -59,7 +63,8 @@ async function loadAllData() {
     extraBank: 'data/extra_bank.json',
     festivals: 'data/festivals.json',
     syllabus: 'data/syllabus.json',
-    examBank: 'data/exam_bank.json'
+    examBank: 'data/exam_bank.json',
+    videos: 'data/videos.json'
   };
   const entries = await Promise.all(
     Object.entries(files).map(async ([key, url]) => {

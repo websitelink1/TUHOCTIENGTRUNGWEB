@@ -1,0 +1,339 @@
+[
+  {
+    "id": "vid1",
+    "youtubeId": "qgpFNSgoMJk",
+    "title": "小猪佩奇 · 经典中文合集 (Peppa Pig Chinese)",
+    "channel": "小猪佩奇 中文官方 - Peppa Pig",
+    "category": "cartoon",
+    "hsk": 1,
+    "duration": "60:00",
+    "summaryVi": "Hoạt hình kinh điển luyện nghe phản xạ HSK 1 với câu ngắn, phát âm chuẩn Bắc Kinh và từ vựng gia đình hằng ngày.",
+    "summaryZh": "适合汉语入门学习者的中文动画，句子简单清楚，多为家庭和日常生活对话。",
+    "keyVocab": [
+      { "hanzi": "家人", "pinyin": "jiārén", "vi": "người nhà, gia đình", "zhDef": "家里的人，比如爸爸、妈妈、弟弟" },
+      { "hanzi": "一起", "pinyin": "yìqǐ", "vi": "cùng nhau", "zhDef": "大家在同一个时间做一件事" },
+      { "hanzi": "开心", "pinyin": "kāixīn", "vi": "vui vẻ", "zhDef": "心里很高兴、很快乐" },
+      { "hanzi": "朋友", "pinyin": "péngyou", "vi": "bạn bè", "zhDef": "关系很好、经常一起玩的人" },
+      { "hanzi": "天气", "pinyin": "tiānqì", "vi": "thời tiết", "zhDef": "外面是晴天、下雨还是刮风" }
+    ],
+    "lines": [
+      { "start": 0, "end": 8, "zh": "大家好，我是佩奇，这是我的弟弟乔治。", "py": "Dàjiā hǎo, wǒ shì Pèiqí, zhè shì wǒ de dìdi Qiáozhì.", "vi": "Chào mọi người, mình là Peppa, đây là em trai mình George.", "zhMean": "自我介绍常用句：大家好，我是……，这是我的……" },
+      { "start": 8, "end": 18, "zh": "这是猪妈妈，这是猪爸爸，我们都很开心。", "py": "Zhè shì Zhū māma, zhè shì Zhū bàba, wǒmen dōu hěn kāixīn.", "vi": "Đây là mẹ Lợn, đây là bố Lợn, chúng mình đều rất vui.", "zhMean": "介绍家人并表达心情：“都”表示全家人没有例外。" },
+      { "start": 18, "end": 30, "zh": "今天的天气真好，我们一起出去玩吧！", "py": "Jīntiān de tiānqì zhēn hǎo, wǒmen yìqǐ chūqù wán ba!", "vi": "Thời tiết hôm nay thật đẹp, chúng ta cùng ra ngoài chơi đi!", "zhMean": "提议一起活动：“真好”表示非常不错，“吧”表示建议。" },
+      { "start": 30, "end": 44, "zh": "等一下，出门以前别忘了穿好衣服。", "py": "Děng yíxià, chūmén yǐqián bié wàng le chuān hǎo yīfu.", "vi": "Đợi một chút, trước khi ra cửa đừng quên mặc quần áo chỉnh tề.", "zhMean": "提醒别人注意：“以前”指在某件事之前，“别忘了”意思是记得。" },
+      { "start": 44, "end": 60, "zh": "太好了！我最喜欢和家人、朋友一起玩游戏。", "py": "Tài hǎo le! Wǒ zuì xǐhuan hé jiārén, péngyou yìqǐ wán yóuxì.", "vi": "Tuyệt quá! Mình thích nhất là chơi trò chơi cùng gia đình và bạn bè.", "zhMean": "表达非常高兴：“太好了”= 非常好，“最喜欢”= 喜欢程度最高。" }
+    ],
+    "quiz": [
+      { "q": "Câu “我们一起出去玩吧！” dùng để làm gì?", "options": ["Rủ cùng nhau ra ngoài chơi", "Hỏi đường đi", "Xin lỗi ai đó", "Hỏi giá tiền"], "ans": 0, "exp": "一起 (cùng nhau) + 出去玩 (ra ngoài chơi) + 吧 (nhé/đi)." },
+      { "q": "Từ “别忘了” trong tiếng Trung đơn giản có nghĩa là gì?", "options": ["不要吃", "要记得 (hãy nhớ)", "不需要", "快睡觉"], "ans": 1, "exp": "别忘了 = đừng quên = 要记得 (phải nhớ)." }
+    ]
+  },
+  {
+    "id": "vid2",
+    "youtubeId": "CscfytORxe8",
+    "title": "魔法师和猫咪 (Wizard and Cat · Little Fox Chinese)",
+    "channel": "Little Fox Chinese - Stories & Songs for Learners",
+    "category": "cartoon",
+    "hsk": 1,
+    "duration": "12:30",
+    "summaryVi": "Hoạt hình kể chuyện giọng đọc chậm rãi, rõ từng âm tiết do Little Fox thiết kế riêng cho người mới học tiếng Trung.",
+    "summaryZh": "专为汉语学习者制作的魔法小故事，语速适中，发音清晰。",
+    "keyVocab": [
+      { "hanzi": "猫咪", "pinyin": "māomī", "vi": "chú mèo nhỏ", "zhDef": "小猫的亲切叫法" },
+      { "hanzi": "魔法", "pinyin": "mófǎ", "vi": "phép thuật", "zhDef": "故事里很神奇的力量" },
+      { "hanzi": "办法", "pinyin": "bànfǎ", "vi": "cách, phương pháp", "zhDef": "解决问题的做法" },
+      { "hanzi": "帮助", "pinyin": "bāngzhù", "vi": "giúp đỡ", "zhDef": "给别人提供支持，让事情更容易" },
+      { "hanzi": "小心", "pinyin": "xiǎoxīn", "vi": "cẩn thận", "zhDef": "注意安全，不要出错" }
+    ],
+    "lines": [
+      { "start": 0, "end": 12, "zh": "从前，有一位住在大房子里的魔法师。", "py": "Cóngqián, yǒu yí wèi zhù zài dà fángzi lǐ de mófǎshī.", "vi": "Ngày xưa, có một vị pháp sư sống trong ngôi nhà lớn.", "zhMean": "故事开头常用语：“从前”指很久以前。“位”是对人的礼貌量词。" },
+      { "start": 12, "end": 24, "zh": "他有一只很聪明的小黑猫，每天陪着他。", "py": "Tā yǒu yì zhī hěn cōngming de xiǎo hēi māo, měitiān péi zhe tā.", "vi": "Ông ấy có một chú mèo đen nhỏ rất thông minh, mỗi ngày ở bên ông.", "zhMean": "“只”用于小动物，“聪明”指脑子很灵活，“陪着”是一直待在一起。" },
+      { "start": 24, "end": 38, "zh": "今天魔法师要试一个新魔法，大家都要小心！", "py": "Jīntiān mófǎshī yào shì yí ge xīn mófǎ, dàjiā dōu yào xiǎoxīn!", "vi": "Hôm nay pháp sư muốn thử một phép thuật mới, mọi người đều phải cẩn thận!", "zhMean": "“试”是尝试做一次，“小心”是注意别出意外。" },
+      { "start": 38, "end": 52, "zh": "别担心，只要我们一起想办法，一定能解决。", "py": "Bié dānxīn, zhǐyào wǒmen yìqǐ xiǎng bànfǎ, yídìng néng jiějué.", "vi": "Đừng lo lắng, chỉ cần chúng ta cùng nghĩ cách thì nhất định sẽ giải quyết được.", "zhMean": "安慰别人：“只要……，一定能……”表示条件满足就会成功。" }
+    ],
+    "quiz": [
+      { "q": "Lượng từ dùng cho 小黑猫 (chú mèo nhỏ) là gì?", "options": ["本 (běn)", "只 (zhī)", "块 (kuài)", "杯 (bēi)"], "ans": 1, "exp": "一只小黑猫 (yì zhī xiǎo hēi māo): 只 dùng cho động vật nhỏ." },
+      { "q": "Từ “聪明” (cōngming) có nghĩa tiếng Trung đơn giản là gì?", "options": ["脑子很灵活 (thông minh)", "非常高大", "走得很慢", "很喜欢睡觉"], "ans": 0, "exp": "聪明 = thông minh, nhanh trí (脑子很灵活)." }
+    ]
+  },
+  {
+    "id": "vid3",
+    "youtubeId": "E3fs9Q4ppfk",
+    "title": "大耳朵图图 · 第1集：出生的秘密",
+    "channel": "大耳朵图图官方频道",
+    "category": "cartoon",
+    "hsk": 1,
+    "duration": "12:00",
+    "summaryVi": "Phim hoạt hình quốc dân Trung Quốc về cậu bé Hồ Đồ Đồ 3 tuổi cực đáng yêu — thoại đời sống gia đình tự nhiên 100%.",
+    "summaryZh": "中国经典家庭动画片，讲述三岁小男孩胡图图和爸爸妈妈的有趣日常。",
+    "keyVocab": [
+      { "hanzi": "耳朵", "pinyin": "ěrduo", "vi": "đôi tai", "zhDef": "人用来听声音的身体部位" },
+      { "hanzi": "秘密", "pinyin": "mìmì", "vi": "bí mật", "zhDef": "不想让别人知道的事情" },
+      { "hanzi": "出生", "pinyin": "chūshēng", "vi": "ra đời, sinh ra", "zhDef": "宝宝来到这个世界上" },
+      { "hanzi": "可爱", "pinyin": "kě'ài", "vi": "đáng yêu", "zhDef": "让人看了很喜欢" },
+      { "hanzi": "奇怪", "pinyin": "qíguài", "vi": "kỳ lạ", "zhDef": "跟平时不一样，让人不明白" }
+    ],
+    "lines": [
+      { "start": 0, "end": 12, "zh": "我叫胡图图，今年三岁，我的耳朵大大的。", "py": "Wǒ jiào Hú Tútú, jīnnián sān suì, wǒ de ěrduo dàda de.", "vi": "Cháu tên là Hồ Đồ Đồ, năm nay 3 tuổi, đôi tai của cháu to tròn.", "zhMean": "“大大的”把形容词重叠，听起来更可爱、生动。" },
+      { "start": 12, "end": 26, "zh": "妈妈，我有一个问题：我是从哪里来的呀？", "py": "Māma, wǒ yǒu yí ge wèntí: wǒ shì cóng nǎlǐ lái de ya?", "vi": "Mẹ ơi, con có một câu hỏi: con đến từ đâu vậy ạ?", "zhMean": "孩子常问的问题：“从哪里来”问来源，“呀”让语气更柔和。" },
+      { "start": 26, "end": 42, "zh": "爸爸说，每一个孩子都是家里最珍贵的礼物。", "py": "Bàba shuō, měi yí ge háizi dōu shì jiālǐ zuì zhēnguì de lǐwù.", "vi": "Bố nói, mỗi đứa trẻ đều là món quà quý giá nhất trong gia đình.", "zhMean": "“每一个……都……”表示全部；“珍贵”指非常有价值。" },
+      { "start": 42, "end": 58, "zh": "原来是这样！我现在终于明白这个秘密了。", "py": "Yuánlái shì zhèyàng! Wǒ xiànzài zhōngyú míngbai zhège mìmì le.", "vi": "Hóa ra là thế! Bây giờ con cuối cùng cũng hiểu bí mật này rồi.", "zhMean": "恍然大悟时说：“原来是这样”= 现在才知道真实原因。" }
+    ],
+    "quiz": [
+      { "q": "Cụm “原来是这样！” dùng khi nào?", "options": ["Khi vừa chợt hiểu ra sự thật", "Khi chào tạm biệt", "Khi hỏi giờ", "Khi gọi món ăn"], "ans": 0, "exp": "原来是这样 (Yuánlái shì zhèyàng) = Hóa ra là như vậy!" },
+      { "q": "“秘密” (mìmì) có nghĩa là gì?", "options": ["Bí mật", "Bữa sáng", "Trường học", "Chiếc ghế"], "ans": 0, "exp": "秘密 (mìmì) = bí mật (不想让别人知道的事情)." }
+    ]
+  },
+  {
+    "id": "vid4",
+    "youtubeId": "vct356HEaNI",
+    "title": "熊出没 · 冬季篇：熊熊陪你过冬天 (Boonie Bears)",
+    "channel": "方特动漫中文频道 Fantawild Animation Chinese",
+    "category": "cartoon",
+    "hsk": 2,
+    "duration": "48:00",
+    "summaryVi": "Hoạt hình Gấu Bự, Gấu Hai và Quang Đầu Cường cực nổi tiếng tại Trung Quốc — tốc độ tự nhiên giúp luyện tai HSK 2.",
+    "summaryZh": "熊大、熊二和光头强在冬天森林里的故事，有很多生动的口语表达。",
+    "keyVocab": [
+      { "hanzi": "森林", "pinyin": "sēnlín", "vi": "khu rừng", "zhDef": "长着很多大树的地方" },
+      { "hanzi": "冬天", "pinyin": "dōngtiān", "vi": "mùa đông", "zhDef": "一年中最冷的季节" },
+      { "hanzi": "下雪", "pinyin": "xiàxuě", "vi": "tuyết rơi", "zhDef": "天上飘下白色的雪花" },
+      { "hanzi": "保护", "pinyin": "bǎohù", "vi": "bảo vệ", "zhDef": "照顾好，不让它受到伤害" },
+      { "hanzi": "勇敢", "pinyin": "yǒnggǎn", "vi": "dũng cảm", "zhDef": "面对困难不害怕" }
+    ],
+    "lines": [
+      { "start": 0, "end": 14, "zh": "冬天到了，森林里下起了大雪，外面非常冷。", "py": "Dōngtiān dào le, sēnlín lǐ xià qǐ le dàxuě, wàimiàn fēicháng lěng.", "vi": "Mùa đông đến rồi, trong rừng bắt đầu đổ tuyết lớn, bên ngoài vô cùng lạnh.", "zhMean": "“下起了大雪”表示雪开始下而且很大。" },
+      { "start": 14, "end": 28, "zh": "熊二，快起来锻炼身体，别一直睡懒觉！", "py": "Xióng'èr, kuài qǐlái duànliàn shēntǐ, bié yìzhí shuì lǎnjiào!", "vi": "Gấu Hai ơi, mau dậy tập thể dục đi, đừng ngủ nướng mãi thế!", "zhMean": "“锻炼身体”是做运动让身体更健康；“睡懒觉”指早上不想起床。" },
+      { "start": 28, "end": 44, "zh": "虽然天气很冷，但是只要动起来就会暖和很多。", "py": "Suīrán tiānqì hěn lěng, dànshì zhǐyào dòng qǐlái jiù huì nuǎnhuo hěn duō.", "vi": "Tuy thời tiết rất lạnh, nhưng chỉ cần vận động lên sẽ ấm áp hơn nhiều.", "zhMean": "转折句“虽然……但是……”+ 条件句“只要……就……”。" },
+      { "start": 44, "end": 60, "zh": "保护森林是我们的责任，大家一起加油吧！", "py": "Bǎohù sēnlín shì wǒmen de zérèn, dàjiā yìqǐ jiāyóu ba!", "vi": "Bảo vệ khu rừng là trách nhiệm của chúng ta, mọi người cùng cố lên nhé!", "zhMean": "“责任”是应该做好的事，“加油”用来鼓励大家努力。" }
+    ],
+    "quiz": [
+      { "q": "“锻炼身体” (duànliàn shēntǐ) có nghĩa là gì?", "options": ["Rèn luyện sức khỏe / tập thể dục", "Nấu bữa tối", "Đọc báo sáng", "Mua quần áo mới"], "ans": 0, "exp": "锻炼身体 = tập thể dục, rèn luyện cơ thể." },
+      { "q": "Cặp liên từ nào diễn tả sự tương phản trong câu “虽然天气很冷，但是...”?", "options": ["因为...所以", "虽然...但是", "先...再", "一边...一边"], "ans": 1, "exp": "虽然 (tuy rằng) ... 但是 (nhưng mà)." }
+    ]
+  },
+  {
+    "id": "vid5",
+    "youtubeId": "fms-1Buv6eo",
+    "title": "喜羊羊与灰太狼 · 跨时空救兵 第01集",
+    "channel": "喜羊羊與灰太狼動畫-官方中文頻道",
+    "category": "cartoon",
+    "hsk": 2,
+    "duration": "15:00",
+    "summaryVi": "Series Cừu Vui Vẻ và Sói Xám siêu hấp dẫn giúp làm quen khẩu ngữ hành động, suy luận và hợp tác đồng đội.",
+    "summaryZh": "喜羊羊与伙伴们开启时空冒险，情节紧凑，适合训练连贯听力。",
+    "keyVocab": [
+      { "hanzi": "发现", "pinyin": "fāxiàn", "vi": "phát hiện", "zhDef": "第一次看到或找到以前不知道的东西" },
+      { "hanzi": "危险", "pinyin": "wēixiǎn", "vi": "nguy hiểm", "zhDef": "可能会受到伤害，不安全" },
+      { "hanzi": "时间", "pinyin": "shíjiān", "vi": "thời gian", "zhDef": "小时、分钟、过去和未来" },
+      { "hanzi": "伙伴", "pinyin": "huǒbàn", "vi": "đồng đội, bạn đồng hành", "zhDef": "一起合作、一起面对困难的朋友" },
+      { "hanzi": "坚持", "pinyin": "jiānchí", "vi": "kiên trì", "zhDef": "遇到困难也不放弃，继续努力" }
+    ],
+    "lines": [
+      { "start": 0, "end": 15, "zh": "大家快来看，我们在这里发现了奇怪的线索！", "py": "Dàjiā kuài lái kàn, wǒmen zài zhèlǐ fāxiàn le qíguài de xiànsuǒ!", "vi": "Mọi người mau lại xem, chúng ta phát hiện manh mối kỳ lạ ở đây!", "zhMean": "“线索”是帮助找到真相的重要信息。" },
+      { "start": 15, "end": 30, "zh": "前面可能有危险，千万不要一个人行动。", "py": "Qiánmiàn kěnéng yǒu wēixiǎn, qiānwàn búyào yí ge rén xíngdòng.", "vi": "Phía trước có thể có nguy hiểm, tuyệt đối đừng hành động một mình.", "zhMean": "“千万不要”表示非常强烈的提醒：一定别这么做。" },
+      { "start": 30, "end": 46, "zh": "不管遇到多大的困难，只要伙伴们团结一心就不怕。", "py": "Bùguǎn yùdào duō dà de kùnnan, zhǐyào huǒbànmen tuánjié yìxīn jiù bú pà.", "vi": "Bất kể gặp khó khăn lớn đến đâu, chỉ cần đồng đội đoàn kết một lòng thì không sợ.", "zhMean": "“不管……都/就……”表示在任何情况下结果都一样。" },
+      { "start": 46, "end": 62, "zh": "时间来不及了，我们马上出发去救喜羊羊！", "py": "Shíjiān láibují le, wǒmen mǎshàng chūfā qù jiù Xǐyángyáng!", "vi": "Không kịp thời gian rồi, chúng ta xuất phát ngay để cứu Cừu Vui Vẻ!", "zhMean": "“来不及”表示时间不够；“马上”表示立刻、现在就。" }
+    ],
+    "quiz": [
+      { "q": "“时间来不及了” có nghĩa là gì?", "options": ["Không kịp thời gian rồi", "Vẫn còn rất nhiều thời gian", "Đồng hồ bị hỏng", "Ngày mai mới bắt đầu"], "ans": 0, "exp": "来不及 (láibují) = không kịp nữa rồi." },
+      { "q": "“千万不要” dùng để nhấn mạnh điều gì?", "options": ["Tuyệt đối không được làm", "Có thể làm thử", "Đã làm xong rồi", "Cảm ơn rất nhiều"], "ans": 0, "exp": "千万不要 = tuyệt đối đừng / nhất định không được." }
+    ]
+  },
+  {
+    "id": "vid6",
+    "youtubeId": "PcergOJuC1M",
+    "title": "一周的生活 · Slow Chinese Stories (HSK 1–2)",
+    "channel": "Mandarin Click",
+    "category": "story",
+    "hsk": 1,
+    "duration": "08:45",
+    "summaryVi": "Truyện nghe chậm kinh điển của Mandarin Click mô tả lịch trình 7 ngày trong tuần — cực chuẩn cho người mới HSK 1.",
+    "summaryZh": "慢速中文故事，讲述从星期一到星期天的生活安排，词汇全在HSK 1–2范围内。",
+    "keyVocab": [
+      { "hanzi": "星期", "pinyin": "xīngqī", "vi": "thứ, tuần lễ", "zhDef": "一周的七天：星期一到星期天" },
+      { "hanzi": "起床", "pinyin": "qǐchuáng", "vi": "thức dậy", "zhDef": "早上醒来离开床" },
+      { "hanzi": "上班", "pinyin": "shàngbān", "vi": "đi làm", "zhDef": "去公司或单位工作" },
+      { "hanzi": "周末", "pinyin": "zhōumò", "vi": "cuối tuần", "zhDef": "星期六和星期天" },
+      { "hanzi": "休息", "pinyin": "xiūxi", "vi": "nghỉ ngơi", "zhDef": "停下工作，让自己放松" }
+    ],
+    "lines": [
+      { "start": 0, "end": 14, "zh": "从星期一到星期五，我每天早上七点起床。", "py": "Cóng xīngqīyī dào xīngqīwǔ, wǒ měitiān zǎoshang qī diǎn qǐchuáng.", "vi": "Từ thứ Hai đến thứ Sáu, mỗi sáng tôi thức dậy lúc 7 giờ.", "zhMean": "“从 A 到 B”表示时间范围，用来介绍固定作息。" },
+      { "start": 14, "end": 28, "zh": "吃完早饭以后，我坐地铁去公司上班。", "py": "Chī wán zǎofàn yǐhòu, wǒ zuò dìtiě qù gōngsī shàngbān.", "vi": "Sau khi ăn sáng xong, tôi đi tàu điện ngầm đến công ty làm việc.", "zhMean": "“吃完……以后”表示先完成吃饭，再做下一件事。" },
+      { "start": 28, "end": 44, "zh": "星期三晚上我一般去健身房运动一个小时。", "py": "Xīngqīsān wǎnshang wǒ yìbān qù jiànshēnfáng yùndòng yí ge xiǎoshí.", "vi": "Tối thứ Tư tôi thường đến phòng gym tập thể dục một tiếng.", "zhMean": "“一般”表示通常、大多数时候。" },
+      { "start": 44, "end": 60, "zh": "到了周末，我喜欢和朋友喝咖啡，或者在家好好休息。", "py": "Dào le zhōumò, wǒ xǐhuan hé péngyou hē kāfēi, huòzhě zài jiā hǎohāo xiūxi.", "vi": "Đến cuối tuần, tôi thích uống cà phê với bạn, hoặc ở nhà nghỉ ngơi thoải mái.", "zhMean": "“或者”用于陈述句里表示选择（A 或 B）。" }
+    ],
+    "quiz": [
+      { "q": "Từ “或者” (huòzhě) khác gì với “还是” (háishi)?", "options": ["或者 dùng trong câu trần thuật, 还是 dùng trong câu hỏi", "Hai từ hoàn toàn không có nghĩa lựa chọn", "或者 chỉ dùng cho thời gian", "还是 chỉ dùng cho đồ ăn"], "ans": 0, "exp": "或者 = hoặc là (câu kể); 还是 = hay là (câu hỏi)." },
+      { "q": "“周末” (zhōumò) chỉ những ngày nào?", "options": ["Thứ Hai và thứ Ba", "Thứ Bảy và Chủ Nhật", "Giữa tuần", "Ngày lễ Tết"], "ans": 1, "exp": "周末 = 星期六和星期天 (cuối tuần)." }
+    ]
+  },
+  {
+    "id": "vid7",
+    "youtubeId": "NDRf-OGW15A",
+    "title": "做咖啡和运动 · Making Coffee & Exercise (HSK 1–2)",
+    "channel": "Emily Chinese",
+    "category": "story",
+    "hsk": 2,
+    "duration": "07:20",
+    "summaryVi": "Video Comprehensible Input siêu tự nhiên về thói quen pha cà phê buổi sáng và tập thể dục — nghe hiểu mà không cần dịch từng chữ.",
+    "summaryZh": "生活化可理解输入视频，边看动作边学做咖啡和日常运动的中文表达。",
+    "keyVocab": [
+      { "hanzi": "咖啡", "pinyin": "kāfēi", "vi": "cà phê", "zhDef": "一种常见的提神饮料" },
+      { "hanzi": "习惯", "pinyin": "xíguàn", "vi": "thói quen", "zhDef": "长时间养成的固定做法" },
+      { "hanzi": "牛奶", "pinyin": "niúnǎi", "vi": "sữa bò", "zhDef": "白色、有营养的饮品" },
+      { "hanzi": "舒服", "pinyin": "shūfu", "vi": "thoải mái, dễ chịu", "zhDef": "身体或心里感觉很轻松" },
+      { "hanzi": "精神", "pinyin": "jīngshen", "vi": "tinh thần, tỉnh táo", "zhDef": "有活力、不困的状态" }
+    ],
+    "lines": [
+      { "start": 0, "end": 14, "zh": "每天早上，我第一件事就是给自己做一杯热咖啡。", "py": "Měitiān zǎoshang, wǒ dì yī jiàn shì jiù shì gěi zìjǐ zuò yì bēi rè kāfēi.", "vi": "Mỗi sáng, việc đầu tiên của tôi chính là tự pha cho mình một ly cà phê nóng.", "zhMean": "“第一件事就是……”用来强调每天最先做的习惯。" },
+      { "start": 14, "end": 28, "zh": "我喜欢在咖啡里加一点儿牛奶，味道会更香。", "py": "Wǒ xǐhuan zài kāfēi lǐ jiā yìdiǎnr niúnǎi, wèidao huì gèng xiāng.", "vi": "Tôi thích thêm một chút sữa vào cà phê, hương vị sẽ thơm hơn.", "zhMean": "“在……里加……”表示往里面放；“更香”表示香味增加。" },
+      { "start": 28, "end": 44, "zh": "喝完咖啡休息一会儿，我就开始做三十分钟的运动。", "py": "Hē wán kāfēi xiūxi yíhuìr, wǒ jiù kāishǐ zuò sānshí fēnzhōng de yùndòng.", "vi": "Uống cà phê xong nghỉ một lát, tôi bắt đầu tập thể dục 30 phút.", "zhMean": "“一会儿”指很短的一段时间；“开始”指启动动作。" },
+      { "start": 44, "end": 60, "zh": "运动以后虽然有点儿累，但整个人非常有精神。", "py": "Yùndòng yǐhòu suīrán yǒudiǎnr lèi, dàn zhěnggè rén fēicháng yǒu jīngshen.", "vi": "Sau khi tập tuy hơi mệt một chút, nhưng cả người vô cùng tỉnh táo tràn đầy năng lượng.", "zhMean": "“有精神”指头脑清醒、很有活力。" }
+    ],
+    "quiz": [
+      { "q": "“在咖啡里加一点儿牛奶” có nghĩa là gì?", "options": ["Thêm một chút sữa vào cà phê", "Không uống cà phê", "Mua hai hộp sữa", "Đổ cà phê đi"], "ans": 0, "exp": "加 (jiā) = thêm vào; 一点儿 (yìdiǎnr) = một chút." },
+      { "q": "“有精神” diễn tả trạng thái nào?", "options": ["Tỉnh táo, giàu năng lượng", "Đang rất buồn ngủ", "Đang bị cảm cúm", "Đang đói bụng"], "ans": 0, "exp": "有精神 = có tinh thần, tỉnh táo, tràn đầy sức sống." }
+    ]
+  },
+  {
+    "id": "vid8",
+    "youtubeId": "iamQclBCfoY",
+    "title": "我感冒了 · Slow Chinese Stories (HSK 2–3)",
+    "channel": "Mandarin Click",
+    "category": "story",
+    "hsk": 2,
+    "duration": "09:15",
+    "summaryVi": "Câu chuyện thực tế khi bị cảm cúm, đi khám bác sĩ và mua thuốc — ôn trọn bộ từ vựng sức khỏe HSK 2–3.",
+    "summaryZh": "讲述感冒、看医生和吃药的过程，帮助掌握生病就医时的常用表达。",
+    "keyVocab": [
+      { "hanzi": "感冒", "pinyin": "gǎnmào", "vi": "cảm cúm", "zhDef": "受凉后流鼻涕、咳嗽或发烧的小病" },
+      { "hanzi": "发烧", "pinyin": "fāshāo", "vi": "bị sốt", "zhDef": "体温比平时高" },
+      { "hanzi": "医院", "pinyin": "yīyuàn", "vi": "bệnh viện", "zhDef": "看病、找医生的地方" },
+      { "hanzi": "按时", "pinyin": "ànshí", "vi": "đúng giờ", "zhDef": "按照规定的时间去做" },
+      { "hanzi": "多喝热水", "pinyin": "duō hē rèshuǐ", "vi": "uống nhiều nước ấm", "zhDef": "中国人关心生病朋友时最常说的话" }
+    ],
+    "lines": [
+      { "start": 0, "end": 15, "zh": "昨天晚上降温了，我穿得太少，今天早上就感冒了。", "py": "Zuótiān wǎnshang jiàngwēn le, wǒ chuān de tài shǎo, jīntiān zǎoshang jiù gǎnmào le.", "vi": "Tối qua trời giảm nhiệt độ, tôi mặc quá ít nên sáng nay bị cảm luôn.", "zhMean": "“降温”指气温变低；“穿得太少”用“得”说明程度。" },
+      { "start": 15, "end": 30, "zh": "我觉得头很疼，还有一点儿发烧，只好请假去医院。", "py": "Wǒ juéde tóu hěn téng, hái yǒu yìdiǎnr fāshāo, zhǐhǎo qǐngjià qù yīyuàn.", "vi": "Tôi thấy đầu rất đau, lại hơi sốt, đành phải xin nghỉ phép đi bệnh viện.", "zhMean": "“只好”表示没有别的办法，只能这样做；“请假”是向公司或学校申请休息。" },
+      { "start": 30, "end": 46, "zh": "医生检查以后说不严重，让我回家按时吃药、多喝热水。", "py": "Yīshēng jiǎnchá yǐhòu shuō bù yánzhòng, ràng wǒ huíjiā ànshí chīyào, duō hē rèshuǐ.", "vi": "Bác sĩ khám xong bảo không nghiêm trọng, dặn tôi về nhà uống thuốc đúng giờ và uống nhiều nước ấm.", "zhMean": "“检查”指医生看症状，“按时”指每天固定时间吃药。" },
+      { "start": 46, "end": 62, "zh": "睡了一个好觉以后，我的身体比昨天好多了。", "py": "Shuì le yí ge hǎojiào yǐhòu, wǒ de shēntǐ bǐ zuótiān hǎo duō le.", "vi": "Sau khi ngủ một giấc thật ngon, cơ thể tôi đã khỏe hơn hôm qua rất nhiều.", "zhMean": "“比昨天好多了”表示恢复得很明显。" }
+    ],
+    "quiz": [
+      { "q": "“请假” (qǐngjià) có nghĩa là gì?", "options": ["Xin nghỉ phép", "Mời đi ăn cơm", "Đi du lịch", "Mua thuốc"], "ans": 0, "exp": "请假 = xin nghỉ học / nghỉ làm." },
+      { "q": "Câu “我的身体比昨天好多了” dùng cấu trúc ngữ pháp gì?", "options": ["Câu so sánh 比 + Tính từ + 多了", "Câu bị động 被", "Câu chữ 把", "Câu điều kiện 如果"], "ans": 0, "exp": "A 比 B + Tính từ + 多了 (A hơn B rất nhiều)." }
+    ]
+  },
+  {
+    "id": "vid9",
+    "youtubeId": "WzP128eXnZU",
+    "title": "麦克在中国 · Slow Chinese Stories (HSK 3–4)",
+    "channel": "Mandarin Click",
+    "category": "story",
+    "hsk": 3,
+    "duration": "11:30",
+    "summaryVi": "Câu chuyện du học sinh Mike tại Trung Quốc — giàu cấu trúc câu ghép HSK 3 (除了…以外, 越来越, 习惯).",
+    "summaryZh": "外国学生麦克在中国生活和学习的经历，涵盖HSK 3高频连词与文化词汇。",
+    "keyVocab": [
+      { "hanzi": "留学", "pinyin": "liúxué", "vi": "du học", "zhDef": "到外国的学校学习" },
+      { "hanzi": "适应", "pinyin": "shìyìng", "vi": "thích nghi", "zhDef": "慢慢习惯新的环境" },
+      { "hanzi": "文化", "pinyin": "wénhuà", "vi": "văn hóa", "zhDef": "一个国家的历史、风俗和生活方式" },
+      { "hanzi": "热情", "pinyin": "rèqíng", "vi": "nhiệt tình", "zhDef": "对人非常友好、主动帮忙" },
+      { "hanzi": "流利", "pinyin": "liúlì", "vi": "lưu loát, trôi chảy", "zhDef": "说话顺畅、不卡顿" }
+    ],
+    "lines": [
+      { "start": 0, "end": 16, "zh": "麦克刚来中国留学的时候，对这里的生活还不太适应。", "py": "Màikè gāng lái Zhōngguó liúxué de shíhou, duì zhèlǐ de shēnghuó hái bú tài shìyìng.", "vi": "Lúc Mike mới sang Trung Quốc du học, cậu vẫn chưa quen lắm với cuộc sống ở đây.", "zhMean": "“刚……的时候”指刚开始那段时间；“对……不适应”指还没习惯。" },
+      { "start": 16, "end": 32, "zh": "不过，周围的同学和邻居都非常热情，经常帮他解决困难。", "py": "Búguò, zhōuwéi de tóngxué hé línjū dōu fēicháng rèqíng, jīngcháng bāng tā jiějué kùnnan.", "vi": "Tuy nhiên, bạn học và hàng xóm xung quanh đều vô cùng nhiệt tình, thường giúp cậu giải quyết khó khăn.", "zhMean": "“不过”表示轻微转折，语气比“但是”更温和。" },
+      { "start": 32, "end": 48, "zh": "除了在课堂上学习以外，他每天还坚持跟中国朋友聊天。", "py": "Chúle zài kètáng shàng xuéxí yǐwài, tā měitiān hái jiānchí gēn Zhōngguó péngyou liáotiān.", "vi": "Ngoài việc học trên lớp ra, mỗi ngày cậu còn kiên trì trò chuyện với bạn Trung Quốc.", "zhMean": "“除了……以外，……还……”是HSK 3核心句型，表示补充信息。" },
+      { "start": 48, "end": 65, "zh": "半年以后，他的汉语说得越来越流利，也爱上了中国文化。", "py": "Bàn nián yǐhòu, tā de Hànyǔ shuō de yuèláiyuè liúlì, yě àishàng le Zhōngguó wénhuà.", "vi": "Nửa năm sau, tiếng Hán của cậu nói ngày càng lưu loát và cậu cũng yêu luôn văn hóa Trung Quốc.", "zhMean": "“越来越……”表示程度随时间不断增强。" }
+    ],
+    "quiz": [
+      { "q": "“除了在课堂上学习以外，他还…” có nghĩa là gì?", "options": ["Ngoài việc học trên lớp ra, cậu ấy còn...", "Cậu ấy không bao giờ học trên lớp", "Chỉ học trên lớp thôi", "Đã tốt nghiệp đại học"], "ans": 0, "exp": "除了…以外，还… = Ngoài … ra, còn …" },
+      { "q": "“适应” (shìyìng) đồng nghĩa gần nhất với cụm tiếng Trung nào?", "options": ["慢慢习惯新环境 (dần quen môi trường mới)", "马上离开", "忘记名字", "开始下雨"], "ans": 0, "exp": "适应 = thích nghi, quen với môi trường mới." }
+    ]
+  },
+  {
+    "id": "vid10",
+    "youtubeId": "hLC2bNA485s",
+    "title": "一口气看完吉卜力工作室！宫崎骏的动画王国 (Review phim)",
+    "channel": "芙芙家的洗碗君",
+    "category": "movie_recap",
+    "hsk": 3,
+    "duration": "24:00",
+    "summaryVi": "Review phim hoạt hình Studio Ghibli (Miyazaki Hayao) bằng tiếng Trung gốc — học từ vựng điện ảnh, cảm xúc và kể chuyện.",
+    "summaryZh": "中文电影解说：回顾宫崎骏与吉卜力工作室的经典动画，学习影评与叙事词汇。",
+    "keyVocab": [
+      { "hanzi": "一口气", "pinyin": "yìkǒuqì", "vi": "một mạch, liền một lèo", "zhDef": "中间不停，一次性把事情看完或做完" },
+      { "hanzi": "经典", "pinyin": "jīngdiǎn", "vi": "kinh điển", "zhDef": "非常优秀、多年以后人们依然喜欢的作品" },
+      { "hanzi": "感动", "pinyin": "gǎndòng", "vi": "cảm động", "zhDef": "心里被深深打动，甚至想流泪" },
+      { "hanzi": "想象力", "pinyin": "xiǎngxiànglì", "vi": "trí tưởng tượng", "zhDef": "在脑海里创造新世界的能力" },
+      { "hanzi": "成长", "pinyin": "chéngzhǎng", "vi": "trưởng thành", "zhDef": "慢慢长大、变得更成熟" }
+    ],
+    "lines": [
+      { "start": 0, "end": 16, "zh": "今天我们一口气看完宫崎骏最具代表性的动画电影！", "py": "Jīntiān wǒmen yìkǒuqì kàn wán Gōngqí Jùn zuì jù dàibiǎoxìng de dònghuà diànyǐng!", "vi": "Hôm nay chúng ta xem liền một mạch những bộ phim hoạt hình tiêu biểu nhất của Miyazaki Hayao!", "zhMean": "“一口气看完”是中文电影解说最常见的标题用语，表示一次看完整部作品。" },
+      { "start": 16, "end": 34, "zh": "这些作品不仅画面非常唯美，而且充满了丰富的想象力。", "py": "Zhèxiē zuòpǐn bùjǐn huàmiàn fēicháng wéiměi, érqiě chōngmǎn le fēngfù de xiǎngxiànglì.", "vi": "Những tác phẩm này không những hình ảnh vô cùng đẹp đẽ mà còn tràn đầy trí tưởng tượng phong phú.", "zhMean": "“不仅……而且……”递进关系；“充满”表示装满、到处都是。" },
+      { "start": 34, "end": 52, "zh": "无论看多少遍，故事里关于勇气和成长的主题依然让人感动。", "py": "Wúlùn kàn duōshao biàn, gùshi lǐ guānyú yǒngqì hé chéngzhǎng de zhǔtí yīrán ràng rén gǎndòng.", "vi": "Dù xem bao nhiêu lần đi nữa, chủ đề về lòng dũng cảm và sự trưởng thành trong câu chuyện vẫn khiến người ta cảm động.", "zhMean": "“无论……依然……”= 不管看几次，结果还是同样感人。" },
+      { "start": 52, "end": 70, "zh": "你最喜欢哪一部动画电影？欢迎在评论区告诉我！", "py": "Nǐ zuì xǐhuan nǎ yí bù dònghuà diànyǐng? Huānyíng zài pínglùnqū gàosu wǒ!", "vi": "Bạn thích bộ phim hoạt hình nào nhất? Chào mừng để lại bình luận cho mình biết nhé!", "zhMean": "“部”是电影的量词；“评论区”是视频下方大家留言的地方。" }
+    ],
+    "quiz": [
+      { "q": "Cụm “一口气看完” rất hay gặp trong review phim Trung Quốc nghĩa là gì?", "options": ["Xem liền một mạch từ đầu đến cuối", "Chỉ xem 1 phút", "Tạm dừng video", "Không muốn xem nữa"], "ans": 0, "exp": "一口气看完 = xem liền một lèo không nghỉ." },
+      { "q": "Lượng từ chuẩn dùng cho 电影 (bộ phim) là gì?", "options": ["部 (bù)", "杯 (bēi)", "件 (jiàn)", "条 (tiáo)"], "ans": 0, "exp": "一部电影 (yí bù diànyǐng) = một bộ phim." }
+    ]
+  },
+  {
+    "id": "vid11",
+    "youtubeId": "oAvTiZGzVl0",
+    "title": "电影解说 · 迪士尼《星光继承者：暗黑仙境》",
+    "channel": "云影记",
+    "category": "movie_recap",
+    "hsk": 3,
+    "duration": "15:20",
+    "summaryVi": "Video review phim giả tưởng Disney bằng tiếng Trung gốc — học từ vựng cốt truyện, nhân vật phản diện và đảo ngược tình tiết.",
+    "summaryZh": "奇幻电影中文解说，学习人物关系、改变时间线与剧情反转的常用表达。",
+    "keyVocab": [
+      { "hanzi": "主角", "pinyin": "zhǔjué", "vi": "nhân vật chính", "zhDef": "电影或故事里最重要的人物" },
+      { "hanzi": "反派", "pinyin": "fǎnpài", "vi": "nhân vật phản diện", "zhDef": "故事里站在主角对立面的坏角色" },
+      { "hanzi": "改变", "pinyin": "gǎibiàn", "vi": "thay đổi", "zhDef": "让原来的样子变得不一样" },
+      { "hanzi": "代价", "pinyin": "dàijià", "vi": "cái giá phải trả", "zhDef": "为了得到某样东西而付出的损失" },
+      { "hanzi": "决定", "pinyin": "juédìng", "vi": "quyết định", "zhDef": "想清楚以后做出选择" }
+    ],
+    "lines": [
+      { "start": 0, "end": 16, "zh": "故事一开始，主角为了保护母亲，决定回到过去改变历史。", "py": "Gùshi yì kāishǐ, zhǔjué wèile bǎohù mǔqīn, juédìng huídào guòqù gǎibiàn lìshǐ.", "vi": "Ngay đầu câu chuyện, để bảo vệ mẹ, nhân vật chính quyết định quay về quá khứ thay đổi lịch sử.", "zhMean": "“为了……”表示目的；“回到过去”指穿越回以前的时间。" },
+      { "start": 16, "end": 34, "zh": "没想到，一个小小的选择竟然彻底改变了整个世界的未来。", "py": "Méi xiǎngdào, yí ge xiǎoxiǎo de xuǎnzé jìngrán chèdǐ gǎibiàn le zhěnggè shìjiè de wèilái.", "vi": "Không ngờ rằng, một lựa chọn nhỏ bé lại làm thay đổi hoàn toàn tương lai của cả thế giới.", "zhMean": "“没想到”和“竟然”都用来表达非常意外、出乎意料。" },
+      { "start": 34, "end": 52, "zh": "原来，任何试图改变时间线的行为都要付出沉重的代价。", "py": "Yuánlái, rènhé shìtú gǎibiàn shíjiānxiàn de xíngwéi dōu yào fùchū chénzhòng de dàijià.", "vi": "Hóa ra, bất kỳ hành động nào cố thay đổi dòng thời gian đều phải trả một cái giá nặng nề.", "zhMean": "“付出代价”指承担不好的后果。" },
+      { "start": 52, "end": 70, "zh": "最后她终于明白，真正的勇敢是学会面对现实。", "py": "Zuìhòu tā zhōngyú míngbai, zhēnzhèng de yǒnggǎn shì xuéhuì miànduì xiànshí.", "vi": "Cuối cùng cô ấy cũng hiểu ra, sự dũng cảm thực sự là học cách đối mặt với thực tại.", "zhMean": "“面对现实”= 勇敢接受真实的情况，不逃避。" }
+    ],
+    "quiz": [
+      { "q": "Từ “没想到” và “竟然” cùng diễn tả sắc thái gì?", "options": ["Sự bất ngờ, không ngờ tới", "Sự đồng ý hoàn toàn", "Lời xin lỗi", "Thời gian cố định"], "ans": 0, "exp": "没想到 (không ngờ) & 竟然 (vậy mà lại) đều biểu thị sự ngạc nhiên." },
+      { "q": "“付出代价” (fùchū dàijià) có nghĩa là gì?", "options": ["Trả giá (chịu hậu quả)", "Trả tiền mua vé", "Tặng quà sinh nhật", "Đạt giải nhất"], "ans": 0, "exp": "付出代价 = phải trả giá." }
+    ]
+  },
+  {
+    "id": "vid12",
+    "youtubeId": "raaotbeBMRk",
+    "title": "一口气看完悬疑剧《书虫侦探：命运之冠》解说",
+    "channel": "正经电影会",
+    "category": "movie_recap",
+    "hsk": 3,
+    "duration": "19:30",
+    "summaryVi": "Review phim trinh thám kịch tính bằng tiếng Trung gốc — rèn luyện tốc độ nghe tự nhiên, từ vựng suy luận và plot twist.",
+    "summaryZh": "悬疑推理剧中文解说，适合HSK 3学习者提升连贯听力与逻辑推理词汇。",
+    "keyVocab": [
+      { "hanzi": "侦探", "pinyin": "zhēntàn", "vi": "thám tử", "zhDef": "专门调查案件、寻找真相的人" },
+      { "hanzi": "真相", "pinyin": "zhēnxiàng", "vi": "chân tướng, sự thật", "zhDef": "事情真实的样子" },
+      { "hanzi": "怀疑", "pinyin": "huáiyí", "vi": "nghi ngờ", "zhDef": "不太相信，觉得可能有问题" },
+      { "hanzi": "反转", "pinyin": "fǎnzhuǎn", "vi": "cú lật kèo, plot twist", "zhDef": "剧情突然朝意想不到的方向发展" },
+      { "hanzi": "冷静", "pinyin": "lěngjìng", "vi": "bình tĩnh", "zhDef": "遇到急事不慌张，头脑清楚" }
+    ],
+    "lines": [
+      { "start": 0, "end": 16, "zh": "一家安静的旧书店里，突然发生了一起令人震惊的案件。", "py": "Yì jiā ānjìng de jiù shūdiàn lǐ, tūrán fāshēng le yì qǐ lìng rén zhènjīng de ànjiàn.", "vi": "Trong một hiệu sách cũ yên tĩnh, đột nhiên xảy ra một vụ án gây chấn động.", "zhMean": "“突然发生”表示意料之外地出现；“令人震惊”指让人非常吃惊。" },
+      { "start": 16, "end": 34, "zh": "店主必须在二十四小时之内找到失传的王冠，否则后果不堪设想。", "py": "Diànzhǔ bìxū zài èrshísì xiǎoshí zhīnèi zhǎodào shīchuán de wángguān, fǒuzé hòuguǒ bùkān shèxiǎng.", "vi": "Chủ tiệm bắt buộc phải tìm thấy chiếc vương miện thất truyền trong vòng 24 giờ, nếu không hậu quả khôn lường.", "zhMean": "“在……之内”表示时间限制；“否则”意思是不然的话。" },
+      { "start": 34, "end": 52, "zh": "越是危急的时刻，越要保持冷静，仔细分析每一个细节。", "py": "Yuè shì wēijí de shíkè, yuè yào bǎochí lěngjìng, zǐxì fēnxī měi yí ge xìjié.", "vi": "Càng vào lúc nguy cấp càng phải giữ bình tĩnh, phân tích kỹ từng chi tiết.", "zhMean": "“越……越……”是HSK 3重要句型；“细节”指很小的部分。" },
+      { "start": 52, "end": 70, "zh": "结局的大反转出乎所有人的意料，真相竟然一直藏在书里！", "py": "Jiéjú de dà fǎnzhuǎn chūhū suǒyǒu rén de yìliào, zhēnxiàng jìngrán yìzhí cáng zài shū lǐ!", "vi": "Cú lật kèo cuối phim vượt ngoài dự đoán của mọi người, sự thật hóa ra luôn giấu trong cuốn sách!", "zhMean": "“出乎意料”= 完全没想到；“藏”指躲起来不让人看见。" }
+    ],
+    "quiz": [
+      { "q": "Cấu trúc “越是危急，越要保持冷静” có nghĩa là gì?", "options": ["Càng nguy cấp càng phải giữ bình tĩnh", "Tuy nguy cấp nhưng không cần lo", "Vì bình tĩnh nên nguy cấp", "Chỉ cần bình tĩnh một chút"], "ans": 0, "exp": "越 A 越 B = càng A càng B." },
+      { "q": "Từ “反转” (fǎnzhuǎn) trong review phim nghĩa là gì?", "options": ["Cú lật kèo / plot twist bất ngờ", "Tua nhanh video", "Tăng âm lượng", "Đổi phụ đề"], "ans": 0, "exp": "反转 (fǎnzhuǎn) = đảo ngược tình tiết, plot twist." }
+    ]
+  }
+]

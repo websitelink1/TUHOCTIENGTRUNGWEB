@@ -13,6 +13,7 @@ window.DATA = {
   extraBank: [],
   festivals: {},
   syllabus: null,
+  videos: [],
   audioManifest: {}
 };
 
@@ -39,6 +40,8 @@ function defaultState() {
     srs: {},              // id -> { interval, ease, reps, due, lastGrade }
     completedLessons: [], // unit ids ['u1', ...]
     listeningDone: [],
+    videosDone: [],
+    customVideos: [],
     mistakes: [],         // { id, source, hanzi, pinyin, note, ts }
     examBestScores: {},   // "1_1" -> { score, max, pct, ts }
     customVocab: [],      // saved external words from hover popover

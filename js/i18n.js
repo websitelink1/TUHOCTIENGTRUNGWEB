@@ -10,6 +10,7 @@ const I18N = {
     navSyllabus: 'Lộ trình & Bài giảng',
     navVocab: 'Từ vựng & SRS',
     navListening: 'Luyện nghe',
+    navVideos: 'Xem Video & Phim',
     navSpeaking: 'Giao tiếp & Chat',
     navExams: 'Luyện đề HSK',
     navErrors: 'Sửa lỗi & Ngữ pháp',
@@ -28,6 +29,7 @@ const I18N = {
       syllabus:  { title: 'Lộ trình & Bài giảng', sub: 'Pinyin Lab + 18 bài giảng HSK 1–3 có cấu trúc & hội thoại' },
       vocab:     { title: 'Từ vựng & SRS', sub: '2.195 từ HSK 1–3 chuẩn 3.0 (SHZ) với thuật toán lặp lại ngắt quãng SM-2' },
       listening: { title: 'Luyện nghe', sub: '450 bài nghe theo chủ đề, luyện thanh điệu & ghi âm Shadowing' },
+      videos:    { title: 'Xem Video & Phim', sub: 'Hoạt hình, truyện chậm & review phim tiếng Trung gốc kèm phụ đề 4 lớp' },
       speaking:  { title: 'Giao tiếp & Chat', sub: '1.300 mẫu câu thực tiễn, Chat Pinyin & AI Gia sư Gemini' },
       exams:     { title: 'Luyện đề HSK', sub: '150 bộ đề HSK 1–3 không trùng câu, sắp xếp câu & lịch sử điểm' },
       errors:    { title: 'Sửa lỗi & Ngữ pháp', sub: '24 bài sửa lỗi người Việt, sổ tay cá nhân & 18 cấu trúc ngữ pháp' },
@@ -102,7 +104,7 @@ const I18N = {
       sourcesText: 'Trọn bộ từ vựng HSK 1–3 chuẩn 3.0 từ SHZ (shz.edu.vn: HSK 1 = 497, HSK 2 = 746, HSK 3 = 952 · tổng 2.195 từ), đối chiếu Pinyin/nghĩa theo Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
       disclaimerLabel: 'Ghi chú minh bạch:',
       disclaimerText: '100% (2.195/2.195) từ vựng đều có Pinyin chuẩn thanh điệu, từ loại, nghĩa Việt và câu ví dụ biên soạn đầy đủ (0 câu mẫu tự động).',
-      version: 'Phiên bản v2.3.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline & GitHub Pages.'
+      version: 'Phiên bản v2.6.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline & GitHub Pages.'
     }
   },
   en: {
@@ -115,6 +117,7 @@ const I18N = {
     navSyllabus: 'Syllabus & Lessons',
     navVocab: 'Vocabulary & SRS',
     navListening: 'Listening Lab',
+    navVideos: 'Video & Movies',
     navSpeaking: 'Speaking & Chat',
     navExams: 'HSK Mock Exams',
     navErrors: 'Errors & Grammar',
@@ -133,6 +136,7 @@ const I18N = {
       syllabus:  { title: 'Syllabus & Lessons', sub: 'Pinyin Lab + 18 structured HSK 1–3 lectures & dialogues' },
       vocab:     { title: 'Vocabulary & SRS', sub: '2,195 official HSK 1–3 (3.0) words from SHZ with SM-2 spaced repetition' },
       listening: { title: 'Listening Lab', sub: '450 topic-based drills, Tone Ear Trainer & Shadowing Recorder' },
+      videos:    { title: 'Video & Movies', sub: 'Original Chinese-audio cartoons, slow stories & movie recaps with 4-layer subtitles' },
       speaking:  { title: 'Speaking & Chat', sub: '1,300 practical phrases, Pinyin Chat & Gemini AI Tutor' },
       exams:     { title: 'HSK Mock Exams', sub: '150 deduplicated HSK 1–3 exams, reordering & score history' },
       errors:    { title: 'Errors & Grammar', sub: '24 error drills, personal notebook & 18 grammar cards' },
@@ -207,7 +211,7 @@ const I18N = {
       sourcesText: 'Complete HSK 1–3 (3.0) vocabulary lists from SHZ (shz.edu.vn: HSK 1 = 497, HSK 2 = 746, HSK 3 = 952 · total 2,195 words). Pinyin & glosses checked against Xinhua, Pleco & CC-CEDICT (CC BY-SA 4.0).',
       disclaimerLabel: 'Transparency note:',
       disclaimerText: '100% (2,195/2,195) vocabulary entries include tone-marked Pinyin, POS, Vietnamese meaning, and authentic curated example sentences (0 placeholder templates).',
-      version: 'Version v2.3.0 · 100% client-side (LocalStorage / IndexedDB) · Offline & GitHub Pages ready.'
+      version: 'Version v2.6.0 · 100% client-side (LocalStorage / IndexedDB) · Offline & GitHub Pages ready.'
     }
   }
 };
@@ -245,6 +249,7 @@ function applyShellI18n() {
     syllabus: 'navSyllabus',
     vocab: 'navVocab',
     listening: 'navListening',
+    videos: 'navVideos',
     speaking: 'navSpeaking',
     exams: 'navExams',
     errors: 'navErrors',

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="no-referrer" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Hán Ngữ Studio — Nền tảng tự học tiếng Trung HSK 0→3 có lộ trình bài giảng, từ vựng SRS, 300 bài nghe, 1.300 mẫu câu giao tiếp, 150 đề thi HSK và AI gia sư." />
   <title>Hán Ngữ Studio — Tự Học Tiếng Trung HSK 0–3</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2222%22 fill=%22%23c81e1e%22/><text x=%2250%22 y=%2268%22 font-size=%2258%22 font-family=%22sans-serif%22 font-weight=%22700%22 text-anchor=%22middle%22 fill=%22white%22>汉</text></svg>" />
@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
-  <link rel="stylesheet" href="css/styles.css?v=2.4.0" />
+  <link rel="stylesheet" href="css/styles.css?v=2.6.0" />
 </head>
 <body data-theme="light" data-festival="default">
   <!-- Subtle ambient canvas for festive themes -->
@@ -62,6 +62,11 @@
           <i data-lucide="headphones"></i>
           <span>Luyện nghe</span>
           <span class="nav-badge">450</span>
+        </button>
+        <button class="nav-item" data-view="videos">
+          <i data-lucide="clapperboard"></i>
+          <span>Xem Video &amp; Phim</span>
+          <span class="nav-badge nav-badge-new">12</span>
         </button>
         <button class="nav-item" data-view="speaking">
           <i data-lucide="message-circle"></i>
@@ -152,6 +157,7 @@
         <section id="view-syllabus" class="view-section"></section>
         <section id="view-vocab" class="view-section"></section>
         <section id="view-listening" class="view-section"></section>
+        <section id="view-videos" class="view-section"></section>
         <section id="view-speaking" class="view-section"></section>
         <section id="view-exams" class="view-section"></section>
         <section id="view-errors" class="view-section"></section>
@@ -162,7 +168,7 @@
       <footer class="app-footer">
         <p><strong id="ft-sources-label">Nguồn dữ liệu &amp; chuẩn đối chiếu:</strong> <span id="ft-sources-text">Trọn bộ từ vựng HSK 1–3 chuẩn 3.0 từ SHZ (shz.edu.vn: HSK 1 = 497, HSK 2 = 746, HSK 3 = 952 · tổng 2.195 từ), đối chiếu Pinyin/nghĩa theo Xinhua, Pleco &amp; CC-CEDICT (CC BY-SA 4.0).</span></p>
         <p><strong id="ft-disclaimer-label">Ghi chú minh bạch:</strong> <span id="ft-disclaimer-text">100% (2.195/2.195) từ vựng đều có Pinyin chuẩn thanh điệu, từ loại, nghĩa Việt và câu ví dụ biên soạn đầy đủ (0 câu mẫu tự động).</span></p>
-        <p class="muted" id="ft-version">Phiên bản v2.5.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline &amp; GitHub Pages.</p>
+        <p class="muted" id="ft-version">Phiên bản v2.6.0 · Hoạt động 100% phía trình duyệt (LocalStorage / IndexedDB) · Hỗ trợ Offline &amp; GitHub Pages.</p>
       </footer>
     </div>
   </div>
@@ -239,8 +245,8 @@
   </div>
 
   <!-- App scripts (zero build step, clean modules) -->
-  <script src="js/store.js?v=2.4.0"></script>
-  <script src="js/i18n.js"></script>
+  <script src="js/store.js?v=2.6.0"></script>
+  <script src="js/i18n.js?v=2.6.0"></script>
   <script src="js/tones.js"></script>
   <script src="js/engagement.js?v=2.4.0"></script>
   <script src="js/audio.js"></script>
@@ -252,10 +258,11 @@
   <script src="js/views/syllabus.js"></script>
   <script src="js/views/vocab.js?v=2.3.5"></script>
   <script src="js/views/listening.js?v=2.4.0"></script>
+  <script src="js/views/videos.js?v=2.6.0"></script>
   <script src="js/views/speaking.js?v=2.4.0"></script>
   <script src="js/views/exams.js?v=2.5.0"></script>
   <script src="js/views/errors.js"></script>
   <script src="js/views/settings.js?v=2.4.0"></script>
-  <script src="js/app.js?v=2.5.0"></script>
+  <script src="js/app.js?v=2.6.0"></script>
 </body>
 </html>
