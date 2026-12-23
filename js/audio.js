@@ -1,11 +1,12 @@
-/* ==================== UNIFIED MANDARIN AUDIO ENGINE (MP3 OFFLINE + WEB SPEECH ZH-CN + SAFE FALLBACK) ====================
- * Root-cause hardened for Chrome, Edge, Safari & Mobile:
- * 1. Dedicated local MP3 playback (never races with gesture-unlock silent WAV!)
- * 2. Direct Web Speech API (zh-CN) with Chrome/Edge cancel()+60ms anti-deadlock & resume()
- *    — works even before getVoices() finishes by always setting utter.lang = 'zh-CN'
- *    — NEVER blocked by async proxy fetches in 'auto' mode (preserves user gesture!)
- * 3. External TTS fallback + friendly Vietnamese error toast (never fails silently)
- * 4. Structured [AUDIO] console telemetry for QA verification
+/* ==================== UNIFIED MANDARIN AUDIO ENGINE (LOCAL MP3 + YOUDAO/GOOGLE/BAIDU MP3 + SAFE WEB SPEECH FALLBACK) ====================
+ * v2.14.0 — Root-cause hardened for Windows Chrome/Edge/Safari & Mobile:
+ * 1. Priority 1: Local Offline MP3 (audio/l1..l12.mp3 & manifest) — instant inside user gesture
+ * 2. Priority 2: Direct MP3 TTS stream (Youdao -> Google Translate TTS -> Baidu TTS) with referrerPolicy='no-referrer'
+ *    — bypasses Windows Chrome's broken remote `Google 普通话（中国大陆）` voice (localService:false) that hangs silently!
+ *    — runs synchronously inside the user click gesture (ZERO async/await before audio.play())
+ * 3. Priority 3: Web Speech API (zh-CN) fallback when offline or audioMode==='native'
+ *    — strictly prioritizes localService:true voices over hanging remote voices, with 60ms cancel() anti-deadlock
+ * 4. Structured [AUDIO] console telemetry + friendly Vietnamese toast (never fails silently)
  */
 (function () {
   let cachedVoices = [];
@@ -25,7 +26,7 @@
 
   function clampRate(r) {
     const n = Number(r);
-    if (!Number.isFinite(n)) return 0.9;
+    if (!Number.isFinite(n)) return 0.95;
     return Math.max(0.5, Math.min(1.5, n));
   }
 
@@ -54,9 +55,11 @@
   }
 
   function getAudioEl() {
-    return document.getElementById('tts-audio-el') ||
+    const el = document.getElementById('tts-audio-el') ||
       window._sharedTtsAudio ||
-      (window._sharedTtsAudio = Object.assign(new Audio(), { referrerPolicy: 'no-referrer', preload: 'auto' }));
+      (window._sharedTtsAudio = Object.assign(new Audio(), { preload: 'auto' }));
+    try { el.referrerPolicy = 'no-referrer'; } catch (e) {}
+    return el;
   }
 
   /* Use a SEPARATE throwaway Audio instance so unlocking NEVER pauses real playback! */
@@ -92,6 +95,7 @@
     }
     if (activeAudioEl) {
       try {
+        activeAudioEl.onloadedmetadata = null;
         activeAudioEl.onplay = null;
         activeAudioEl.onended = null;
         activeAudioEl.onerror = null;
@@ -125,8 +129,9 @@
       else if (lang.startsWith('zh')) s += 30;
       else if (name.includes('chinese') || name.includes('mandarin') || name.includes('普通话')) s += 20;
       else return -1;
-      if (name.includes('natural') || name.includes('online')) s += 30;
-      if (name.includes('xiaoxiao') || name.includes('yunxi') || name.includes('google') || name.includes('tingting')) s += 15;
+      // Strongly prefer local OS voices over Chrome's hanging remote Google TTS voices
+      if (v.localService) s += 100;
+      if (name.includes('natural') || name.includes('xiaoxiao') || name.includes('yunxi') || name.includes('huihui') || name.includes('yaoyao') || name.includes('tingting')) s += 25;
       return s;
     };
     let best = null, bestScore = -1;
@@ -147,7 +152,7 @@
     return match ? match.audioPath : null;
   }
 
-  function splitChunks(text, maxLen = 65) {
+  function splitChunks(text, maxLen = 60) {
     const clean = String(text || '').trim();
     if (!clean) return [];
     if (clean.length <= maxLen) return [clean];
@@ -170,7 +175,7 @@
     const a = getAudioEl();
     a.muted = false;
     a.volume = 1;
-    a.referrerPolicy = 'no-referrer';
+    try { a.referrerPolicy = 'no-referrer'; } catch (e) {}
     activeAudioEl = a;
     const safeRate = clampRate(rate);
     let settled = false;
@@ -179,20 +184,24 @@
       if (!settled && token === queueToken) {
         settled = true;
         try { a.pause(); } catch (e) {}
-        logAudio(engineLabel, text, safeRate, url, 'error', 'reason=timeout');
+        logAudio(engineLabel, text, safeRate, engineLabel, 'error', 'reason=timeout');
         onFail();
       }
-    }, 4500);
+    }, 4000);
 
+    a.onloadedmetadata = () => {
+      try { a.playbackRate = safeRate; } catch (e) {}
+    };
     a.onplay = () => {
       settled = true;
       clearTimeout(timer);
-      logAudio(engineLabel, text, safeRate, url, 'started');
+      try { a.playbackRate = safeRate; } catch (e) {}
+      logAudio(engineLabel, text, safeRate, engineLabel === 'mp3' ? url : engineLabel, 'started');
       if (token === queueToken) setPlayingButton(btn, true);
     };
     a.onended = () => {
       clearTimeout(timer);
-      logAudio(engineLabel, text, safeRate, url, 'ended');
+      logAudio(engineLabel, text, safeRate, engineLabel === 'mp3' ? url : engineLabel, 'ended');
       if (token === queueToken) {
         setPlayingButton(btn, false);
         if (onDone) onDone();
@@ -202,22 +211,22 @@
       clearTimeout(timer);
       if (!settled && token === queueToken) {
         settled = true;
-        logAudio(engineLabel, text, safeRate, url, 'error', 'reason=media_error');
+        logAudio(engineLabel, text, safeRate, engineLabel, 'error', `reason=media_error_${a.error ? a.error.code : 0}`);
         onFail();
       }
     };
 
     try {
       a.src = url;
-      a.load();
       a.playbackRate = safeRate;
       const p = a.play();
       if (p && typeof p.catch === 'function') {
         p.catch((err) => {
           clearTimeout(timer);
+          if (err && err.name === 'AbortError') return;
           if (!settled && token === queueToken) {
             settled = true;
-            logAudio(engineLabel, text, safeRate, url, 'error', `reason=${err?.name || 'play_rejected'}`);
+            logAudio(engineLabel, text, safeRate, engineLabel, 'error', `reason=${err?.name || 'play_rejected'}`);
             onFail();
           }
         });
@@ -226,21 +235,24 @@
       clearTimeout(timer);
       if (!settled && token === queueToken) {
         settled = true;
-        logAudio(engineLabel, text, safeRate, url, 'error', `reason=${err?.message || 'exception'}`);
+        logAudio(engineLabel, text, safeRate, engineLabel, 'error', `reason=${err?.message || 'exception'}`);
         onFail();
       }
     }
   }
 
-  function playExternalFallback(text, rate, onDone, token, btn) {
-    if (!navigator.onLine) {
+  /* Online MP3 TTS chain: Youdao (native zh) -> Google Translate TTS -> Baidu TTS */
+  function playOnlineMp3Tts(text, rate, onDone, onAllFailed, token, btn) {
+    if (navigator.onLine === false) {
+      logAudio('online_mp3', text, clampRate(rate), 'offline', 'error', 'reason=navigator_offline');
+      return onAllFailed();
+    }
+    const chunks = splitChunks(text, 60);
+    if (!chunks.length) {
       setPlayingButton(btn, false);
-      showToast('⚠️ Trình duyệt chưa có giọng tiếng Trung zh-CN và đang ngoại tuyến. Hãy thử Chrome/Edge hoặc cài gói giọng nói tiếng Trung.', 5000);
-      logAudio('tts', text, clampRate(rate), 'none', 'error', 'reason=offline_no_voice');
       if (onDone) onDone();
       return;
     }
-    const chunks = splitChunks(text, 65);
     let idx = 0;
     function nextChunk() {
       if (token !== queueToken) return;
@@ -251,23 +263,22 @@
       }
       const seg = chunks[idx++];
       const enc = encodeURIComponent(seg);
-      const urls = [
-        `https://dict.youdao.com/dictvoice?audio=${enc}&le=zh`,
-        `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=zh-CN&q=${enc}`
+      const providers = [
+        { label: 'youdao_mp3', url: `https://dict.youdao.com/dictvoice?audio=${enc}&le=zh` },
+        { label: 'google_mp3', url: `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=zh-CN&q=${enc}` },
+        { label: 'baidu_mp3',  url: `https://fanyi.baidu.com/gettts?lan=zh&text=${enc}&spd=4&source=web` }
       ];
-      let uIdx = 0;
-      function tryUrl() {
+      let pIdx = 0;
+      function tryProvider() {
         if (token !== queueToken) return;
-        if (uIdx >= urls.length) {
-          setPlayingButton(btn, false);
-          showToast('⚠️ Trình duyệt chưa hỗ trợ giọng tiếng Trung zh-CN — hãy mở bằng Microsoft Edge / Chrome hoặc kiểm tra cài đặt gói giọng nói.', 5000);
-          logAudio('tts', text, clampRate(rate), 'external', 'error', 'reason=all_fallbacks_failed');
-          if (onDone) onDone();
+        if (pIdx >= providers.length) {
+          onAllFailed();
           return;
         }
-        playUrlAudio(urls[uIdx++], rate, nextChunk, tryUrl, token, btn, 'external', seg);
+        const prov = providers[pIdx++];
+        playUrlAudio(prov.url, rate, nextChunk, tryProvider, token, btn, prov.label, seg);
       }
-      tryUrl();
+      tryProvider();
     }
     nextChunk();
   }
@@ -279,7 +290,7 @@
     }
     const safeRate = clampRate(rate);
     const zhVoice = findChineseVoice();
-    const voiceName = zhVoice ? `${zhVoice.name} (${zhVoice.lang})` : 'zh-CN (system)';
+    const voiceName = zhVoice ? `${zhVoice.name} (${zhVoice.lang}, local=${!!zhVoice.localService})` : 'zh-CN (system)';
 
     const fireSpeak = () => {
       if (token !== queueToken) return;
@@ -296,11 +307,11 @@
         let started = false;
         const watch = setTimeout(() => {
           if (!started && token === queueToken) {
-            try { window.speechSynthesis.cancel(); } catch (e) {}
+            try { window.speechSynthesis.cancel(); lastCancelAt = Date.now(); } catch (e) {}
             logAudio('tts', text, safeRate, voiceName, 'error', 'reason=start_timeout');
             onFail();
           }
-        }, 2200);
+        }, 2000);
 
         u.onstart = () => {
           started = true;
@@ -343,12 +354,18 @@
     }
   }
 
+  function showAudioFailureToast() {
+    if (typeof showToast === 'function') {
+      showToast('⚠️ Không thể phát âm thanh (đã thử MP3 & giọng zh-CN). Hãy kiểm tra loa trình duyệt, kết nối mạng hoặc mở bằng Microsoft Edge.', 5000);
+    }
+  }
+
   function speakChinese(text, opts = {}) {
     const clean = String(text || '').trim();
     if (!clean) return;
     unlockAudioGesture();
 
-    const rate = clampRate(opts.rate ?? (typeof state !== 'undefined' ? state.listeningRate : 0.9) ?? 0.9);
+    const rate = clampRate(opts.rate ?? (typeof state !== 'undefined' ? state.listeningRate : 0.95) ?? 0.95);
     const onDone = opts.onDone || null;
     const btn = opts.btn || null;
     const keepQueue = !!opts.keepQueue;
@@ -361,6 +378,39 @@
     const token = queueToken;
     const mode = (typeof state !== 'undefined' && state.settings && state.settings.audioMode) || 'auto';
 
+    // Helper: Online MP3 (Youdao -> Google -> Baidu) then Native Web Speech fallback
+    const playMp3FirstThenNative = () => {
+      playOnlineMp3Tts(
+        clean,
+        rate,
+        onDone,
+        () => {
+          if (token !== queueToken) return;
+          if (mode === 'online') {
+            setPlayingButton(btn, false);
+            showAudioFailureToast();
+            if (onDone) onDone();
+            return;
+          }
+          speakNative(
+            clean,
+            rate,
+            onDone,
+            token,
+            btn,
+            () => {
+              setPlayingButton(btn, false);
+              showAudioFailureToast();
+              if (onDone) onDone();
+            },
+            false
+          );
+        },
+        token,
+        btn
+      );
+    };
+
     // 1. Local Offline MP3 (if explicitly passed or matched in Listening / Manifest)
     const mp3 = skipMp3 ? null : findLocalMp3(clean, explicitPath);
     if (mp3 && mode !== 'native') {
@@ -369,10 +419,7 @@
         rate,
         onDone,
         () => {
-          // Automatic fallback to native Web Speech zh-CN if MP3 fails!
-          if (token === queueToken) {
-            speakNative(clean, rate, onDone, token, btn, () => playExternalFallback(clean, rate, onDone, token, btn), false);
-          }
+          if (token === queueToken) playMp3FirstThenNative();
         },
         token,
         btn,
@@ -382,30 +429,28 @@
       return;
     }
 
-    // 2. Online-only override
-    if (mode === 'online') {
-      playExternalFallback(clean, rate, onDone, token, btn);
+    // 2. Native-only override (explicitly chosen by user in Settings)
+    if (mode === 'native') {
+      speakNative(
+        clean,
+        rate,
+        onDone,
+        token,
+        btn,
+        () => {
+          setPlayingButton(btn, false);
+          showAudioFailureToast();
+          if (onDone) onDone();
+        },
+        hadActiveSpeech
+      );
       return;
     }
 
-    // 3. Direct Web Speech API (zh-CN) — synchronous/60ms inside user gesture!
-    speakNative(
-      clean,
-      rate,
-      onDone,
-      token,
-      btn,
-      () => {
-        if (mode === 'native') {
-          setPlayingButton(btn, false);
-          showToast('⚠️ Trình duyệt chưa hỗ trợ giọng tiếng Trung zh-CN — hãy thử Chrome/Edge hoặc kiểm tra cài đặt gói giọng nói.', 5000);
-          if (onDone) onDone();
-        } else {
-          playExternalFallback(clean, rate, onDone, token, btn);
-        }
-      },
-      hadActiveSpeech
-    );
+    // 3. Default ('auto' / 'online' / 'gemini'): MP3 TTS (Youdao -> Google -> Baidu) FIRST!
+    //    Guaranteed real audible MP3 on Windows Chrome even when local zh-CN SAPI voices are missing
+    //    and remote `Google 普通话` hangs silently. Automatically falls back to Web Speech when offline.
+    playMp3FirstThenNative();
   }
 
   function speakQueue(items, opts = {}) {
@@ -423,7 +468,7 @@
       const entry = list[i++];
       const text = typeof entry === 'string' ? entry : entry.zh;
       speakChinese(text, {
-        rate: opts.rate ?? (typeof state !== 'undefined' ? state.listeningRate : 0.9),
+        rate: opts.rate ?? (typeof state !== 'undefined' ? state.listeningRate : 0.95),
         keepQueue: true,
         onDone: () => { if (token === queueToken) setTimeout(next, 280); }
       });
@@ -432,12 +477,10 @@
   }
 
   function testAudio(btn) {
-    const zhVoice = findChineseVoice();
-    const msg = zhVoice
-      ? `🔊 Đang kiểm tra loa bằng giọng ${zhVoice.name} (${zhVoice.lang})...`
-      : '🔊 Đang kiểm tra loa (zh-CN mặc định / dự phòng)...';
-    showToast(msg, 3000);
-    speakChinese('你好，欢迎来到汉语工作室！', { rate: 0.9, btn });
+    if (typeof showToast === 'function') {
+      showToast('🔊 Đang phát thử âm thanh MP3 tiếng Trung (Youdao / Google TTS)...', 3000);
+    }
+    speakChinese('你好，欢迎来到汉语工作室！', { rate: 0.95, btn });
   }
 
   window.AudioEngine = {

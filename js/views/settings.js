@@ -77,17 +77,16 @@ function renderSettings() {
         <div class="card">
           <h3 style="margin:0 0 8px;font-size:1rem">🔊 Chẩn đoán & Nguồn phát âm tiếng Trung</h3>
           <div id="audio-diag-box" style="padding:10px 12px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-size:0.82rem;margin-bottom:10px">
-            ${zhVoice
-              ? `✅ Đã nhận giọng tiếng Trung trên máy: <strong>${escapeHtml(zhVoice.name)}</strong> (${escapeHtml(zhVoice.lang)}) · ${mp3Count} file MP3 Offline sẵn sàng.`
-              : `⚠️ Trình duyệt chưa có giọng <code>zh-CN</code> cài sẵn. Hệ thống sẽ ưu tiên ${mp3Count} file MP3 Offline, sau đó Gemini TTS (nếu bật) hoặc dự phòng trực tuyến (chậm hơn). Khuyên dùng Microsoft Edge hoặc chạy script tạo MP3.`}
+            ${zhVoice && zhVoice.localService
+              ? `✅ Sẵn sàng phát âm chuẩn: <strong>MP3 Offline (${mp3Count} bài) + Youdao/Google MP3</strong> · Dự phòng giọng máy: <strong>${escapeHtml(zhVoice.name)}</strong> (${escapeHtml(zhVoice.lang)}).`
+              : `✅ Sẵn sàng phát âm chuẩn bằng <strong>MP3 Offline (${mp3Count} bài) + MP3 Youdao / Google TTS</strong> (tự bỏ qua giọng remote Google dễ bị treo trên Windows Chrome).`}
           </div>
           <div class="row-between mb-2">
             <label for="st-audio-mode" style="font-size:0.86rem">Chế độ phát âm</label>
-            <select id="st-audio-mode" class="select" style="width:190px">
-              <option value="auto" ${state.settings.audioMode === 'auto' ? 'selected' : ''}>Tự động (Ưu tiên MP3)</option>
-              <option value="gemini" ${state.settings.audioMode === 'gemini' ? 'selected' : ''}>Gemini TTS (Cần cấu hình)</option>
-              <option value="native" ${state.settings.audioMode === 'native' ? 'selected' : ''}>Chỉ giọng trình duyệt</option>
-              <option value="online" ${state.settings.audioMode === 'online' ? 'selected' : ''}>Dự phòng trực tuyến</option>
+            <select id="st-audio-mode" class="select" style="width:220px">
+              <option value="auto" ${state.settings.audioMode === 'auto' ? 'selected' : ''}>Tự động (MP3 + Youdao/Google)</option>
+              <option value="online" ${state.settings.audioMode === 'online' ? 'selected' : ''}>Chỉ MP3 trực tuyến (Youdao/Google)</option>
+              <option value="native" ${state.settings.audioMode === 'native' ? 'selected' : ''}>Chỉ giọng trình duyệt (Offline)</option>
             </select>
           </div>
           <div class="row">
